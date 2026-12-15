@@ -10,6 +10,8 @@ export interface WorldMapInstance {
   getView(): MapView;
   setLabel(label: string): void;
   onZoomEnd(listener: (zoom: number) => void): void;
+  /** Meldet, sobald Style und Kartendaten geladen sind und die Karte sichtbar ist (sofort, falls schon geschehen). */
+  onLoad(listener: () => void): void;
   onError(listener: () => void): void;
   remove(): void;
 }
@@ -56,6 +58,7 @@ export const createMapLibreMap: MapFactory = async (options) => {
     },
     setLabel: (label) => map.getCanvas().setAttribute('aria-label', label),
     onZoomEnd: (listener) => map.on('zoomend', () => listener(map.getZoom())),
+    onLoad: (listener) => (map.loaded() ? listener() : map.once('load', listener)),
     onError: (listener) => map.on('error', listener),
     remove: () => map.remove(),
   };

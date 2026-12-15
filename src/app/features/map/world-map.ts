@@ -221,9 +221,15 @@ export class WorldMap {
         return;
       }
       map.onZoomEnd((zoom) => this.zoom.set(Math.round(zoom * 100) / 100));
-      map.onError(() => this.status.set('error'));
+      // Nur Fehler vor dem ersten vollständigen Laden betreffen die Kartengrundlage. Spätere Fehler
+      // (z. B. eine einzelne Kachel) lassen die bereits sichtbare Karte stehen.
+      map.onError(() => {
+        if (this.status() === 'loading') this.status.set('error');
+      });
+      map.onLoad(() => {
+        if (this.status() === 'loading') this.status.set('ready');
+      });
       this.map.set(map);
-      this.status.set('ready');
     } catch {
       this.status.set('error');
     }

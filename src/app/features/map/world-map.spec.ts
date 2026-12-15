@@ -14,6 +14,9 @@ class FakeMap implements WorldMapInstance {
   removed = false;
   zoomEnd?: (zoom: number) => void;
   error?: () => void;
+  load?: () => void;
+  /** Wie eine Karte, deren Daten schon geladen sind: meldet das Laden sofort. */
+  loadImmediately = true;
 
   setProjection(p: ProjectionSpecification) {
     this.projections.push(p);
@@ -32,6 +35,10 @@ class FakeMap implements WorldMapInstance {
   }
   onZoomEnd(l: (zoom: number) => void) {
     this.zoomEnd = l;
+  }
+  onLoad(l: () => void) {
+    if (this.loadImmediately) l();
+    else this.load = l;
   }
   onError(l: () => void) {
     this.error = l;
@@ -169,11 +176,29 @@ describe('WorldMap', () => {
     expect(el.getAttribute('data-status')).toBe('error');
   });
 
+  it('stays loading until the map data has loaded', async () => {
+    fake.loadImmediately = false;
+    const { fixture, el } = await render();
+    expect(el.getAttribute('data-status')).toBe('loading');
+    fake.load?.();
+    await fixture.whenStable();
+    expect(el.getAttribute('data-status')).toBe('ready');
+  });
+
   it('shows the hint when the base map fails to load', async () => {
+    fake.loadImmediately = false;
+    const { fixture, el } = await render();
+    fake.error?.();
+    fake.load?.();
+    await fixture.whenStable();
+    expect(el.getAttribute('data-status')).toBe('error');
+  });
+
+  it('keeps the map when an error occurs after it has loaded', async () => {
     const { fixture, el } = await render();
     fake.error?.();
     await fixture.whenStable();
-    expect(el.getAttribute('data-status')).toBe('error');
+    expect(el.getAttribute('data-status')).toBe('ready');
   });
 
   it('removes a map that finishes loading after the component was destroyed', async () => {
