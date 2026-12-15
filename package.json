@@ -1,6 +1,7 @@
 {
   "name": "inner-earth",
   "version": "0.0.0",
+  "description": "A learning project on working with a team of AI agents: Claude writes the code using spec-driven development (SDD) with OpenSpec, while specialist agents test, review and check facts and rights. The result is Inside Earth, a free web app in German and English that explains volcanoes: explore them on an interactive world map, then understand them.",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

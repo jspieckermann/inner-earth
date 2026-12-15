@@ -1,5 +1,7 @@
 # InnerEarth
 
+A learning project on working with a team of AI agents: Claude writes the code using spec-driven development (SDD) with OpenSpec, while specialist agents test, review and check facts and rights. The result is Inside Earth, a free web app in German and English that explains volcanoes: explore them on an interactive world map, then understand them.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.6.
 
 ## The AI agent team
