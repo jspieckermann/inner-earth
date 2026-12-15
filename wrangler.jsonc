@@ -1,0 +1,11 @@
+// Cloudflare Workers mit statischen Assets: liefert den Angular-Build ohne Server-Code aus.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "inner-earth",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/inner-earth/browser",
+    // Unbekannte Pfade (z. B. /map, /volcano/vesuvius) liefern index.html; das Routing übernimmt Angular.
+    "not_found_handling": "single-page-application"
+  }
+}
