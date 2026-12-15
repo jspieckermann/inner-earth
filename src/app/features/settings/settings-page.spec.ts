@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { I18nService } from '../../core/i18n/i18n.service';
-import { SettingsService } from '../../core/settings/settings.service';
 import { SettingsPage } from './settings-page';
 
 describe('SettingsPage', () => {
@@ -34,40 +33,25 @@ describe('SettingsPage', () => {
     expect(el.textContent).toContain('First marvel, then understand.');
   });
 
-  it('turns animations off and on via the switch', async () => {
-    const { fixture, el } = await render();
-    const checkbox = el.querySelector<HTMLInputElement>('input[type="checkbox"]') as HTMLInputElement;
-    expect(checkbox.checked).toBe(false);
-    expect(el.textContent).toContain('Animationen abschalten');
-
-    checkbox.click();
-    await fixture.whenStable();
-    expect(TestBed.inject(SettingsService).reduceMotion()).toBe(true);
-
-    checkbox.click();
-    await fixture.whenStable();
-    expect(TestBed.inject(SettingsService).reduceMotion()).toBe(false);
-  });
-
-  it('shows the stored animation choice', async () => {
-    TestBed.inject(SettingsService).setReduceMotion(true);
-    const { el } = await render();
-    expect(el.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(true);
-  });
-
   it('contains "About" with the motto and the sources with licences and external links', async () => {
     const { el } = await render();
     const headings = Array.from(el.querySelectorAll('h2, legend')).map((h) => h.textContent?.trim());
-    expect(headings).toEqual(['Sprache', 'Animationen', 'Über Inside Earth', 'Quellen']);
+    expect(headings).toEqual(['Sprache', 'Über Inside Earth', 'Quellen']);
     expect(el.textContent).toContain('„Erst staunen, dann verstehen.“');
 
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('a'));
-    expect(links.map((a) => a.href)).toEqual(['https://www.naturalearthdata.com/', 'https://maplibre.org/']);
+    expect(links.map((a) => a.href)).toEqual([
+      'https://www.naturalearthdata.com/',
+      'https://maplibre.org/',
+      'https://volcano.si.edu/',
+    ]);
     links.forEach((a) => {
       expect(a.target).toBe('_blank');
       expect(a.textContent).toContain('(öffnet in neuem Tab)');
     });
     expect(el.textContent).toContain('gemeinfrei (Public Domain)');
     expect(el.textContent).toContain('BSD-3-Clause');
+    expect(el.textContent).toContain('Global Volcanism Program, Smithsonian Institution');
+    expect(el.textContent).toContain('nichtkommerzielle Nutzung mit Quellenangabe');
   });
 });

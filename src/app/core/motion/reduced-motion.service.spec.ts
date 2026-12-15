@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { REDUCE_MOTION_CLASS, REDUCE_MOTION_STORAGE_KEY, SettingsService } from './settings.service';
+import { REDUCE_MOTION_CLASS, ReducedMotionService } from './reduced-motion.service';
 
 function stubMatchMedia(matches: boolean) {
   const listeners: ((e: MediaQueryListEvent) => void)[] = [];
@@ -15,9 +15,8 @@ function stubMatchMedia(matches: boolean) {
   };
 }
 
-describe('SettingsService', () => {
+describe('ReducedMotionService', () => {
   beforeEach(() => {
-    localStorage.clear();
     document.documentElement.classList.remove(REDUCE_MOTION_CLASS);
   });
 
@@ -27,45 +26,32 @@ describe('SettingsService', () => {
   });
 
   it('keeps animations on when the system has no preference', () => {
-    expect(TestBed.inject(SettingsService).reduceMotion()).toBe(false);
+    expect(TestBed.inject(ReducedMotionService).reduceMotion()).toBe(false);
   });
 
-  it('follows the system setting "reduce motion" without an own choice', () => {
+  it('follows the system setting "reduce motion"', () => {
     const media = stubMatchMedia(true);
-    const settings = TestBed.inject(SettingsService);
-    expect(settings.reduceMotion()).toBe(true);
+    const motion = TestBed.inject(ReducedMotionService);
+    expect(motion.reduceMotion()).toBe(true);
 
     media.emit(false);
-    expect(settings.reduceMotion()).toBe(false);
+    expect(motion.reduceMotion()).toBe(false);
   });
 
-  it('lets an own choice win over the system setting and stores it', () => {
-    stubMatchMedia(true);
-    const settings = TestBed.inject(SettingsService);
-    settings.setReduceMotion(false);
-    expect(settings.reduceMotion()).toBe(false);
-    expect(localStorage.getItem(REDUCE_MOTION_STORAGE_KEY)).toBe('false');
-  });
-
-  it('restores a stored choice on the next start', () => {
-    localStorage.setItem(REDUCE_MOTION_STORAGE_KEY, 'true');
-    expect(TestBed.inject(SettingsService).reduceMotion()).toBe(true);
-  });
-
-  it('marks the document while animations are off', () => {
-    const settings = TestBed.inject(SettingsService);
-    settings.setReduceMotion(true);
+  it('marks the document while motion is reduced', () => {
+    const media = stubMatchMedia(true);
+    TestBed.inject(ReducedMotionService);
     TestBed.tick();
     expect(document.documentElement.classList.contains(REDUCE_MOTION_CLASS)).toBe(true);
 
-    settings.setReduceMotion(false);
+    media.emit(false);
     TestBed.tick();
     expect(document.documentElement.classList.contains(REDUCE_MOTION_CLASS)).toBe(false);
   });
 
   it('removes the system listener when destroyed', () => {
     const media = stubMatchMedia(false);
-    TestBed.inject(SettingsService);
+    TestBed.inject(ReducedMotionService);
     TestBed.resetTestingModule();
     expect(media.query.removeEventListener).toHaveBeenCalled();
   });

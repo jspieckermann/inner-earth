@@ -1,0 +1,31 @@
+import { DE, TranslationKey } from '../i18n/de';
+import { EN } from '../i18n/en';
+import { formatElevation, formatLastEruption } from './volcano-format';
+import { localize } from './volcano';
+
+const de = (key: TranslationKey) => DE[key];
+const en = (key: TranslationKey) => EN[key];
+
+describe('volcano formatting', () => {
+  it('formats elevations in the number format of the language', () => {
+    expect(formatElevation(1281, 'de')).toBe('1.281 m');
+    expect(formatElevation(1281, 'en')).toBe('1,281 m');
+    expect(formatElevation(924, 'de')).toBe('924 m');
+  });
+
+  it('formats every kind of last eruption in both languages', () => {
+    expect(formatLastEruption({ kind: 'ongoing' }, 'de', de)).toBe('Ausbruch dauert an');
+    expect(formatLastEruption({ kind: 'ongoing' }, 'en', en)).toBe('eruption ongoing');
+    expect(formatLastEruption({ kind: 'year', year: 1944 }, 'de', de)).toBe('1944');
+    expect(formatLastEruption({ kind: 'year', year: -1610 }, 'de', de)).toBe('1610 v. Chr.');
+    expect(formatLastEruption({ kind: 'year', year: -1610 }, 'en', en)).toBe('1610 BCE');
+    expect(formatLastEruption({ kind: 'yearsAgo', years: 13000 }, 'de', de)).toBe('vor etwa 13.000 Jahren');
+    expect(formatLastEruption({ kind: 'yearsAgo', years: 13000 }, 'en', en)).toBe('about 13,000 years ago');
+    expect(formatLastEruption({ kind: 'unknown' }, 'de', de)).toBe('unbekannt');
+    expect(formatLastEruption({ kind: 'unknown' }, 'en', en)).toBe('unknown');
+  });
+
+  it('picks the text of the language', () => {
+    expect(localize({ de: 'Vesuv', en: 'Vesuvius' }, 'en')).toBe('Vesuvius');
+  });
+});

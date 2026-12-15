@@ -18,13 +18,25 @@ export default defineConfig({
       args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     },
   },
+  // Desktop führt alle Tests aus. Tablet und Smartphone nur die mit Tag @layout: Tests, deren Ergebnis von
+  // Bildschirmgröße und Layout abhängt (Umbruch bei 768 px). Alles andere verhält sich überall gleich.
   projects: [
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
     {
+      name: 'tablet',
+      grep: /@layout/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 768, height: 1024 },
+        hasTouch: true,
+      },
+    },
+    {
       name: 'mobile',
+      grep: /@layout/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 375, height: 812 },

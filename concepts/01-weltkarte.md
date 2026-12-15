@@ -11,11 +11,9 @@ Die Weltkarte ist die Startseite und das Herzstück. Sie soll sofort beeindrucke
 
 ## 1. Erster Eindruck
 
-- Vollbildkarte als **3D-Globus** (Standard). Er zeigt den Pazifischen Feuerring als geschlossenen Ring und verzerrt Gebiete nahe den Polen nicht (z. B. Island, Antarktis).
-- Über den Umschalter „3D-Globus | Flache Karte“ lässt sich jederzeit auf die **flache Karte** wechseln; sie bietet den Überblick über alle Kontinente auf einen Blick.
+- Vollbildkarte als **3D-Globus**. Er zeigt den Pazifischen Feuerring als geschlossenen Ring und verzerrt Gebiete nahe den Polen nicht (z. B. Island, Antarktis).
 - Beim Hineinzoomen geht der Globus fließend in die flache Karte über (siehe [3](#3-zoomabhängige-darstellung-cluster)).
-- Sind Animationen abgeschaltet, startet die App mit der flachen Karte.
-- Beim ersten Start eine kurze Kamerafahrt um den Globus, die den **Pazifischen Feuerring** aufleuchten lässt
+- Beim ersten Start eine kurze Kamerafahrt um den Globus, die den **Pazifischen Feuerring** aufleuchten lässt (entfällt, wenn auf dem Gerät „Bewegung reduzieren“ eingestellt ist)
 - Kurzer Willkommenstext: *„Auf der Erde gibt es weit über tausend Vulkane, die in den letzten rund 10.000 Jahren aktiv waren. Finde sie!“*
 - Unaufdringlicher Hinweis: „Tippe auf einen Vulkan“
 - Wechselnder **„Vulkan des Tages“** (siehe [Entdecken & Spielen](04-entdecken-und-spielen.md))
@@ -26,7 +24,7 @@ Die Weltkarte ist die Startseite und das Herzstück. Sie soll sofort beeindrucke
 
 | Merkmal | Darstellung |
 |---|---|
-| **Aktivität** | Farbe: Rot = derzeit aktiv · Orange = in historischer Zeit aktiv · Grau = ruhend/erloschen |
+| **Aktivität** | Farbe und Form: Rot mit Ring = **Aktiv** (bricht aus oder brach in den letzten 10 Jahren aus) · Orange = **Schlummernd** (letzter Ausbruch vor weniger als 500 Jahren, kann jederzeit erwachen) · Grau, hohl = **Schlafend** (seit über 500 Jahren kein Ausbruch) |
 | **Vollständige Detailseite vorhanden** | Etwas größerer Marker mit hellem Rand |
 | **Vulkantyp** | kleines Symbol (Schichtvulkan, Schildvulkan, Caldera …) |
 | **Viele Vulkane auf engem Raum** | Gruppe (Cluster) mit Anzahl statt einzelner Marker (siehe [3](#3-zoomabhängige-darstellung-cluster)) |
@@ -62,8 +60,8 @@ Die Karte zeigt alle Vulkane, aber nie alle gleichzeitig als einzelne Punkte. Wa
 **Darstellung der Gruppen:**
 
 - **Größe** des Kreises wächst mit der Anzahl (in Stufen, z. B. bis 10 · bis 50 · bis 200 · mehr)
-- **Farbe** zeigt den „aktivsten“ Vulkan der Gruppe: Ist ein derzeit aktiver Vulkan dabei, hat die Gruppe einen roten Rand. So bleiben aktive Regionen auch aus großer Entfernung sichtbar.
-- **Tooltip / Vorschau** beim Überfahren oder langen Drücken: „127 Vulkane · davon 18 derzeit aktiv · bekanntester: Krakatau“
+- **Farbe** zeigt den „aktivsten“ Vulkan der Gruppe: Ist ein aktiver Vulkan dabei, hat die Gruppe einen roten Rand. So bleiben aktive Regionen auch aus großer Entfernung sichtbar.
+- **Tooltip / Vorschau** beim Überfahren oder langen Drücken: „127 Vulkane · davon 18 aktiv · bekanntester: Krakatau“
 - **Filter wirken auf Gruppen:** Werden z. B. nur aktive Vulkane gezeigt, zählen die Gruppen nur diese.
 
 **Ausnahmen für die Orientierung:**
@@ -118,10 +116,7 @@ Ein Klick auf einen Vulkan öffnet eine kompakte Karte am Rand bzw. unten (mobil
 │  [Bild]                             │
 │  Vesuv · Italien                    │
 │  Schichtvulkan · 1.281 m            │
-│  Status: ruhend, aber aktiv         │
-│                                     │
-│  „Begrub 79 n. Chr. die Stadt       │
-│   Pompeji unter Asche.“             │
+│  Status: Schlummernd                │
 │                                     │
 │  [ Mehr erfahren → ]                │
 └─────────────────────────────────────┘

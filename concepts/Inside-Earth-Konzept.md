@@ -139,7 +139,7 @@ Lizenzbedingungen aller Quellen müssen vor der Nutzung geprüft werden.
   - Ausreichende Kontraste, Farbe nie als einziges Unterscheidungsmerkmal (Marker zusätzlich mit Symbolen)
   - Alternativtexte für alle Bilder
   - Bedienbar per Tastatur und Screenreader
-  - Animationen abschaltbar
+  - Ist auf dem Gerät „Bewegung reduzieren“ eingestellt, verzichtet die App auf Animationen
 - **Geräte:** responsiv für Smartphone, Tablet und Desktop (Mobile first)
 
 ---

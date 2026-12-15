@@ -2,47 +2,41 @@
 
 ## Purpose
 
-Die Weltkarte ist Startseite und Einstiegspunkt von Inside Earth. Diese erste Ausbaustufe liefert die interaktive Karte als 3D-Globus und flache Karte, auf der später Vulkan-Marker, Ebenen und Filter aufsetzen.
+Die Weltkarte ist Startseite und Einstiegspunkt von Inside Earth. Diese erste Ausbaustufe liefert die interaktive Karte als 3D-Globus, auf dem später Vulkan-Marker, Ebenen und Filter aufsetzen.
 
 ## Requirements
 
 ### Requirement: Vollbildkarte als Startseite
-Die Weltkarte SHALL den gesamten verfügbaren Bereich zwischen Kopfbereich und Navigation ausfüllen und Landmassen und Ozeane der ganzen Erde zeigen. Ozeane SHALL in tiefem Blau, Landmassen in einem erdigen Grau-/Braunton dargestellt werden. Die Karte SHALL in dieser Ausbaustufe keine Vulkan-Marker zeigen.
+Die Weltkarte SHALL den gesamten verfügbaren Bereich zwischen Kopfbereich und Navigation ausfüllen und Landmassen und Ozeane der ganzen Erde zeigen. Ozeane SHALL in tiefem Blau, Landmassen in einem erdigen Grau-/Braunton dargestellt werden. Die Karte SHALL die Vulkane der Startauswahl als Marker zeigen (siehe `volcano-markers`).
 
 #### Scenario: Karte beim Start
 - **WHEN** der Nutzer die Anwendung öffnet
-- **THEN** füllt die Karte den Inhaltsbereich aus und zeigt Kontinente und Ozeane
+- **THEN** füllt die Karte den Inhaltsbereich aus und zeigt Kontinente, Ozeane und Vulkan-Marker
 
-### Requirement: 3D-Globus als Standard
-Bei eingeschalteten Animationen SHALL die Karte als 3D-Globus starten, der die ganze Erde im Überblick zeigt.
+### Requirement: 3D-Globus
+Die Karte SHALL als 3D-Globus starten, der die ganze Erde im Überblick zeigt. Beim ersten Öffnen SHALL der Globus 90 % der kürzeren Seite der Karte füllen, aber nicht kleiner erscheinen als bei der bisherigen Startzoomstufe. Ändert sich die Größe der Karte (z. B. durch Ändern der Fenstergröße), SHALL der Globus sich erneut so anpassen, solange der Nutzer nicht selbst gezoomt hat. Danach SHALL eine Größenänderung seine Zoomstufe nicht verändern. Die Karte SHALL keinen Umschalter auf eine durchgehend flache Karte anbieten.
 
 #### Scenario: Start mit Globus
-- **WHEN** der Nutzer die Weltkarte mit eingeschalteten Animationen öffnet
-- **THEN** wird die Erde als Globus dargestellt und der Umschalter steht auf „3D-Globus“
+- **WHEN** der Nutzer die Weltkarte öffnet
+- **THEN** wird die Erde als Globus dargestellt, und es gibt keine Option „Flache Karte“
 
-### Requirement: Start mit flacher Karte bei abgeschalteten Animationen
-Sind Animationen abgeschaltet (eigene Einstellung oder Systemeinstellung „Bewegung reduzieren“), SHALL die Karte als flache Karte starten.
+#### Scenario: Globus füllt den Platz
+- **WHEN** der Nutzer die Weltkarte zum ersten Mal auf einem Desktop-Bildschirm öffnet
+- **THEN** ist der Globus etwa 90 % so hoch wie die Karte und steht in ihrer Mitte
 
-#### Scenario: Reduzierte Bewegung
-- **WHEN** Animationen abgeschaltet sind und der Nutzer die Weltkarte öffnet
-- **THEN** wird die flache Karte angezeigt und der Umschalter steht auf „Flache Karte“
+#### Scenario: Fenstergröße ändern
+- **WHEN** der Nutzer das Fenster verkleinert, ohne vorher gezoomt zu haben
+- **THEN** wird der Globus kleiner und füllt wieder etwa 90 % der kürzeren Kartenseite
 
-### Requirement: Umschalter „3D-Globus | Flache Karte“
-Die Karte SHALL einen jederzeit sichtbaren Umschalter mit den Optionen „3D-Globus“ und „Flache Karte“ anbieten. Die aktive Option SHALL für Screenreader als ausgewählt gekennzeichnet sein. Beim Wechsel SHALL der aktuelle Kartenmittelpunkt erhalten bleiben. Die Wahl SHALL beim Wechsel zwischen Tabs innerhalb der Sitzung erhalten bleiben.
+#### Scenario: Fenstergröße ändern nach eigenem Zoomen
+- **WHEN** der Nutzer hineingezoomt hat und danach das Fenster verkleinert
+- **THEN** bleibt seine Zoomstufe erhalten
 
-#### Scenario: Wechsel zur flachen Karte
-- **WHEN** der Nutzer im Globus-Modus „Flache Karte“ wählt
-- **THEN** wird die Erde als flache Karte um denselben Mittelpunkt dargestellt und „Flache Karte“ ist als ausgewählt gekennzeichnet
-
-#### Scenario: Wahl bleibt beim Tabwechsel erhalten
-- **WHEN** der Nutzer „Flache Karte“ gewählt hat, zu „Vulkanwissen“ wechselt und zurück zur Weltkarte geht
-- **THEN** wird weiterhin die flache Karte angezeigt
-
-### Requirement: Fließender Übergang vom Globus zur flachen Karte
-Im Globus-Modus SHALL die Darstellung beim Hineinzoomen ab der Zoomstufe „Land / Gebiet“ fließend in die flache Karte übergehen und beim Herauszoomen wieder zum Globus werden. Auf den Zoomstufen „Welt“ und „Kontinent / Region“ SHALL der Globus gezeigt werden. Im Modus „Flache Karte“ SHALL auf allen Zoomstufen die flache Karte gezeigt werden.
+### Requirement: Fließender Übergang vom Globus zur flachen Darstellung
+Die Darstellung SHALL beim Hineinzoomen ab der Zoomstufe „Land / Gebiet“ fließend in eine flache Darstellung übergehen und beim Herauszoomen wieder zum Globus werden. Auf den Zoomstufen „Welt“ und „Kontinent / Region“ SHALL der Globus gezeigt werden.
 
 #### Scenario: Hineinzoomen auf ein Land
-- **WHEN** der Nutzer im Globus-Modus auf ein einzelnes Land (z. B. Italien) hineinzoomt
+- **WHEN** der Nutzer auf ein einzelnes Land (z. B. Italien) hineinzoomt
 - **THEN** geht der Globus ohne Sprung in die flache Darstellung über
 
 #### Scenario: Herauszoomen auf die Welt
@@ -61,11 +55,15 @@ Die Karte SHALL per Maus (Ziehen, Mausrad), per Touch (Wischen, Zwei-Finger-Zoom
 - **THEN** zoomt die Karte hinein, und der Fokus ist an einem sichtbaren Fokusrahmen erkennbar
 
 ### Requirement: Willkommenstext
-Beim Öffnen der Weltkarte SHALL ein kurzer Willkommenstext erscheinen: „Auf der Erde gibt es weit über tausend Vulkane, die in den letzten rund 10.000 Jahren aktiv waren. Finde sie!“ (bzw. englische Entsprechung). Der Text SHALL die Karte nur wenig verdecken und SHALL sich per Schaltfläche schließen lassen. Nach dem Schließen SHALL er in derselben Sitzung nicht erneut erscheinen.
+Beim Öffnen der Weltkarte SHALL ein kurzer Willkommenstext erscheinen: „Auf der Erde gibt es weit über tausend Vulkane, die in den letzten rund 10.000 Jahren aktiv waren. Finde sie!“ (bzw. englische Entsprechung). Darunter SHALL der unaufdringliche Hinweis „Tippe auf einen Vulkan“ (englisch: „Tap a volcano“) stehen. Der Text SHALL die Karte nur wenig verdecken und SHALL sich per Schaltfläche schließen lassen. Nach dem Schließen SHALL er in derselben Sitzung nicht erneut erscheinen.
 
 #### Scenario: Willkommenstext schließen
 - **WHEN** der Nutzer den Willkommenstext schließt und später innerhalb der Sitzung zur Weltkarte zurückkehrt
 - **THEN** erscheint der Willkommenstext nicht erneut
+
+#### Scenario: Hinweis auf die Marker
+- **WHEN** der Nutzer die Weltkarte zum ersten Mal in der Sitzung öffnet
+- **THEN** enthält der Willkommenstext den Hinweis „Tippe auf einen Vulkan“
 
 ### Requirement: Quellenangabe auf der Karte
 Die Karte SHALL eine dauerhaft erreichbare Quellenangabe für die Kartengrundlage anzeigen.

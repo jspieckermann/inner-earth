@@ -11,8 +11,6 @@
 
 Abgeleitet aus dem [Grobkonzept](Inside-Earth-Konzept.md), u. a. [Gestaltung](Inside-Earth-Konzept.md#6-gestaltung):
 
-- **Animationen abschaltbar** (Barrierefreiheit), einschließlich der Kamerafahrt beim Start
-- **Kartenansicht:** 3D-Globus (Standard) oder flache Karte
 - **Sprache:** Deutsch (Startsprache) oder Englisch
 - **Offline-Inhalte** zwischenspeichern (nützlich für Reisende)
 - **Entdeckerpass** zurücksetzen

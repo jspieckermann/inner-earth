@@ -2,11 +2,9 @@ import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { I18nService, Language } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { SettingsService } from '../../core/settings/settings.service';
 
 interface SettingsModel {
   language: Language;
-  reduceMotion: boolean;
 }
 
 const LANGUAGE_OPTIONS: readonly { value: Language; label: string }[] = [
@@ -17,9 +15,10 @@ const LANGUAGE_OPTIONS: readonly { value: Language; label: string }[] = [
 const SOURCES = [
   { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', textKey: 'settings.naturalEarth' },
   { name: 'MapLibre GL JS', url: 'https://maplibre.org/', textKey: 'settings.maplibre' },
+  { name: 'Global Volcanism Program, Smithsonian Institution', url: 'https://volcano.si.edu/', textKey: 'settings.gvp' },
 ] as const;
 
-/** Tab „Einstellungen / Über / Quellen“: Sprache, Animationen, Über Inside Earth, Quellen. */
+/** Tab „Einstellungen / Über / Quellen“: Sprache, Über Inside Earth, Quellen. */
 @Component({
   selector: 'app-settings-page',
   imports: [FormField, TranslatePipe],
@@ -40,17 +39,6 @@ const SOURCES = [
             }
           </div>
         </fieldset>
-      </section>
-
-      <section class="card" aria-labelledby="settings-animations">
-        <h2 id="settings-animations" class="card-title mt-0 mb-3">{{ 'settings.animations' | t }}</h2>
-        <label class="flex min-h-12 cursor-pointer items-center gap-3 text-base">
-          <input type="checkbox" [formField]="settingsForm.reduceMotion" aria-describedby="settings-animations-help" />
-          {{ 'settings.reduceMotion' | t }}
-        </label>
-        <p id="settings-animations-help" class="m-0 ml-8 text-sm leading-normal text-ink-subtle">
-          {{ 'settings.reduceMotionHelp' | t }}
-        </p>
       </section>
 
       <section class="card" aria-labelledby="settings-about">
@@ -109,24 +97,21 @@ const SOURCES = [
 })
 export class SettingsPage {
   private readonly i18n = inject(I18nService);
-  private readonly settings = inject(SettingsService);
 
   protected readonly languageOptions = LANGUAGE_OPTIONS;
   protected readonly sources = SOURCES;
 
   private readonly model = signal<SettingsModel>({
     language: this.i18n.language(),
-    reduceMotion: this.settings.reduceMotion(),
   });
   protected readonly settingsForm = form(this.model);
 
   constructor() {
-    // Nur Änderungen im Formular übernehmen; die Dienste selbst lösen das Effect nicht aus.
+    // Nur Änderungen im Formular übernehmen; der Dienst selbst löst das Effect nicht aus.
     effect(() => {
-      const { language, reduceMotion } = this.model();
+      const { language } = this.model();
       untracked(() => {
         if (language !== this.i18n.language()) this.i18n.setLanguage(language);
-        if (reduceMotion !== this.settings.reduceMotion()) this.settings.setReduceMotion(reduceMotion);
       });
     });
   }

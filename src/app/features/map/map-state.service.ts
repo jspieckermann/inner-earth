@@ -1,6 +1,5 @@
-import { inject, linkedSignal, Service, signal } from '@angular/core';
-import { SettingsService } from '../../core/settings/settings.service';
-import { INITIAL_VIEW, MapMode } from './map-style';
+import { Service, signal } from '@angular/core';
+import { INITIAL_VIEW } from './map-style';
 
 export interface MapView {
   center: [number, number];
@@ -8,19 +7,20 @@ export interface MapView {
 }
 
 /**
- * Zustand der Weltkarte für die laufende Sitzung (nicht gespeichert): Kartenansicht, Kartenausschnitt
- * und ob der Willkommenstext geschlossen wurde. Startansicht: Globus, bei abgeschalteten Animationen flach.
- * Ändert sich die Animations-Einstellung, gilt wieder deren Startansicht.
+ * Zustand der Weltkarte für die laufende Sitzung (nicht gespeichert): Kartenausschnitt, ob der Willkommenstext
+ * geschlossen wurde und der ausgewählte Vulkan (offene Vorschau-Karte).
  */
 @Service()
 export class MapStateService {
-  private readonly settings = inject(SettingsService);
-
-  readonly mode = linkedSignal<MapMode>(() => (this.settings.reduceMotion() ? 'flat' : 'globe'));
   readonly view = signal<MapView>(INITIAL_VIEW);
   readonly welcomeDismissed = signal(false);
+  readonly selectedVolcanoId = signal<string | null>(null);
 
   dismissWelcome(): void {
     this.welcomeDismissed.set(true);
+  }
+
+  selectVolcano(id: string | null): void {
+    this.selectedVolcanoId.set(id);
   }
 }

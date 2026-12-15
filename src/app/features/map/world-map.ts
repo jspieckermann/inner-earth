@@ -1,41 +1,52 @@
 import {
   afterNextRender,
   Component,
+  computed,
   DestroyRef,
   DOCUMENT,
   effect,
   ElementRef,
+  EnvironmentInjector,
   inject,
+  Injector,
   signal,
-  untracked,
   viewChild,
 } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { SettingsService } from '../../core/settings/settings.service';
-import { MAP_FACTORY, WEBGL_SUPPORTED, WorldMapInstance } from './map-factory';
-import { MapStateService } from './map-state.service';
-import { buildMapStyle, MapMode, projectionFor } from './map-style';
+import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
+import { Volcano } from '../../core/volcanoes/volcano';
+import { VOLCANOES } from '../../core/volcanoes/volcanoes';
+import { MAP_FACTORY, MapMarkerHandle, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance, zoomForVisibleGlobe } from './map-factory';
+import { MapLegend } from './map-legend';
+import { MapStateService, MapView } from './map-state.service';
+import { buildMapStyle, INITIAL_VIEW } from './map-style';
+import { VolcanoMarkerLayer } from './volcano-marker-layer';
+import { VolcanoPreview } from './volcano-preview';
 
 type MapStatus = 'loading' | 'ready' | 'error';
 
-/** Startseite: Weltkarte als 3D-Globus oder flache Karte, noch ohne Vulkan-Marker. */
+/** So viel der kürzeren Kartenseite füllt der Globus beim ersten Öffnen. */
+const GLOBE_SHARE_OF_SHORTER_SIDE = 0.9;
+/** Ab dieser Breite (Tailwind `md`) steht die Vorschau-Karte rechts, darunter am unteren Rand. */
+const WIDE_LAYOUT_PX = 768;
+/** Breite der Vorschau-Karte rechts samt Abstand; der Vulkan erscheint in der Mitte der freien Fläche links davon. */
+const PREVIEW_WIDTH_PX = 400;
+/** Auf schmalen Bildschirmen erscheint der Vulkan auf dieser Höhe (Anteil der Kartenhöhe), über der Vorschau-Karte. */
+const NARROW_TARGET_HEIGHT_SHARE = 0.22;
+
+/** Startseite: Weltkarte als 3D-Globus mit Vulkan-Markern und Vorschau-Karte. */
 @Component({
   selector: 'app-world-map',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, MapLegend, VolcanoPreview],
   host: {
     class: 'relative block h-full w-full overflow-hidden bg-basalt-950',
-    '[attr.data-projection]': 'mode()',
     '[attr.data-status]': 'status()',
     '[attr.data-zoom]': 'zoom()',
+    '(keydown.escape)': 'closePreview()',
   },
   template: `
     <h1 class="sr-only">{{ 'map.heading' | t }}</h1>
-
-    <!-- MapLibre setzt auf seinem Container position: relative; daher füllt ein äußerer Rahmen die Fläche. -->
-    <div class="absolute inset-0" [class.hidden]="status() === 'error'">
-      <div #container class="h-full w-full"></div>
-    </div>
 
     @if (status() === 'error') {
       <div class="flex h-full items-center justify-center p-6 text-center">
@@ -46,36 +57,22 @@ type MapStatus = 'loading' | 'ready' | 'error';
       </div>
     } @else {
       @if (status() === 'loading') {
-        <p class="absolute inset-x-0 top-1/2 m-0 text-center text-ink-muted" role="status">
+        <p class="absolute inset-x-0 top-1/2 z-10 m-0 text-center text-ink-muted" role="status">
           {{ 'map.loading' | t }}
         </p>
       }
 
-      <div
-        role="group"
-        [attr.aria-label]="'map.viewToggle' | t"
-        class="panel absolute top-3 left-3 flex gap-1 p-1 md:top-5 md:left-5"
-      >
-        @for (option of modeOptions; track option.mode) {
-          <button
-            type="button"
-            class="toggle"
-            [attr.aria-pressed]="mode() === option.mode"
-            (click)="setMode(option.mode)"
-          >
-            {{ option.labelKey | t }}
-          </button>
-        }
-      </div>
+      <!-- Bedienelemente stehen im DOM vor der Karte, damit sie per Tab vor den Markern erreichbar sind. -->
+      <app-map-legend class="absolute top-3 left-3 z-10 md:top-5 md:left-5" />
 
-      <div class="panel absolute top-3 right-3 flex flex-col overflow-hidden md:top-5 md:right-5">
-        <button type="button" class="zoom" [attr.aria-label]="'map.zoomIn' | t" (click)="zoomIn()">
+      <div class="panel absolute top-3 right-3 z-10 flex flex-col overflow-hidden md:top-5 md:right-5">
+        <button type="button" class="control" [attr.aria-label]="'map.zoomIn' | t" (click)="zoomIn()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
         </button>
         <div class="h-px bg-basalt-700"></div>
-        <button type="button" class="zoom" [attr.aria-label]="'map.zoomOut' | t" (click)="zoomOut()">
+        <button type="button" class="control" [attr.aria-label]="'map.zoomOut' | t" (click)="zoomOut()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <path d="M5 12h14" />
           </svg>
@@ -85,15 +82,16 @@ type MapStatus = 'loading' | 'ready' | 'error';
       @if (!state.welcomeDismissed()) {
         <section
           aria-labelledby="welcome-title"
-          class="panel absolute right-3 bottom-10 left-3 py-4 pr-14 pl-4 md:right-auto md:bottom-12 md:left-5 md:w-100 md:py-5 md:pl-5"
+          class="panel absolute right-3 bottom-10 left-3 z-10 py-4 pr-14 pl-4 md:right-auto md:bottom-12 md:left-5 md:w-100 md:py-5 md:pl-5"
         >
           <h2 id="welcome-title" class="m-0 mb-1.5 font-display text-lg font-semibold text-lava-300 md:text-xl">
             {{ 'map.welcomeTitle' | t }}
           </h2>
           <p class="m-0 text-sm leading-normal md:text-[15px]">{{ 'map.welcomeText' | t }}</p>
+          <p class="m-0 mt-2 text-sm text-ink-subtle">{{ 'map.welcomeHint' | t }}</p>
           <button
             type="button"
-            class="absolute top-1.5 right-1.5 flex size-11 items-center justify-center rounded-lg text-ink-muted hover:text-ink"
+            class="absolute top-1.5 right-1.5 flex size-11 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-ink-muted hover:text-ink"
             [attr.aria-label]="'map.welcomeClose' | t"
             (click)="state.dismissWelcome()"
           >
@@ -103,7 +101,20 @@ type MapStatus = 'loading' | 'ready' | 'error';
           </button>
         </section>
       }
+
+      @if (selectedVolcano(); as volcano) {
+        <app-volcano-preview
+          class="absolute inset-x-3 bottom-10 z-10 max-h-[60%] overflow-auto md:inset-x-auto md:right-5 md:bottom-12 md:max-h-[75%] md:w-88"
+          [volcano]="volcano"
+          (closed)="closePreview()"
+        />
+      }
     }
+
+    <!-- MapLibre setzt auf seinem Container position: relative; daher füllt ein äußerer Rahmen die Fläche. -->
+    <div class="absolute inset-0" [class.hidden]="status() === 'error'">
+      <div #container class="h-full w-full"></div>
+    </div>
   `,
   styles: `
     .panel {
@@ -112,24 +123,7 @@ type MapStatus = 'loading' | 'ready' | 'error';
       border-radius: 0.75rem;
       color: var(--color-ink);
     }
-    .toggle {
-      min-height: 2.75rem;
-      padding: 0 0.875rem;
-      border: 0;
-      border-radius: 0.5625rem;
-      background: transparent;
-      color: var(--color-ink);
-      font: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .toggle[aria-pressed='true'] {
-      background: var(--color-lava-500);
-      color: var(--color-basalt-950);
-      font-weight: 600;
-    }
-    .zoom {
+    .control {
       display: flex;
       width: 3rem;
       height: 3rem;
@@ -140,41 +134,37 @@ type MapStatus = 'loading' | 'ready' | 'error';
       color: var(--color-ink);
       cursor: pointer;
     }
-    .zoom:hover,
-    .toggle:hover:not([aria-pressed='true']) {
+    .control:hover {
       background: var(--color-basalt-800);
     }
   `,
 })
 export class WorldMap {
   protected readonly state = inject(MapStateService);
+  private readonly motion = inject(ReducedMotionService);
   private readonly i18n = inject(I18nService);
-  private readonly settings = inject(SettingsService);
   private readonly createMap = inject(MAP_FACTORY);
   private readonly webglSupported = inject(WEBGL_SUPPORTED);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
+  private readonly preview = viewChild(VolcanoPreview);
 
-  protected readonly modeOptions = [
-    { mode: 'globe', labelKey: 'map.globe' },
-    { mode: 'flat', labelKey: 'map.flat' },
-  ] as const;
-
-  protected readonly mode = this.state.mode;
   protected readonly status = signal<MapStatus>('loading');
   protected readonly zoom = signal(this.state.view().zoom);
+  protected readonly selectedVolcano = computed(
+    () => VOLCANOES.find((v) => v.id === this.state.selectedVolcanoId()) ?? null,
+  );
 
   private readonly map = signal<WorldMapInstance | null>(null);
+  private markers: VolcanoMarkerLayer | null = null;
   private destroyed = false;
+  /** Die an die Kartengröße angepasste Zoomstufe; `null`, sobald der Nutzer selbst zoomt oder ein gemerkter Ausschnitt gilt. */
+  private fittedZoom: number | null = null;
 
   constructor() {
     afterNextRender(() => void this.initMap());
-
-    effect(() => {
-      const mode = this.mode();
-      const map = this.map();
-      if (map) untracked(() => map.setProjection(projectionFor(mode)));
-    });
 
     effect(() => {
       const label = this.i18n.t('map.ariaLabel');
@@ -183,6 +173,7 @@ export class WorldMap {
 
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
+      this.markers?.destroy();
       const map = this.map();
       if (map) {
         this.state.view.set(map.getView());
@@ -191,16 +182,74 @@ export class WorldMap {
     });
   }
 
-  protected setMode(mode: MapMode): void {
-    this.mode.set(mode);
-  }
-
   protected zoomIn(): void {
-    this.map()?.zoomIn(!this.settings.reduceMotion());
+    this.map()?.zoomIn(this.animate());
   }
 
   protected zoomOut(): void {
-    this.map()?.zoomOut(!this.settings.reduceMotion());
+    this.map()?.zoomOut(this.animate());
+  }
+
+  protected closePreview(): void {
+    const id = this.state.selectedVolcanoId();
+    if (id === null) return;
+    const focusWasInPreview = this.preview()?.hasFocus() ?? false;
+    this.state.selectVolcano(null);
+    // Den Fokus nur zurückgeben, wenn er in der Vorschau lag (Tastatur, Schließen-Schaltfläche),
+    // nicht nach einem Klick auf die Karte.
+    if (focusWasInPreview) this.markers?.button(id)?.focus();
+  }
+
+  private selectVolcano(volcano: Volcano): void {
+    this.state.dismissWelcome();
+    this.state.selectVolcano(volcano.id);
+    // Nur drehen, nicht verschieben: Der Globus bleibt mittig, der Vulkan rückt neben die Vorschau-Karte.
+    this.map()?.easeTo(volcano.coordinates, { animate: this.animate(), offset: this.previewOffset() });
+    afterNextRender(() => this.preview()?.focusHeading(), { injector: this.injector });
+  }
+
+  private onMarkerFocus(volcano: Volcano, handle: MapMarkerHandle): void {
+    if (!handle.isVisible()) this.map()?.easeTo(volcano.coordinates, { animate: this.animate() });
+  }
+
+  /** Wohin der Vulkan rücken soll, gemessen ab der Bildmitte: in die Mitte der Fläche, die die Vorschau-Karte frei lässt. */
+  private previewOffset(): ScreenOffset {
+    const { clientWidth, clientHeight } = this.container().nativeElement;
+    return clientWidth >= WIDE_LAYOUT_PX
+      ? [-PREVIEW_WIDTH_PX / 2, 0]
+      : [0, Math.round(clientHeight * (NARROW_TARGET_HEIGHT_SHARE - 0.5))];
+  }
+
+  /**
+   * Beim ersten Öffnen füllt der Globus einen festen Anteil der kürzeren Kartenseite, mindestens aber die Startgröße.
+   * Später zeigt die Karte den zuletzt gewählten Ausschnitt.
+   */
+  private startView(): MapView {
+    const view = this.state.view();
+    if (view !== INITIAL_VIEW) return view;
+    this.fittedZoom = this.fitGlobeZoom(view.center[1]);
+    return { ...view, zoom: this.fittedZoom };
+  }
+
+  /** Zoomstufe, bei der der Globus den festen Anteil der kürzeren Kartenseite füllt, mindestens die Startzoomstufe. */
+  private fitGlobeZoom(latitude: number): number {
+    const { clientWidth, clientHeight } = this.container().nativeElement;
+    const radius = (Math.min(clientWidth, clientHeight) * GLOBE_SHARE_OF_SHORTER_SIDE) / 2;
+    if (radius <= 0) return INITIAL_VIEW.zoom;
+    return Math.max(INITIAL_VIEW.zoom, Math.round(zoomForVisibleGlobe(radius, clientHeight, latitude) * 100) / 100);
+  }
+
+  /** Passt den Globus an eine neue Kartengröße an, solange der Nutzer nicht selbst gezoomt hat. */
+  private refitGlobe(): void {
+    const map = this.map();
+    if (!map || this.fittedZoom === null) return;
+    this.fittedZoom = this.fitGlobeZoom(map.getView().center[1]);
+    map.setZoom(this.fittedZoom);
+    this.zoom.set(this.fittedZoom);
+  }
+
+  private animate(): boolean {
+    return !this.motion.reduceMotion();
   }
 
   private async initMap(): Promise<void> {
@@ -208,19 +257,28 @@ export class WorldMap {
       this.status.set('error');
       return;
     }
+    let map: WorldMapInstance | undefined;
+    const view = this.startView();
+    this.zoom.set(view.zoom);
     try {
-      const map = await this.createMap({
+      map = await this.createMap({
         container: this.container().nativeElement,
-        style: buildMapStyle(this.mode(), new URL('data/', this.document.baseURI).href),
-        view: this.state.view(),
+        style: buildMapStyle(new URL('data/', this.document.baseURI).href),
+        view,
         label: this.i18n.t('map.ariaLabel'),
-        reduceMotion: this.settings.reduceMotion(),
+        reduceMotion: this.motion.reduceMotion(),
       });
       if (this.destroyed) {
         map.remove();
         return;
       }
-      map.onZoomEnd((zoom) => this.zoom.set(Math.round(zoom * 100) / 100));
+      map.onZoomEnd((zoom) => {
+        const rounded = Math.round(zoom * 100) / 100;
+        this.zoom.set(rounded);
+        // Hat der Nutzer selbst gezoomt, bleibt seine Zoomstufe auch bei geänderter Fenstergröße.
+        if (this.fittedZoom !== null && Math.abs(rounded - this.fittedZoom) > 0.01) this.fittedZoom = null;
+      });
+      map.onResize(() => this.refitGlobe());
       // Nur Fehler vor dem ersten vollständigen Laden betreffen die Kartengrundlage. Spätere Fehler
       // (z. B. eine einzelne Kachel) lassen die bereits sichtbare Karte stehen.
       map.onError(() => {
@@ -229,8 +287,15 @@ export class WorldMap {
       map.onLoad(() => {
         if (this.status() === 'loading') this.status.set('ready');
       });
+      map.onMapClick(() => this.closePreview());
+      this.markers = new VolcanoMarkerLayer(this.environmentInjector, map, VOLCANOES, {
+        select: (volcano) => this.selectVolcano(volcano),
+        focus: (volcano, handle) => this.onMarkerFocus(volcano, handle),
+      });
       this.map.set(map);
     } catch {
+      // Die Karte sofort abbauen: Der Destroy-Hook kennt sie noch nicht. Die Marker räumt ihr Layer selbst ab.
+      map?.remove();
       this.status.set('error');
     }
   }

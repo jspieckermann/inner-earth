@@ -1,10 +1,8 @@
 import type { ProjectionSpecification, StyleSpecification } from 'maplibre-gl';
 
-export type MapMode = 'globe' | 'flat';
-
 /**
  * Zoomstufen (Richtwerte, im Prototyp zu justieren): Der Globus wird auf „Welt“ und „Kontinent / Region“
- * gezeigt und geht zwischen diesen Werten fließend in die flache Karte („Land / Gebiet“) über.
+ * gezeigt und geht zwischen diesen Werten fließend in die flache Darstellung („Land / Gebiet“) über.
  */
 export const GLOBE_TO_FLAT_START_ZOOM = 4;
 export const GLOBE_TO_FLAT_END_ZOOM = 5.5;
@@ -21,27 +19,24 @@ export const MAP_COLORS = {
 export const NATURAL_EARTH_ATTRIBUTION =
   '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>';
 
-/** Projektion je Modus: Globus mit zoomabhängigem Übergang zur flachen Karte bzw. durchgehend flach. */
-export function projectionFor(mode: MapMode): ProjectionSpecification {
-  if (mode === 'flat') return { type: 'mercator' };
-  return {
-    type: [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      GLOBE_TO_FLAT_START_ZOOM,
-      'vertical-perspective',
-      GLOBE_TO_FLAT_END_ZOOM,
-      'mercator',
-    ],
-  };
-}
+/** Globus mit zoomabhängigem Übergang zur flachen Darstellung. */
+export const GLOBE_PROJECTION: ProjectionSpecification = {
+  type: [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    GLOBE_TO_FLAT_START_ZOOM,
+    'vertical-perspective',
+    GLOBE_TO_FLAT_END_ZOOM,
+    'mercator',
+  ],
+};
 
 /** Kartenstil ohne Beschriftungen: Ozean, Landflächen, Küstenlinie, Ländergrenzen (Natural Earth, lokal). */
-export function buildMapStyle(mode: MapMode, dataBaseUrl: string): StyleSpecification {
+export function buildMapStyle(dataBaseUrl: string): StyleSpecification {
   return {
     version: 8,
-    projection: projectionFor(mode),
+    projection: GLOBE_PROJECTION,
     sources: {
       land: {
         type: 'geojson',

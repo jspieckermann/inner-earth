@@ -71,7 +71,7 @@ test.describe('App-Shell', () => {
     await expect(page.locator('main')).toBeFocused();
   });
 
-  test('Navigation liegt mobil unten und ab Tablet oben', async ({ page }, info) => {
+  test('Navigation liegt mobil unten und ab Tablet oben', { tag: '@layout' }, async ({ page }, info) => {
     await page.goto('/knowledge');
     const box = await nav(page).boundingBox();
     const viewport = page.viewportSize();

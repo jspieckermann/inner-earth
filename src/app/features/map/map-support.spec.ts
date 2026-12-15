@@ -1,40 +1,57 @@
 import { TestBed } from '@angular/core/testing';
-import { SettingsService } from '../../core/settings/settings.service';
-import { createMapLibreMap, isWebGLSupported } from './map-factory';
+import { createMapLibreMap, globeRadius, isWebGLSupported, limitToGlobe, zoomForGlobeRadius, zoomForVisibleGlobe } from './map-factory';
 import { MapStateService } from './map-state.service';
-import { buildMapStyle, GLOBE_TO_FLAT_END_ZOOM, GLOBE_TO_FLAT_START_ZOOM, MAP_COLORS, projectionFor } from './map-style';
+import {
+  buildMapStyle,
+  GLOBE_PROJECTION,
+  GLOBE_TO_FLAT_END_ZOOM,
+  GLOBE_TO_FLAT_START_ZOOM,
+  INITIAL_VIEW,
+  MAP_COLORS,
+} from './map-style';
 
 const mapMock = vi.hoisted(() => {
-  const listeners: Record<string, () => void> = {};
+  const listeners: Record<string, (event?: unknown) => void> = {};
+  const container = { clientWidth: 800, clientHeight: 600 };
   const instance = {
+    easeTo: vi.fn(),
+    project: vi.fn(() => ({ x: 100, y: 100 })),
+    getContainer: () => container,
     touchZoomRotate: { disableRotation: vi.fn() },
     keyboard: { disableRotation: vi.fn() },
-    setProjection: vi.fn(),
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
+    setZoom: vi.fn(),
     getCenter: () => ({ lng: 10, lat: 20 }),
     getZoom: () => 2.5,
     getCanvas: () => canvas,
-    on: vi.fn((type: string, l: () => void) => (listeners[type] = l)),
+    on: vi.fn((type: string, l: (event?: unknown) => void) => (listeners[type] = l)),
     remove: vi.fn(),
   };
   const canvas = { setAttribute: vi.fn() };
+  const marker = { setLngLat: vi.fn(), addTo: vi.fn(), remove: vi.fn() };
+  marker.setLngLat.mockReturnValue(marker);
+  marker.addTo.mockReturnValue(marker);
   return {
     instance,
     canvas,
     listeners,
+    marker,
     Map: vi.fn(function () {
       return instance;
+    }),
+    Marker: vi.fn(function () {
+      return marker;
     }),
     setWorkerUrl: vi.fn(),
   };
 });
 
-vi.mock('maplibre-gl', () => ({ Map: mapMock.Map, setWorkerUrl: mapMock.setWorkerUrl }));
+vi.mock('maplibre-gl', () => ({ Map: mapMock.Map, Marker: mapMock.Marker, setWorkerUrl: mapMock.setWorkerUrl }));
 
 describe('map style', () => {
   it('uses a globe that blends into a flat map at country zoom', () => {
-    expect(projectionFor('globe')).toEqual({
+    expect(GLOBE_PROJECTION).toEqual({
       type: [
         'interpolate',
         ['linear'],
@@ -45,12 +62,11 @@ describe('map style', () => {
         'mercator',
       ],
     });
-    expect(projectionFor('flat')).toEqual({ type: 'mercator' });
   });
 
   it('draws ocean, land, coast and borders from local Natural Earth data without labels', () => {
-    const style = buildMapStyle('flat', '/data/');
-    expect(style.projection).toEqual({ type: 'mercator' });
+    const style = buildMapStyle('/data/');
+    expect(style.projection).toEqual(GLOBE_PROJECTION);
     expect(style.layers.map((l) => l.type)).toEqual(['background', 'fill', 'line', 'line']);
     expect(style.layers.some((l) => l.type === 'symbol')).toBe(false);
     expect(style.layers[0]).toMatchObject({ paint: { 'background-color': MAP_COLORS.ocean } });
@@ -61,20 +77,20 @@ describe('map style', () => {
 });
 
 describe('MapStateService', () => {
-  beforeEach(() => localStorage.clear());
-
-  it('starts as globe and follows a change of the animation setting', () => {
+  it('starts with the initial view and remembers a closed welcome text', () => {
     const state = TestBed.inject(MapStateService);
-    expect(state.mode()).toBe('globe');
+    expect(state.view()).toEqual(INITIAL_VIEW);
     expect(state.welcomeDismissed()).toBe(false);
 
-    TestBed.inject(SettingsService).setReduceMotion(true);
-    expect(state.mode()).toBe('flat');
-
-    state.mode.set('globe');
     state.dismissWelcome();
-    expect(state.mode()).toBe('globe');
     expect(state.welcomeDismissed()).toBe(true);
+  });
+
+  it('remembers the selected volcano for the session', () => {
+    const state = TestBed.inject(MapStateService);
+    expect(state.selectedVolcanoId()).toBeNull();
+    state.selectVolcano('fuji');
+    expect(state.selectedVolcanoId()).toBe('fuji');
   });
 });
 
@@ -101,7 +117,7 @@ describe('createMapLibreMap', () => {
     const container = document.createElement('div');
     const map = await createMapLibreMap({
       container,
-      style: buildMapStyle('globe', '/data/'),
+      style: buildMapStyle('/data/'),
       view: { center: [12, 25], zoom: 1.4 },
       label: 'Interaktive Weltkarte',
       reduceMotion: true,
@@ -120,11 +136,11 @@ describe('createMapLibreMap', () => {
     );
     expect(mapMock.instance.touchZoomRotate.disableRotation).toHaveBeenCalled();
 
-    map.setProjection({ type: 'mercator' });
     map.zoomIn(false);
     map.zoomOut(true);
+    map.setZoom(2.3);
+    expect(mapMock.instance.setZoom).toHaveBeenCalledWith(2.3);
     map.setLabel('Interactive world map');
-    expect(mapMock.instance.setProjection).toHaveBeenCalledWith({ type: 'mercator' });
     expect(mapMock.instance.zoomIn).toHaveBeenCalledWith({ animate: false });
     expect(mapMock.instance.zoomOut).toHaveBeenCalledWith({ animate: true });
     expect(mapMock.canvas.setAttribute).toHaveBeenCalledWith('aria-label', 'Interactive world map');
@@ -132,14 +148,78 @@ describe('createMapLibreMap', () => {
 
     const zoomEnd = vi.fn();
     const error = vi.fn();
+    const resize = vi.fn();
     map.onZoomEnd(zoomEnd);
     map.onError(error);
+    map.onResize(resize);
     mapMock.listeners['zoomend']();
     mapMock.listeners['error']();
+    mapMock.listeners['resize']();
     expect(zoomEnd).toHaveBeenCalledWith(2.5);
+    expect(resize).toHaveBeenCalled();
     expect(error).toHaveBeenCalled();
 
     map.remove();
     expect(mapMock.instance.remove).toHaveBeenCalled();
+  });
+
+  it('adds markers that hide behind the globe and aligns the camera', async () => {
+    const map = await createMapLibreMap({
+      container: document.createElement('div'),
+      style: buildMapStyle('/data/'),
+      view: { center: [12, 25], zoom: 1.4 },
+      label: 'Interaktive Weltkarte',
+      reduceMotion: false,
+    });
+    const element = document.createElement('div');
+    const handle = map.addMarker([14.4, 40.8], element);
+    expect(mapMock.Marker).toHaveBeenCalledWith({ element, opacityWhenCovered: '0' });
+    expect(mapMock.marker.setLngLat).toHaveBeenCalledWith([14.4, 40.8]);
+    expect(handle.isVisible()).toBe(true);
+
+    mapMock.instance.project.mockReturnValueOnce({ x: 900, y: 100 });
+    expect(handle.isVisible()).toBe(false);
+    element.classList.add('maplibregl-marker-covered');
+    expect(handle.isVisible()).toBe(false);
+    handle.remove();
+    expect(mapMock.marker.remove).toHaveBeenCalled();
+
+    map.easeTo([14.4, 40.8], { animate: false, offset: [-200, 0] });
+    expect(mapMock.instance.easeTo).toHaveBeenCalledWith({ center: [14.4, 40.8], animate: false, offset: [-200, 0] });
+
+    const click = vi.fn();
+    map.onMapClick(click);
+    element.classList.add('maplibregl-marker');
+    const button = element.appendChild(document.createElement('button'));
+    mapMock.listeners['click']({ originalEvent: { target: button } });
+    expect(click).not.toHaveBeenCalled();
+    mapMock.listeners['click']({ originalEvent: { target: document.createElement('canvas') } });
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('limitToGlobe', () => {
+  it('keeps short offsets and shortens long ones to 60 % of the globe radius', () => {
+    // Zoom 0 am Äquator: Radius 512 / 2π ≈ 81,5 px, Grenze ≈ 48,9 px.
+    expect(limitToGlobe([0, -40], 0, 0)).toEqual([0, -40]);
+    const [x, y] = limitToGlobe([-300, -400], 0, 0);
+    expect(Math.hypot(x, y)).toBeCloseTo((512 / (2 * Math.PI)) * 0.6);
+    expect(x / y).toBeCloseTo(0.75);
+    // Zu den Polen hin ist der Globus größer: Bei 60° Breite verdoppelt sich der Radius.
+    expect(Math.hypot(...limitToGlobe([0, -400], 0, 60))).toBeCloseTo((1024 / (2 * Math.PI)) * 0.6);
+  });
+});
+
+describe('globe size', () => {
+  it('converts between zoom and globe radius in pixels', () => {
+    expect(globeRadius(0, 0)).toBeCloseTo(512 / (2 * Math.PI));
+    expect(globeRadius(1, 60)).toBeCloseTo((4 * 512) / (2 * Math.PI));
+    expect(zoomForGlobeRadius(globeRadius(1.7, 25), 25)).toBeCloseTo(1.7);
+  });
+
+  it('accounts for perspective: the globe looks smaller than its radius', () => {
+    // Gemessen bei 736 px Kartenhöhe: Zoom 1,4 über 25° Breite ergibt eine Kugel mit 198 px sichtbarem Radius.
+    expect(zoomForVisibleGlobe(198, 736, 25)).toBeCloseTo(1.4, 1);
+    expect(zoomForVisibleGlobe(300, 736, 25)).toBeGreaterThan(zoomForGlobeRadius(300, 25));
   });
 });

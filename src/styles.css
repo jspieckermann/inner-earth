@@ -55,7 +55,7 @@
   outline-offset: 2px;
 }
 
-/* Animationen abgeschaltet (Einstellung oder Systemeinstellung) */
+/* Systemeinstellung „Bewegung reduzieren“ aktiv */
 .reduce-motion *,
 .reduce-motion *::before,
 .reduce-motion *::after {
@@ -85,4 +85,9 @@
 .maplibregl-canvas:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: -3px;
+}
+
+/* Marker hinter dem Globus sind unsichtbar (MapLibre setzt die Klasse) und dürfen keine Klicks abfangen. */
+.maplibregl-marker-covered {
+  pointer-events: none;
 }

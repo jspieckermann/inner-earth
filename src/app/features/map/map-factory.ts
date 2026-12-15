@@ -1,15 +1,78 @@
 import { InjectionToken } from '@angular/core';
-import type { ProjectionSpecification, StyleSpecification } from 'maplibre-gl';
+import type { StyleSpecification } from 'maplibre-gl';
 import type { MapView } from './map-state.service';
+
+export type LngLat = readonly [number, number];
+/** Verschiebung in Pixeln, x nach rechts, y nach unten. */
+export type ScreenOffset = readonly [number, number];
+
+/** Höchstens so weit (Anteil des Globusradius) rückt ein Punkt aus der Mitte, damit er nicht an den Rand der Kugel kippt. */
+const MAX_OFFSET_SHARE = 0.6;
+
+/**
+ * Radius des Globus in Pixeln wie bei MapLibre: Weltgröße (512 px · 2^Zoom) / 2π, zu den Polen hin vergrößert,
+ * damit die Kartenmitte im Globus und in der flachen Karte gleich groß erscheint.
+ */
+export function globeRadius(zoom: number, latitude: number): number {
+  return (512 * 2 ** zoom) / (2 * Math.PI) / Math.cos((latitude * Math.PI) / 180);
+}
+
+/** Umkehrung von `globeRadius`: die Zoomstufe, bei der der Globus den gewünschten Radius hat. */
+export function zoomForGlobeRadius(radius: number, latitude: number): number {
+  return Math.log2((radius * 2 * Math.PI * Math.cos((latitude * Math.PI) / 180)) / 512);
+}
+
+/** Abstand der Kamera zur Kartenmitte je Pixel Kartenhöhe bei MapLibres Standard-Blickwinkel (0,5 / tan(36,87° / 2)). */
+const CAMERA_DISTANCE_PER_HEIGHT = 1.5;
+
+/**
+ * Zoomstufe, bei der der Globus auf dem Bildschirm den gewünschten Radius hat. Durch die Perspektive erscheint
+ * die Kugel kleiner als `globeRadius`: Aus Kameraabstand d wirkt der Radius r als a = d·r / √(d² + 2·d·r).
+ * Nach r aufgelöst: r = (a² + a·√(a² + d²)) / d.
+ */
+export function zoomForVisibleGlobe(visibleRadius: number, mapHeight: number, latitude: number): number {
+  const a = visibleRadius;
+  const d = mapHeight * CAMERA_DISTANCE_PER_HEIGHT;
+  return zoomForGlobeRadius((a * a + a * Math.hypot(a, d)) / d, latitude);
+}
+
+/** Kürzt eine Verschiebung auf einen Teil des Globusradius. */
+export function limitToGlobe(offset: ScreenOffset, zoom: number, latitude: number): ScreenOffset {
+  const radius = globeRadius(zoom, latitude);
+  const length = Math.hypot(offset[0], offset[1]);
+  const limit = radius * MAX_OFFSET_SHARE;
+  if (length <= limit) return offset;
+  const scale = limit / length;
+  return [offset[0] * scale, offset[1] * scale];
+}
+
+/** Ein Marker auf der Karte. */
+export interface MapMarkerHandle {
+  /** Sichtbar heißt: nicht hinter dem Globus verdeckt und im angezeigten Kartenausschnitt. */
+  isVisible(): boolean;
+  remove(): void;
+}
 
 /** Schmale Schnittstelle zur Kartenbibliothek: hält die Komponente testbar (jsdom kennt kein WebGL). */
 export interface WorldMapInstance {
-  setProjection(projection: ProjectionSpecification): void;
+  /** Setzt ein eigenes Element als Marker; hinter dem Globus verdeckte Marker werden unsichtbar. */
+  addMarker(lngLat: LngLat, element: HTMLElement): MapMarkerHandle;
+  /**
+   * Dreht den Globus, bis der Punkt vorne liegt. Der Globus selbst bleibt mittig; `offset` (Pixel ab Bildmitte)
+   * legt fest, wo der Punkt danach erscheint, z. B. neben einer Vorschau-Karte.
+   */
+  easeTo(center: LngLat, options: { animate: boolean; offset?: ScreenOffset }): void;
+  /** Klick auf eine freie Stelle der Karte: nicht nach einem Ziehen und nicht auf einem Marker. */
+  onMapClick(listener: () => void): void;
   zoomIn(animate: boolean): void;
   zoomOut(animate: boolean): void;
+  /** Setzt die Zoomstufe ohne Animation. */
+  setZoom(zoom: number): void;
   getView(): MapView;
   setLabel(label: string): void;
   onZoomEnd(listener: (zoom: number) => void): void;
+  /** Meldet, wenn sich die Größe der Karte geändert hat (z. B. Fenstergröße). */
+  onResize(listener: () => void): void;
   /** Meldet, sobald Style und Kartendaten geladen sind und die Karte sichtbar ist (sofort, falls schon geschehen). */
   onLoad(listener: () => void): void;
   onError(listener: () => void): void;
@@ -49,15 +112,35 @@ export const createMapLibreMap: MapFactory = async (options) => {
   map.keyboard.disableRotation();
 
   return {
-    setProjection: (projection) => map.setProjection(projection),
+    addMarker: (lngLat, element) => {
+      const marker = new maplibre.Marker({ element, opacityWhenCovered: '0' }).setLngLat([...lngLat]).addTo(map);
+      return {
+        isVisible: () => {
+          if (element.classList.contains('maplibregl-marker-covered')) return false;
+          const { x, y } = map.project([...lngLat]);
+          const container = map.getContainer();
+          return x >= 0 && y >= 0 && x <= container.clientWidth && y <= container.clientHeight;
+        },
+        remove: () => marker.remove(),
+      };
+    },
+    easeTo: (center, { animate, offset = [0, 0] }) =>
+      map.easeTo({ center: [...center], animate, offset: [...limitToGlobe(offset, map.getZoom(), center[1])] }),
+    onMapClick: (listener) =>
+      map.on('click', ({ originalEvent: { target } }) => {
+        const onMarker = target instanceof Element && target.closest('.maplibregl-marker') !== null;
+        if (!onMarker) listener();
+      }),
     zoomIn: (animate) => map.zoomIn({ animate }),
     zoomOut: (animate) => map.zoomOut({ animate }),
+    setZoom: (zoom) => map.setZoom(zoom),
     getView: () => {
       const { lng, lat } = map.getCenter();
       return { center: [lng, lat], zoom: map.getZoom() };
     },
     setLabel: (label) => map.getCanvas().setAttribute('aria-label', label),
     onZoomEnd: (listener) => map.on('zoomend', () => listener(map.getZoom())),
+    onResize: (listener) => map.on('resize', listener),
     onLoad: (listener) => (map.loaded() ? listener() : map.once('load', listener)),
     onError: (listener) => map.on('error', listener),
     remove: () => map.remove(),

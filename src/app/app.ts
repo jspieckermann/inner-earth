@@ -2,7 +2,7 @@ import { Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/c
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
 import { TranslatePipe } from './core/i18n/translate.pipe';
-import { SettingsService } from './core/settings/settings.service';
+import { ReducedMotionService } from './core/motion/reduced-motion.service';
 import { AppHeader } from './layout/app-header';
 import { MainNav } from './layout/main-nav';
 
@@ -29,8 +29,8 @@ export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
-    // Einstellungen früh laden, damit „Animationen abschalten“ sofort wirkt.
-    inject(SettingsService);
+    // Früh laden, damit die Systemeinstellung „Bewegung reduzieren“ sofort wirkt.
+    inject(ReducedMotionService);
 
     const subscription = inject(Router)
       .events.pipe(
