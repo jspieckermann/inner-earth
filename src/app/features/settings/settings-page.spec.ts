@@ -46,6 +46,9 @@ describe('SettingsPage', () => {
       'https://volcano.si.edu/',
       'https://doi.org/10.5479/si.GVP.VOTW5-2026.5.4',
       'https://volcano.si.edu/gvp_termsofuse.cfm',
+      'https://github.com/fraxen/tectonicplates',
+      'https://opendatacommons.org/licenses/by/1-0/',
+      'https://doi.org/10.1029/2001GC000252',
     ]);
     links.forEach((a) => {
       expect(a.target).toBe('_blank');
@@ -55,6 +58,23 @@ describe('SettingsPage', () => {
     expect(el.textContent).toContain('BSD-3-Clause');
     expect(el.textContent).toContain('Global Volcanism Program, Smithsonian Institution');
     expect(el.textContent).toContain('Nichtkommerzielle Nutzung mit Quellenangabe');
+  });
+
+  it('names source, author, licence and changes of the layer data', async () => {
+    const { fixture, el } = await render();
+    expect(el.textContent).toContain('PB2002 – World tectonic plates and boundaries');
+    expect(el.textContent).toContain('Peter Bird');
+    expect(el.textContent).toContain('Hugo Ahlenius, Nordpil');
+    expect(el.textContent).toContain('Open Data Commons Attribution License 1.0 (ODC-BY 1.0)');
+    expect(el.textContent).toContain('Von Inside Earth bearbeitet: Linien vereinfacht');
+    expect(el.textContent).toContain('Lizenz ODC-BY 1.0');
+    expect(el.textContent).toContain('Verlauf des Pazifischen Feuerrings und Lage der Plattennamen');
+
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Contains information from the collection');
+    expect(el.textContent).toContain('Licence ODC-BY 1.0');
+    expect(el.textContent).toContain('Course of the Pacific Ring of Fire');
   });
 
   it('names version and data date of the volcano database in both languages', async () => {

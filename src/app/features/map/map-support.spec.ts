@@ -1,8 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { createMapLibreMap, globeRadius, isWebGLSupported, limitToGlobe, zoomForGlobeRadius, zoomForVisibleGlobe } from './map-factory';
+import type { FeatureCollection } from 'geojson';
+import { createMapLibreMap, globeRadius, isWebGLSupported, limitToGlobe, MapOverlay, zoomForGlobeRadius, zoomForVisibleGlobe } from './map-factory';
 import { MapStateService } from './map-state.service';
+import { LayerDataFile } from './map-layer-catalog';
 import {
+  buildLayerOverlays,
   buildMapStyle,
+  contrastRatio,
+  LAYER_COLORS,
+  PLATE_OPACITY,
+  PLATES_ATTRIBUTION,
   GLOBE_PROJECTION,
   GLOBE_TO_FLAT_END_ZOOM,
   GLOBE_TO_FLAT_START_ZOOM,
@@ -29,6 +36,9 @@ const mapMock = vi.hoisted(() => {
     getBounds: () => ({ getWest: () => -10, getSouth: () => 30, getEast: () => 40, getNorth: () => 60 }),
     getCanvas: () => canvas,
     on: vi.fn((type: string, l: (event?: unknown) => void) => (listeners[type] = l)),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+    setLayoutProperty: vi.fn(),
     remove: vi.fn(),
   };
   const canvas = { setAttribute: vi.fn() };
@@ -94,6 +104,24 @@ describe('MapStateService', () => {
     expect(state.selectedVolcanoId()).toBeNull();
     state.selectVolcano('fuji');
     expect(state.selectedVolcanoId()).toBe('fuji');
+  });
+
+  it('starts without layers and switches them on and off independently for the session', () => {
+    const state = TestBed.inject(MapStateService);
+    expect(state.layers().size).toBe(0);
+    state.setLayer('plates', true);
+    state.setLayer('ringOfFire', true);
+    const both = state.layers();
+    state.setLayer('plates', true);
+    expect(state.layers()).toBe(both);
+    expect([...state.layers()]).toEqual(['plates', 'ringOfFire']);
+    state.setLayer('plates', false);
+    expect([...TestBed.inject(MapStateService).layers()]).toEqual(['ringOfFire']);
+    state.clearLayers();
+    expect(state.layers().size).toBe(0);
+    const empty = state.layers();
+    state.clearLayers();
+    expect(state.layers()).toBe(empty);
   });
 });
 
@@ -233,6 +261,47 @@ describe('createMapLibreMap', () => {
   });
 });
 
+describe('createMapLibreMap overlays', () => {
+  it('adds each overlay once as hidden source layers above the base map and switches their visibility', async () => {
+    const map = await createMapLibreMap({
+      container: document.createElement('div'),
+      style: buildMapStyle('/data/'),
+      view: { center: [12, 25], zoom: 1.4 },
+      label: 'Interaktive Weltkarte',
+      reduceMotion: false,
+    });
+    const data: FeatureCollection = { type: 'FeatureCollection', features: [] };
+    const overlay: MapOverlay = {
+      id: 'plates',
+      data,
+      attribution: 'PB2002',
+      layers: [
+        { id: 'plates-glow', type: 'line', paint: { 'line-blur': 4 } },
+        { id: 'plates-core', type: 'line', layout: { 'line-cap': 'round' } },
+      ],
+    };
+    map.addOverlay(overlay);
+    map.addOverlay(overlay);
+    expect(mapMock.instance.addSource).toHaveBeenCalledTimes(1);
+    expect(mapMock.instance.addSource).toHaveBeenCalledWith('plates', { type: 'geojson', data, attribution: 'PB2002' });
+    expect(mapMock.instance.addLayer.mock.calls.map(([l]) => l)).toEqual([
+      { id: 'plates-glow', type: 'line', source: 'plates', paint: { 'line-blur': 4 }, layout: { visibility: 'none' } },
+      { id: 'plates-core', type: 'line', source: 'plates', layout: { 'line-cap': 'round', visibility: 'none' } },
+    ]);
+
+    map.setOverlayVisible('plates', true);
+    expect(mapMock.instance.setLayoutProperty.mock.calls).toEqual([
+      ['plates-glow', 'visibility', 'visible'],
+      ['plates-core', 'visibility', 'visible'],
+    ]);
+    map.setOverlayVisible('plates', false);
+    expect(mapMock.instance.setLayoutProperty).toHaveBeenLastCalledWith('plates-core', 'visibility', 'none');
+    mapMock.instance.setLayoutProperty.mockClear();
+    map.setOverlayVisible('unknown', true);
+    expect(mapMock.instance.setLayoutProperty).not.toHaveBeenCalled();
+  });
+});
+
 describe('zoomLevel', () => {
   it('maps zoom values to the named levels of the concept', () => {
     expect(zoomLevel(1.4)).toBe('world');
@@ -267,5 +336,61 @@ describe('globe size', () => {
     // Gemessen bei 736 px Kartenhöhe: Zoom 1,4 über 25° Breite ergibt eine Kugel mit 198 px sichtbarem Radius.
     expect(zoomForVisibleGlobe(198, 736, 25)).toBeCloseTo(1.4, 1);
     expect(zoomForVisibleGlobe(300, 736, 25)).toBeGreaterThan(zoomForGlobeRadius(300, 25));
+  });
+});
+
+/** Mischfarbe einer halbtransparenten Farbe über einem Untergrund (alle `#rrggbb`). */
+function blend(color: string, background: string, alpha: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return '#' + [1, 3, 5].map((i) => Math.round(alpha * channel(color, i) + (1 - alpha) * channel(background, i)).toString(16).padStart(2, '0')).join('');
+}
+
+describe('layer style', () => {
+  const DATA: LayerDataFile = {
+    meta: {},
+    boundaries: {
+      type: 'FeatureCollection',
+      features: [
+        { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[-30, 0], [-30, 10]] } },
+        { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[140, 30], [145, 40]] } },
+      ],
+    },
+    ringOfFire: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: [] } },
+    plates: { type: 'FeatureCollection', features: [] },
+  };
+
+  it('computes WCAG contrast ratios', () => {
+    expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21);
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21);
+    expect(contrastRatio('#777777', '#777777')).toBe(1);
+  });
+
+  it('keeps lines and symbols at least 3:1 and labels at least 4.5:1 against ocean and land', () => {
+    // Die Plattengrenze ist halbtransparent: maßgeblich ist die Mischfarbe mit dem Untergrund.
+    for (const background of [MAP_COLORS.ocean, MAP_COLORS.land]) {
+      expect(contrastRatio(blend(LAYER_COLORS.plate, background, PLATE_OPACITY), background)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(LAYER_COLORS.ringEdge, background)).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrastRatio(LAYER_COLORS.label, MAP_COLORS.ocean)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(LAYER_COLORS.label, MAP_COLORS.land)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('stacks the band below the plate boundaries with the source named on every layer', () => {
+    const overlays = buildLayerOverlays(DATA);
+    expect(overlays.map((o) => o.id)).toEqual(['ringOfFire', 'plates']);
+    expect(overlays.flatMap((o) => o.layers.map((l) => l.id))).toEqual([
+      'ringOfFire-glow',
+      'ringOfFire-band',
+      'ringOfFire-edge',
+      'plates-line',
+    ]);
+    overlays.forEach((o) => expect(o.attribution).toContain(PLATES_ATTRIBUTION));
+    expect(PLATES_ATTRIBUTION).toContain('PB2002');
+    expect(PLATES_ATTRIBUTION).toContain('ODC-BY 1.0');
+    // Die Plattengrenzen sind einheitlich: eine dünne, gestrichelte, halbtransparente Linie ohne Unterscheidung.
+    expect(overlays[1].layers).toEqual([
+      expect.objectContaining({ paint: expect.objectContaining({ 'line-dasharray': [3, 2], 'line-opacity': PLATE_OPACITY }) }),
+    ]);
+    expect(JSON.stringify(overlays[1].layers)).not.toContain('filter');
   });
 });

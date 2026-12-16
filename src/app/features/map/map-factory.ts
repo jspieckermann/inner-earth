@@ -1,5 +1,11 @@
 import { InjectionToken } from '@angular/core';
-import type { StyleSpecification } from 'maplibre-gl';
+import type { GeoJSON } from 'geojson';
+import type {
+  CircleLayerSpecification,
+  LayerSpecification,
+  LineLayerSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
 import type { MapView } from './map-state.service';
 import { MAX_ZOOM } from './map-style';
 
@@ -62,6 +68,18 @@ export interface MapMarkerHandle {
   remove(): void;
 }
 
+/** Ein Layer einer Zusatzebene; die Quelle setzt `addOverlay`. */
+export type OverlayLayer = Omit<LineLayerSpecification, 'source'> | Omit<CircleLayerSpecification, 'source'>;
+
+/** Zusatzebene über der Kartengrundlage: eine GeoJSON-Quelle mit Quellenangabe und ihren Layern (unten zuerst). */
+export interface MapOverlay {
+  readonly id: string;
+  readonly data: GeoJSON;
+  /** Erscheint in der Quellenangabe der Karte, solange ein Layer der Ebene sichtbar ist. */
+  readonly attribution: string;
+  readonly layers: readonly OverlayLayer[];
+}
+
 /** Schmale Schnittstelle zur Kartenbibliothek: hält die Komponente testbar (jsdom kennt kein WebGL). */
 export interface WorldMapInstance {
   /**
@@ -96,6 +114,10 @@ export interface WorldMapInstance {
   /** Meldet, sobald Style und Kartendaten geladen sind und die Karte sichtbar ist (sofort, falls schon geschehen). */
   onLoad(listener: () => void): void;
   onError(listener: () => void): void;
+  /** Fügt eine Zusatzebene über allen bisherigen Layern hinzu, zunächst unsichtbar (nur einmal je `id`). Erst nach `onLoad`. */
+  addOverlay(overlay: MapOverlay): void;
+  /** Blendet alle Layer einer Zusatzebene ein oder aus. */
+  setOverlayVisible(id: string, visible: boolean): void;
   remove(): void;
 }
 
@@ -131,6 +153,8 @@ export const createMapLibreMap: MapFactory = async (options) => {
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
+  /** Layer-IDs je Zusatzebene. */
+  const overlays = new Map<string, readonly string[]>();
 
   return {
     addMarker: (lngLat, element, markerOptions) => {
@@ -179,6 +203,17 @@ export const createMapLibreMap: MapFactory = async (options) => {
     onResize: (listener) => map.on('resize', listener),
     onLoad: (listener) => (map.loaded() ? listener() : map.once('load', listener)),
     onError: (listener) => map.on('error', listener),
+    addOverlay: ({ id, data, attribution, layers }) => {
+      if (overlays.has(id)) return;
+      map.addSource(id, { type: 'geojson', data, attribution });
+      for (const layer of layers) {
+        map.addLayer({ ...layer, source: id, layout: { ...layer.layout, visibility: 'none' } } as LayerSpecification);
+      }
+      overlays.set(id, layers.map((l) => l.id));
+    },
+    setOverlayVisible: (id, visible) => {
+      for (const layer of overlays.get(id) ?? []) map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
+    },
     remove: () => map.remove(),
   };
 };

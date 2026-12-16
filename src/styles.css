@@ -97,6 +97,32 @@
   z-index: 2;
 }
 
+/*
+ * Plattennamen der Kartenebenen: unter den Vulkan-Markern, ohne Klicks. Text ink #f2ede6 mit dunklem Halo: gegen
+ * Ozean ≈ 11:1, gegen Land ≈ 5,2:1.
+ */
+.maplibregl-marker {
+  z-index: 1;
+}
+.maplibregl-marker.map-label {
+  z-index: 0;
+  pointer-events: none;
+}
+.map-label-text {
+  white-space: nowrap;
+  color: var(--color-ink);
+  text-shadow:
+    0 0 2px var(--color-basalt-950),
+    0 0 3px var(--color-basalt-950),
+    0 0 6px var(--color-basalt-950);
+}
+.map-label-plates .map-label-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 /* Verbindungslinien beim Auffächern übereinanderliegender Vulkane (nur Dekoration). */
 .volcano-spread-lines {
   pointer-events: none;

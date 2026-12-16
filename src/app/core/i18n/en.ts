@@ -35,6 +35,10 @@ export const EN: Dictionary = {
   'settings.gvpCitation':
     'Citation: Global Volcanism Program, {year}. [Database] Volcanoes of the World (v. {version}; {citationDate}). Distributed by Smithsonian Institution, compiled by Venzke, E.',
   'settings.gvpTerms': 'Terms of Use',
+  'settings.plates':
+    'Plate boundaries based on the PB2002 model by Peter Bird: Bird, P. (2003), An updated digital model of plate boundaries, Geochemistry, Geophysics, Geosystems 4(3), 1027. Contains information from the collection “World tectonic plates and boundaries” by Hugo Ahlenius, Nordpil (GeoJSON version by csterling), made available under the Open Data Commons Attribution License 1.0 (ODC-BY 1.0). Adapted by Inside Earth: lines simplified, coordinates rounded, other attributes removed. The adapted file is also available under ODC-BY 1.0. Course of the Pacific Ring of Fire and placement of plate names: simplified representation by Inside Earth.',
+  'settings.platesLicense': 'Licence ODC-BY 1.0',
+  'settings.platesArticle': 'Article by Peter Bird',
 
   'map.heading': 'World map',
   'map.ariaLabel': 'Interactive world map',
@@ -57,6 +61,18 @@ export const EN: Dictionary = {
   'map.legendGroupHint': 'Several volcanoes close together. Red ring: at least one is active. Tap to zoom in.',
   'map.volcanoesLoading': 'Loading volcanoes …',
   'map.volcanoesError': 'Not all volcanoes could be loaded right now. You are seeing the start selection.',
+  'map.layers': 'Layers',
+  'map.layer.plates': 'Tectonic plates',
+  'map.layer.ringOfFire': 'Pacific Ring of Fire',
+  'map.layerInfo': 'Explanation: {layer}',
+  'map.layerText.plates':
+    "The Earth's outer shell is broken into large plates that move a few centimetres every year. Where plates drift apart or one sinks beneath another, rock melts deep down and the magma rises. That is why most volcanoes lie along plate boundaries.",
+  'map.layerText.ringOfFire':
+    "Around the Pacific, the seafloor sinks beneath other plates in many places. Water released by the sinking plate makes rock melt deep down, and the magma rises to form a long chain of volcanoes. A large share of the Earth's active volcanoes lies here.",
+  'map.layerMore': 'More in Volcano knowledge',
+  'map.layerLoading': 'loading …',
+  'map.layerLoadingStatus': 'Loading layer …',
+  'map.layerError': 'The layer cannot be shown right now.',
 
   'cluster.label': 'Group of {count} volcanoes, {active}. Zoom in',
   'cluster.spreadLabel': 'Group of {count} volcanoes at almost the same spot, {active}. Spread out',

@@ -19,6 +19,9 @@ const SOURCES = [
 ] as const;
 
 const GVP_URL = 'https://volcano.si.edu/';
+const PLATES_URL = 'https://github.com/fraxen/tectonicplates';
+const PLATES_LICENSE_URL = 'https://opendatacommons.org/licenses/by/1-0/';
+const PLATES_ARTICLE_URL = 'https://doi.org/10.1029/2001GC000252';
 const GVP_TERMS_URL = 'https://volcano.si.edu/gvp_termsofuse.cfm';
 
 /** Tab „Einstellungen / Über / Quellen“: Sprache, Über Inside Earth, Quellen. */
@@ -77,6 +80,21 @@ const GVP_TERMS_URL = 'https://volcano.si.edu/gvp_termsofuse.cfm';
               ></span
             >
           </li>
+          <li class="text-base leading-normal">
+            <a [href]="platesUrl" target="_blank" rel="noopener noreferrer"
+              >PB2002 – World tectonic plates and boundaries<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+            >
+            – <span class="text-ink-muted">{{ 'settings.plates' | t }}</span>
+            <span class="mt-1 block text-sm text-ink-muted"
+              ><a [href]="platesLicenseUrl" target="_blank" rel="noopener noreferrer"
+                >{{ 'settings.platesLicense' | t }}<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+              >
+              ·
+              <a [href]="platesArticleUrl" target="_blank" rel="noopener noreferrer"
+                >{{ 'settings.platesArticle' | t }}<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+              ></span
+            >
+          </li>
         </ul>
       </section>
     </div>
@@ -121,6 +139,9 @@ export class SettingsPage {
   protected readonly sources = SOURCES;
   protected readonly gvpUrl = GVP_URL;
   protected readonly gvpTermsUrl = GVP_TERMS_URL;
+  protected readonly platesUrl = PLATES_URL;
+  protected readonly platesLicenseUrl = PLATES_LICENSE_URL;
+  protected readonly platesArticleUrl = PLATES_ARTICLE_URL;
   protected readonly doiUrl = `https://doi.org/${VOLCANO_DATA_META.doi}`;
 
   /** Nachweis der Vulkandaten mit Version und Datenstand (Abrufdatum) der Datenbank. */

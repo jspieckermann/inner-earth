@@ -5,7 +5,18 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { VOLCANO_DATA_LOADER, VolcanoDataFile, VolcanoRecord } from '../../core/volcanoes/volcano-catalog';
 import { VOLCANOES } from '../../core/volcanoes/volcanoes';
-import { LngLat, MAP_FACTORY, MapBounds, MapCreateOptions, MapMarkerHandle, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance } from './map-factory';
+import {
+  LngLat,
+  MAP_FACTORY,
+  MapBounds,
+  MapCreateOptions,
+  MapMarkerHandle,
+  MapOverlay,
+  ScreenOffset,
+  WEBGL_SUPPORTED,
+  WorldMapInstance,
+} from './map-factory';
+import { LayerDataFile, MAP_LAYER_DATA_LOADER } from './map-layer-catalog';
 import { MapStateService } from './map-state.service';
 import { GLOBE_PROJECTION, GLOBE_TO_FLAT_END_ZOOM, GLOBE_TO_FLAT_START_ZOOM } from './map-style';
 import { WorldMap } from './world-map';
@@ -42,6 +53,9 @@ class FakeMap implements WorldMapInstance {
   failOnMarker = 0;
   /** Wie eine Karte, deren Daten schon geladen sind: meldet das Laden sofort. */
   loadImmediately = true;
+  overlays: MapOverlay[] = [];
+  /** Sichtbarkeit je Zusatzebene. */
+  overlayVisible = new Map<string, boolean>();
 
   constructor(private readonly container: () => HTMLElement | undefined) {}
 
@@ -116,10 +130,30 @@ class FakeMap implements WorldMapInstance {
   onError(l: () => void) {
     this.error = l;
   }
+  addOverlay(overlay: MapOverlay) {
+    this.overlays.push(overlay);
+  }
+  setOverlayVisible(id: string, visible: boolean) {
+    this.overlayVisible.set(id, visible);
+  }
+  /** Zusatzebenen, die gerade sichtbar sind. */
+  visibleOverlays() {
+    return [...this.overlayVisible].filter(([, v]) => v).map(([id]) => id);
+  }
   remove() {
     this.removed = true;
   }
 }
+
+const LAYER_DATA: LayerDataFile = {
+  meta: {},
+  boundaries: { type: 'FeatureCollection', features: [] },
+  ringOfFire: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: [] } },
+  plates: {
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: { id: 'pacific', de: 'Pazifische Platte', en: 'Pacific Plate' }, geometry: { type: 'Point', coordinates: [-160, 2] } }],
+  },
+};
 
 describe('WorldMap', () => {
   let fake: FakeMap;
@@ -128,6 +162,7 @@ describe('WorldMap', () => {
   let factory: (o: MapCreateOptions) => Promise<WorldMapInstance>;
   let reduceMotion: WritableSignal<boolean>;
   let loadData: () => Promise<VolcanoDataFile>;
+  let loadLayers: () => Promise<LayerDataFile>;
 
   beforeEach(() => {
     localStorage.clear();
@@ -137,6 +172,7 @@ describe('WorldMap', () => {
     reduceMotion = signal(false);
     // Standard: Die Datei mit allen Vulkanen lädt noch, die Karte zeigt die Startauswahl.
     loadData = () => new Promise(() => undefined);
+    loadLayers = () => Promise.resolve(LAYER_DATA);
     factory = (o) => {
       created = o;
       return Promise.resolve(fake);
@@ -148,6 +184,7 @@ describe('WorldMap', () => {
         { provide: WEBGL_SUPPORTED, useValue: () => webgl },
         { provide: ReducedMotionService, useValue: { reduceMotion } },
         { provide: VOLCANO_DATA_LOADER, useValue: () => loadData() },
+        { provide: MAP_LAYER_DATA_LOADER, useValue: () => loadLayers() },
       ],
     });
   });
@@ -429,6 +466,101 @@ describe('WorldMap', () => {
     });
   });
 
+  describe('layers', () => {
+    const layerSwitch = (el: HTMLElement, id: string) => el.querySelector<HTMLInputElement>(`input[data-layer="${id}"]`)!;
+    const labelTexts = (el: HTMLElement) => Array.from(el.querySelectorAll('.map-label-text')).map((t) => t.textContent);
+    async function toggle(fixture: { whenStable(): Promise<unknown> }, el: HTMLElement, id: string) {
+      layerSwitch(el, id).click();
+      await fixture.whenStable();
+      await fixture.whenStable();
+    }
+
+    it('starts without layers and without loading their data', async () => {
+      const loader = vi.fn(() => Promise.resolve(LAYER_DATA));
+      loadLayers = loader;
+      const { el } = await render();
+      expect(el.querySelectorAll('input[role="switch"]').length).toBe(2);
+      expect(Array.from(el.querySelectorAll<HTMLInputElement>('input[role="switch"]')).every((s) => !s.checked)).toBe(true);
+      expect(loader).not.toHaveBeenCalled();
+      expect(fake.overlays.length).toBe(0);
+    });
+
+    it('loads the data on first use, adds the overlays once and shows the chosen layers in any combination', async () => {
+      const loader = vi.fn(() => Promise.resolve(LAYER_DATA));
+      loadLayers = loader;
+      const { fixture, el } = await render();
+
+      await toggle(fixture, el, 'ringOfFire');
+      expect(fake.overlays.map((o) => o.id)).toEqual(['ringOfFire', 'plates']);
+      expect(fake.visibleOverlays()).toEqual(['ringOfFire']);
+      expect(labelTexts(el)).toEqual([]);
+      expect(layerSwitch(el, 'ringOfFire').checked).toBe(true);
+
+      await toggle(fixture, el, 'plates');
+      expect(fake.visibleOverlays().sort()).toEqual(['plates', 'ringOfFire']);
+      expect(labelTexts(el)).toEqual(['Pazifische Platte']);
+
+      await toggle(fixture, el, 'ringOfFire');
+      expect(fake.visibleOverlays()).toEqual(['plates']);
+      expect(labelTexts(el)).toEqual(['Pazifische Platte']);
+      expect(fake.overlays.length).toBe(2);
+      expect(loader).toHaveBeenCalledTimes(1);
+
+      TestBed.inject(I18nService).setLanguage('en');
+      await fixture.whenStable();
+      expect(labelTexts(el)).toEqual(['Pacific Plate']);
+    });
+
+    it('waits for the base map before adding the overlays', async () => {
+      fake.loadImmediately = false;
+      const { fixture, el } = await render();
+      await toggle(fixture, el, 'ringOfFire');
+      expect(fake.overlays.length).toBe(0);
+      fake.load!();
+      await fixture.whenStable();
+      expect(fake.visibleOverlays()).toEqual(['ringOfFire']);
+    });
+
+    it('shows a hint, switches back to off when the data cannot be loaded and tries again later', async () => {
+      const loader = vi.fn<() => Promise<LayerDataFile>>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(LAYER_DATA);
+      loadLayers = loader;
+      const { fixture, el } = await render();
+      await toggle(fixture, el, 'plates');
+      await fixture.whenStable();
+      expect(layerSwitch(el, 'plates').checked).toBe(false);
+      expect(TestBed.inject(MapStateService).layers().size).toBe(0);
+      expect(el.querySelector('app-map-layer-panel [role="status"]')?.textContent).toContain('im Moment nicht angezeigt');
+      expect(fake.overlays.length).toBe(0);
+
+      await toggle(fixture, el, 'plates');
+      expect(loader).toHaveBeenCalledTimes(2);
+      expect(fake.visibleOverlays()).toEqual(['plates']);
+      expect(el.querySelector('app-map-layer-panel [role="status"]')?.textContent?.trim()).toBe('');
+    });
+
+    it('keeps the layers when the user leaves the map and comes back in the session', async () => {
+      const first = await render();
+      await toggle(first.fixture, first.el, 'ringOfFire');
+      first.fixture.destroy();
+      expect(first.el.querySelectorAll('.map-label').length).toBe(0);
+
+      fake = new FakeMap(() => created?.container);
+      const second = await render();
+      await second.fixture.whenStable();
+      expect(layerSwitch(second.el, 'ringOfFire').checked).toBe(true);
+      expect(fake.visibleOverlays()).toEqual(['ringOfFire']);
+    });
+
+    it('keeps the volcano markers first in the tab order', async () => {
+      const { fixture, el } = await render();
+      await toggle(fixture, el, 'plates');
+      const focusable = Array.from(el.querySelectorAll<HTMLElement>('button, a[href], input, [tabindex]'));
+      const labels = el.querySelectorAll('.map-label');
+      expect(labels.length).toBe(1);
+      labels.forEach((label) => expect(focusable.some((f) => label.contains(f))).toBe(false));
+    });
+  });
+
   describe('all volcanoes', () => {
     const DATA: VolcanoDataFile = {
       countries: { is: { de: 'Island', en: 'Iceland' } },
@@ -457,7 +589,7 @@ describe('WorldMap', () => {
       let resolve!: (data: VolcanoDataFile) => void;
       loadData = () => new Promise((r) => (resolve = r));
       const { fixture, el } = await render();
-      expect(el.querySelector('[role="status"]')?.textContent).toContain('Vulkane werden geladen');
+      expect(el.querySelector(':scope > [role="status"]')?.textContent).toContain('Vulkane werden geladen');
       expect(fake.live().length).toBe(VOLCANOES.length);
 
       resolve(DATA);
@@ -473,7 +605,7 @@ describe('WorldMap', () => {
       loadData = () => Promise.reject(new Error('offline'));
       const { fixture, el } = await render();
       await fixture.whenStable();
-      expect(el.querySelector('[role="status"]')?.textContent).toContain('nicht alle Vulkane');
+      expect(el.querySelector(':scope > [role="status"]')?.textContent).toContain('nicht alle Vulkane');
       expect(fake.live().length).toBe(VOLCANOES.length);
     });
 

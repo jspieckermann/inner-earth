@@ -59,7 +59,7 @@ Inside Earth
 ├── 🌍 Weltkarte (Einstiegspunkt)           → 01-weltkarte.md
 │     ├── Vulkan-Marker
 │     ├── Filter & Suche
-│     ├── Ebenen (Plattengrenzen, Feuerring, Hotspots)
+│     ├── Ebenen (Plattengrenzen, Feuerring)
 │     └── Vorschau-Karte → Detailseite
 │
 ├── 🌋 Vulkan-Detailseiten                  → 02-vulkan-detailseiten.md

@@ -68,7 +68,7 @@ Der Wissensbereich erklärt Vulkane allgemein, in kurzen Kapiteln mit vielen Bil
 
 - Jeder Artikel nennt passende **Beispielvulkane** und kann die [Weltkarte](01-weltkarte.md) gefiltert öffnen („Zeig mir alle Schildvulkane“).
 - [Detailseiten](02-vulkan-detailseiten.md#2-verknüpfung-mit-dem-wissensbereich) führen über Wissens-Brücken in die passenden Kapitel.
-- Die Info-Symbole der Kartenebenen (Plattengrenzen, Feuerring, Hotspots, Mittelozeanische Rücken) führen zu den passenden Abschnitten, vor allem in Kapitel 2.
+- Die Info-Symbole der Kartenebenen (Plattengrenzen, Feuerring) führen zu den passenden Abschnitten, vor allem in Kapitel 2.
 - Zu jedem Kapitel gibt es eine kurze Quizrunde (siehe [Entdecken & Spielen](04-entdecken-und-spielen.md)).
 
 ---

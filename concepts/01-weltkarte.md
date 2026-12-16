@@ -83,11 +83,9 @@ Die Ebenen machen sichtbar, **warum** Vulkane dort liegen, wo sie liegen – der
 
 - **Tektonische Platten und Plattengrenzen**
 - **Pazifischer Feuerring** (hervorgehoben)
-- **Hotspots** (z. B. Hawaii, Island, Yellowstone)
-- **Mittelozeanische Rücken** (Vulkanismus unter dem Meer)
 - **Satellit / Gelände** (realistische Ansicht mit Relief)
 
-Jede Ebene hat ein kleines Info-Symbol, das zur passenden Wissensseite führt (siehe [Vulkanwissen](03-vulkanwissen.md)).
+Jede Ebene hat ein kleines Info-Symbol, das zur passenden Wissensseite führt (siehe [Vulkanwissen](03-vulkanwissen.md)). Die Ebenen-Auswahl ist gleich breit wie die Legende.
 
 ---
 

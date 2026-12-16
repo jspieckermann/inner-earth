@@ -10,6 +10,7 @@ import {
   inject,
   Injector,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -18,9 +19,12 @@ import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { Volcano } from '../../core/volcanoes/volcano';
 import { VolcanoCatalog } from '../../core/volcanoes/volcano-catalog';
 import { LngLat, MAP_FACTORY, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance, zoomForVisibleGlobe } from './map-factory';
+import { MapLabelLayer } from './map-label-layer';
+import { LAYER_IDS, MapLayerCatalog } from './map-layer-catalog';
+import { MapLayerPanel } from './map-layer-panel';
 import { MapLegend } from './map-legend';
 import { MapStateService, MapView } from './map-state.service';
-import { buildMapStyle, INITIAL_VIEW, zoomLevel } from './map-style';
+import { buildLayerOverlays, buildMapStyle, INITIAL_VIEW, zoomLevel } from './map-style';
 import { clusterLevel, VolcanoClusterIndex } from './volcano-cluster-index';
 import { VolcanoMarkerLayer } from './volcano-marker-layer';
 import { VolcanoPreview } from './volcano-preview';
@@ -39,7 +43,7 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
 /** Startseite: Weltkarte als 3D-Globus mit allen Vulkanen (als Gruppen oder Marker) und Vorschau-Karte. */
 @Component({
   selector: 'app-world-map',
-  imports: [TranslatePipe, MapLegend, VolcanoPreview],
+  imports: [TranslatePipe, MapLegend, MapLayerPanel, VolcanoPreview],
   host: {
     class: 'relative block h-full w-full overflow-hidden bg-basalt-950',
     '[attr.data-status]': 'status()',
@@ -65,7 +69,11 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
       }
 
       <!-- Bedienelemente stehen im DOM vor der Karte, damit sie per Tab vor den Markern erreichbar sind. -->
-      <app-map-legend class="absolute top-3 left-3 z-10 md:top-5 md:left-5" />
+      <!-- Legende und Ebenen-Auswahl sind gleich breit: Beide füllen die Breite der Spalte, die sich nach dem breiteren richtet. -->
+      <div class="absolute top-3 left-3 z-10 flex max-h-[calc(100%-1.5rem)] flex-col items-stretch gap-2 overflow-y-auto md:top-5 md:left-5">
+        <app-map-legend />
+        <app-map-layer-panel />
+      </div>
 
       <div class="panel absolute top-3 right-3 z-10 flex flex-col overflow-hidden md:top-5 md:right-5">
         <button type="button" class="control" [attr.aria-label]="'map.zoomIn' | t" (click)="zoomIn()">
@@ -162,6 +170,7 @@ export class WorldMap {
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
   private readonly preview = viewChild(VolcanoPreview);
   protected readonly catalog = inject(VolcanoCatalog);
+  private readonly layerCatalog = inject(MapLayerCatalog);
 
   protected readonly status = signal<MapStatus>('loading');
   protected readonly zoom = signal(this.state.view().zoom);
@@ -173,6 +182,8 @@ export class WorldMap {
 
   private readonly map = signal<WorldMapInstance | null>(null);
   private markers: VolcanoMarkerLayer | null = null;
+  /** Plattennamen; vorhanden, sobald die Ebenen einmal zur Karte hinzugefügt wurden. */
+  private labels: MapLabelLayer | null = null;
   /** Die Vulkanliste, aus der der aktuelle Gruppenindex gebaut ist. */
   private indexedVolcanoes: readonly Volcano[] | null = null;
   /** Ganzzahlige Zoomstufe der letzten Aktualisierung; ändert sie sich während einer Bewegung, wird neu gruppiert. */
@@ -192,6 +203,27 @@ export class WorldMap {
       if (this.map() && volcanoes !== this.indexedVolcanoes) this.applyVolcanoes(volcanoes);
     });
 
+    // Sobald die Karte steht und die Ebenendaten geladen sind: Ebenen einmal hinzufügen, dann nur noch ein- und ausblenden.
+    effect(() => {
+      const map = this.map();
+      const data = this.layerCatalog.data();
+      const layers = this.state.layers();
+      if (!map || this.status() !== 'ready' || !data) return;
+      untracked(() => {
+        if (!this.labels) {
+          for (const overlay of buildLayerOverlays(data)) map.addOverlay(overlay);
+          this.labels = new MapLabelLayer(map, this.document, data, this.i18n.language());
+        }
+        for (const id of LAYER_IDS) map.setOverlayVisible(id, layers.has(id));
+        this.labels.setVisible(layers.has('plates'));
+      });
+    });
+
+    effect(() => {
+      const language = this.i18n.language();
+      untracked(() => this.labels?.setLanguage(language));
+    });
+
     effect(() => {
       const label = this.i18n.t('map.ariaLabel');
       this.map()?.setLabel(label);
@@ -200,6 +232,7 @@ export class WorldMap {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       this.markers?.destroy();
+      this.labels?.destroy();
       const map = this.map();
       if (map) {
         this.state.view.set(map.getView());

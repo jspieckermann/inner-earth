@@ -33,6 +33,10 @@ export const DE = {
   'settings.gvpCitation':
     'Zitierweise: Global Volcanism Program, {year}. [Database] Volcanoes of the World (v. {version}; {citationDate}). Distributed by Smithsonian Institution, compiled by Venzke, E.',
   'settings.gvpTerms': 'Nutzungsbedingungen',
+  'settings.plates':
+    'Plattengrenzen nach dem Modell PB2002 von Peter Bird: Bird, P. (2003), An updated digital model of plate boundaries, Geochemistry, Geophysics, Geosystems 4(3), 1027. Enthält Daten aus der Sammlung „World tectonic plates and boundaries“ von Hugo Ahlenius, Nordpil (GeoJSON-Fassung von csterling), bereitgestellt unter der Open Data Commons Attribution License 1.0 (ODC-BY 1.0). Von Inside Earth bearbeitet: Linien vereinfacht, Koordinaten gerundet, übrige Merkmale entfernt. Die bearbeitete Datei steht ebenfalls unter ODC-BY 1.0. Verlauf des Pazifischen Feuerrings und Lage der Plattennamen: eigene, vereinfachte Darstellung von Inside Earth.',
+  'settings.platesLicense': 'Lizenz ODC-BY 1.0',
+  'settings.platesArticle': 'Artikel von Peter Bird',
 
   'map.heading': 'Weltkarte',
   'map.ariaLabel': 'Interaktive Weltkarte',
@@ -55,6 +59,18 @@ export const DE = {
   'map.legendGroupHint': 'Mehrere Vulkane nah beieinander. Roter Ring: mindestens einer ist aktiv. Antippen zoomt hinein.',
   'map.volcanoesLoading': 'Vulkane werden geladen …',
   'map.volcanoesError': 'Im Moment konnten nicht alle Vulkane geladen werden. Du siehst die Vulkane der Startauswahl.',
+  'map.layers': 'Ebenen',
+  'map.layer.plates': 'Tektonische Platten',
+  'map.layer.ringOfFire': 'Pazifischer Feuerring',
+  'map.layerInfo': 'Erklärung: {layer}',
+  'map.layerText.plates':
+    'Die äußere Schale der Erde ist in große Platten zerbrochen, die sich jedes Jahr um einige Zentimeter bewegen. Wo Platten auseinanderdriften oder eine unter die andere taucht, schmilzt in der Tiefe Gestein, und das Magma steigt auf. Deshalb liegen die meisten Vulkane an den Plattengrenzen.',
+  'map.layerText.ringOfFire':
+    'Rund um den Pazifik taucht der Meeresboden an vielen Stellen unter andere Platten ab. Wasser aus der abtauchenden Platte bringt in der Tiefe Gestein zum Schmelzen, und das Magma steigt zu einer langen Kette von Vulkanen auf. Hier liegt ein großer Teil der aktiven Vulkane der Erde.',
+  'map.layerMore': 'Mehr im Bereich Vulkanwissen',
+  'map.layerLoading': 'lädt …',
+  'map.layerLoadingStatus': 'Ebene wird geladen …',
+  'map.layerError': 'Die Ebene kann im Moment nicht angezeigt werden.',
 
   'cluster.label': 'Gruppe mit {count} Vulkanen, {active}. Hineinzoomen',
   'cluster.spreadLabel': 'Gruppe mit {count} Vulkanen an fast derselben Stelle, {active}. Auffächern',
