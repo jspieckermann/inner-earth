@@ -1,15 +1,12 @@
 # InnerEarth
+> [!TIP]
+> ### 🌋 Try Inside Earth live: **[inner-earth.jspieckermann.workers.dev/map](https://inner-earth.jspieckermann.workers.dev/map)**
 
 A learning project on working with a team of AI agents: Claude writes the code using spec-driven development (SDD) with OpenSpec, while specialist agents test, review and check facts and rights. The result is Inside Earth, a free web app in German and English that explains volcanoes: explore them on an interactive world map, then understand them.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.6.
 
 ## The AI agent team
-
-> [!TIP]
-> ### 🌋 Try Inside Earth live: **[inner-earth.jspieckermann.workers.dev/map](https://inner-earth.jspieckermann.workers.dev/map)**
->
-> The current version from `main`, deployed automatically to Cloudflare. Open the world map and tap a volcano.
 
 Inside Earth is built by a team of AI agents. Claude is the main agent and writes the code. Five specialists, each with its own area of expertise, review and support that work. The specialists are Claude Code subagents; their definitions live in [.claude/agents/](.claude/agents/).
 
