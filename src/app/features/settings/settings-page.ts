@@ -1,7 +1,8 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { I18nService, Language } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { VOLCANO_DATA_META } from '../../core/volcanoes/volcano-data-meta';
 
 interface SettingsModel {
   language: Language;
@@ -15,8 +16,10 @@ const LANGUAGE_OPTIONS: readonly { value: Language; label: string }[] = [
 const SOURCES = [
   { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', textKey: 'settings.naturalEarth' },
   { name: 'MapLibre GL JS', url: 'https://maplibre.org/', textKey: 'settings.maplibre' },
-  { name: 'Global Volcanism Program, Smithsonian Institution', url: 'https://volcano.si.edu/', textKey: 'settings.gvp' },
 ] as const;
+
+const GVP_URL = 'https://volcano.si.edu/';
+const GVP_TERMS_URL = 'https://volcano.si.edu/gvp_termsofuse.cfm';
 
 /** Tab „Einstellungen / Über / Quellen“: Sprache, Über Inside Earth, Quellen. */
 @Component({
@@ -58,6 +61,22 @@ const SOURCES = [
               – <span class="text-ink-muted">{{ source.textKey | t }}</span>
             </li>
           }
+          <li class="text-base leading-normal">
+            <a [href]="gvpUrl" target="_blank" rel="noopener noreferrer"
+              >Global Volcanism Program, Smithsonian Institution<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+            >
+            – <span class="text-ink-muted">{{ gvpText() }}</span>
+            <span class="mt-1 block text-sm text-ink-muted"
+              >{{ gvpCitation() }}
+              <a [href]="doiUrl" target="_blank" rel="noopener noreferrer"
+                >{{ doiUrl }}<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+              >
+              ·
+              <a [href]="gvpTermsUrl" target="_blank" rel="noopener noreferrer"
+                >{{ 'settings.gvpTerms' | t }}<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+              ></span
+            >
+          </li>
         </ul>
       </section>
     </div>
@@ -100,6 +119,24 @@ export class SettingsPage {
 
   protected readonly languageOptions = LANGUAGE_OPTIONS;
   protected readonly sources = SOURCES;
+  protected readonly gvpUrl = GVP_URL;
+  protected readonly gvpTermsUrl = GVP_TERMS_URL;
+  protected readonly doiUrl = `https://doi.org/${VOLCANO_DATA_META.doi}`;
+
+  /** Nachweis der Vulkandaten mit Version und Datenstand (Abrufdatum) der Datenbank. */
+  protected readonly gvpText = computed(() => {
+    const dataDate = new Intl.DateTimeFormat(this.i18n.language(), { dateStyle: 'long', timeZone: 'UTC' }).format(
+      new Date(VOLCANO_DATA_META.retrieved),
+    );
+    return this.i18n.t('settings.gvp').replace('{version}', VOLCANO_DATA_META.version).replace('{dataDate}', dataDate);
+  });
+  protected readonly gvpCitation = computed(() =>
+    this.i18n
+      .t('settings.gvpCitation')
+      .replace('{year}', String(VOLCANO_DATA_META.citationYear))
+      .replace('{version}', VOLCANO_DATA_META.version)
+      .replace('{citationDate}', VOLCANO_DATA_META.citationDate),
+  );
 
   private readonly model = signal<SettingsModel>({
     language: this.i18n.language(),

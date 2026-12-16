@@ -8,6 +8,8 @@ import {
   GLOBE_TO_FLAT_START_ZOOM,
   INITIAL_VIEW,
   MAP_COLORS,
+  MAX_ZOOM,
+  zoomLevel,
 } from './map-style';
 
 const mapMock = vi.hoisted(() => {
@@ -24,6 +26,7 @@ const mapMock = vi.hoisted(() => {
     setZoom: vi.fn(),
     getCenter: () => ({ lng: 10, lat: 20 }),
     getZoom: () => 2.5,
+    getBounds: () => ({ getWest: () => -10, getSouth: () => 30, getEast: () => 40, getNorth: () => 60 }),
     getCanvas: () => canvas,
     on: vi.fn((type: string, l: (event?: unknown) => void) => (listeners[type] = l)),
     remove: vi.fn(),
@@ -130,6 +133,7 @@ describe('createMapLibreMap', () => {
         center: [12, 25],
         zoom: 1.4,
         dragRotate: false,
+        maxZoom: MAX_ZOOM,
         fadeDuration: 0,
         locale: { 'Map.Title': 'Interaktive Weltkarte' },
       }),
@@ -195,6 +199,48 @@ describe('createMapLibreMap', () => {
     expect(click).not.toHaveBeenCalled();
     mapMock.listeners['click']({ originalEvent: { target: document.createElement('canvas') } });
     expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports camera movements and bounds, zooms while aligning and offsets markers', async () => {
+    const map = await createMapLibreMap({
+      container: document.createElement('div'),
+      style: buildMapStyle('/data/'),
+      view: { center: [12, 25], zoom: 1.4 },
+      label: 'Interaktive Weltkarte',
+      reduceMotion: false,
+    });
+    expect(map.getBounds()).toEqual({ west: -10, south: 30, east: 40, north: 60 });
+
+    const move = vi.fn();
+    const moveEnd = vi.fn();
+    const zoomStart = vi.fn();
+    map.onMove(move);
+    map.onMoveEnd(moveEnd);
+    map.onZoomStart(zoomStart);
+    mapMock.listeners['move']();
+    mapMock.listeners['moveend']();
+    mapMock.listeners['zoomstart']();
+    expect(move).toHaveBeenCalled();
+    expect(moveEnd).toHaveBeenCalled();
+    expect(zoomStart).toHaveBeenCalled();
+
+    map.easeTo([14.4, 40.8], { animate: true, zoom: 6 });
+    expect(mapMock.instance.easeTo).toHaveBeenLastCalledWith({ center: [14.4, 40.8], animate: true, offset: [0, 0], zoom: 6 });
+
+    const element = document.createElement('div');
+    map.addMarker([14.4, 40.8], element, { offset: [30, -10] });
+    expect(mapMock.Marker).toHaveBeenLastCalledWith({ element, opacityWhenCovered: '0', offset: [30, -10] });
+  });
+});
+
+describe('zoomLevel', () => {
+  it('maps zoom values to the named levels of the concept', () => {
+    expect(zoomLevel(1.4)).toBe('world');
+    expect(zoomLevel(2.5)).toBe('region');
+    expect(zoomLevel(4)).toBe('country');
+    expect(zoomLevel(6.9)).toBe('country');
+    expect(zoomLevel(7)).toBe('near');
+    expect(zoomLevel(MAX_ZOOM)).toBe('near');
   });
 });
 

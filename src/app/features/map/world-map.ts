@@ -16,11 +16,12 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { Volcano } from '../../core/volcanoes/volcano';
-import { VOLCANOES } from '../../core/volcanoes/volcanoes';
-import { MAP_FACTORY, MapMarkerHandle, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance, zoomForVisibleGlobe } from './map-factory';
+import { VolcanoCatalog } from '../../core/volcanoes/volcano-catalog';
+import { LngLat, MAP_FACTORY, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance, zoomForVisibleGlobe } from './map-factory';
 import { MapLegend } from './map-legend';
 import { MapStateService, MapView } from './map-state.service';
-import { buildMapStyle, INITIAL_VIEW } from './map-style';
+import { buildMapStyle, INITIAL_VIEW, zoomLevel } from './map-style';
+import { clusterLevel, VolcanoClusterIndex } from './volcano-cluster-index';
 import { VolcanoMarkerLayer } from './volcano-marker-layer';
 import { VolcanoPreview } from './volcano-preview';
 
@@ -35,7 +36,7 @@ const PREVIEW_WIDTH_PX = 400;
 /** Auf schmalen Bildschirmen erscheint der Vulkan auf dieser Höhe (Anteil der Kartenhöhe), über der Vorschau-Karte. */
 const NARROW_TARGET_HEIGHT_SHARE = 0.22;
 
-/** Startseite: Weltkarte als 3D-Globus mit Vulkan-Markern und Vorschau-Karte. */
+/** Startseite: Weltkarte als 3D-Globus mit allen Vulkanen (als Gruppen oder Marker) und Vorschau-Karte. */
 @Component({
   selector: 'app-world-map',
   imports: [TranslatePipe, MapLegend, VolcanoPreview],
@@ -43,7 +44,8 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
     class: 'relative block h-full w-full overflow-hidden bg-basalt-950',
     '[attr.data-status]': 'status()',
     '[attr.data-zoom]': 'zoom()',
-    '(keydown.escape)': 'closePreview()',
+    '[attr.data-zoom-level]': 'zoomLevel()',
+    '(keydown.escape)': 'onEscape()',
   },
   template: `
     <h1 class="sr-only">{{ 'map.heading' | t }}</h1>
@@ -102,6 +104,15 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
         </section>
       }
 
+      @if (status() === 'ready' && catalog.status() !== 'ready') {
+        <p
+          class="panel absolute top-3 left-1/2 z-10 m-0 max-w-[calc(100%-8rem)] -translate-x-1/2 px-3 py-1.5 text-center text-xs text-ink-muted md:top-5 md:text-sm"
+          role="status"
+        >
+          {{ (catalog.status() === 'loading' ? 'map.volcanoesLoading' : 'map.volcanoesError') | t }}
+        </p>
+      }
+
       @if (selectedVolcano(); as volcano) {
         <app-volcano-preview
           class="absolute inset-x-3 bottom-10 z-10 max-h-[60%] overflow-auto md:inset-x-auto md:right-5 md:bottom-12 md:max-h-[75%] md:w-88"
@@ -150,21 +161,36 @@ export class WorldMap {
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
   private readonly preview = viewChild(VolcanoPreview);
+  protected readonly catalog = inject(VolcanoCatalog);
 
   protected readonly status = signal<MapStatus>('loading');
   protected readonly zoom = signal(this.state.view().zoom);
-  protected readonly selectedVolcano = computed(
-    () => VOLCANOES.find((v) => v.id === this.state.selectedVolcanoId()) ?? null,
-  );
+  protected readonly zoomLevel = computed(() => zoomLevel(this.zoom()));
+  protected readonly selectedVolcano = computed(() => {
+    const id = this.state.selectedVolcanoId();
+    return id === null ? null : this.catalog.byId(id);
+  });
 
   private readonly map = signal<WorldMapInstance | null>(null);
   private markers: VolcanoMarkerLayer | null = null;
+  /** Die Vulkanliste, aus der der aktuelle Gruppenindex gebaut ist. */
+  private indexedVolcanoes: readonly Volcano[] | null = null;
+  /** Ganzzahlige Zoomstufe der letzten Aktualisierung; ändert sie sich während einer Bewegung, wird neu gruppiert. */
+  private updatedLevel = -1;
+  private updateScheduled = false;
   private destroyed = false;
   /** Die an die Kartengröße angepasste Zoomstufe; `null`, sobald der Nutzer selbst zoomt oder ein gemerkter Ausschnitt gilt. */
   private fittedZoom: number | null = null;
 
   constructor() {
     afterNextRender(() => void this.initMap());
+    this.catalog.load();
+
+    // Sind alle Vulkane geladen, ersetzt ihr Index den der Startauswahl.
+    effect(() => {
+      const volcanoes = this.catalog.volcanoes();
+      if (this.map() && volcanoes !== this.indexedVolcanoes) this.applyVolcanoes(volcanoes);
+    });
 
     effect(() => {
       const label = this.i18n.t('map.ariaLabel');
@@ -190,14 +216,20 @@ export class WorldMap {
     this.map()?.zoomOut(this.animate());
   }
 
+  /** Escape schließt zuerst die Vorschau-Karte, sonst das Auffächern. */
+  protected onEscape(): void {
+    if (this.state.selectedVolcanoId() !== null) this.closePreview();
+    else this.markers?.closeSpread();
+  }
+
   protected closePreview(): void {
-    const id = this.state.selectedVolcanoId();
-    if (id === null) return;
+    const volcano = this.selectedVolcano();
+    if (this.state.selectedVolcanoId() === null) return;
     const focusWasInPreview = this.preview()?.hasFocus() ?? false;
     this.state.selectVolcano(null);
-    // Den Fokus nur zurückgeben, wenn er in der Vorschau lag (Tastatur, Schließen-Schaltfläche),
-    // nicht nach einem Klick auf die Karte.
-    if (focusWasInPreview) this.markers?.button(id)?.focus();
+    // Den Fokus nur zurückgeben, wenn er in der Vorschau lag (Tastatur, Schließen-Schaltfläche), nicht nach einem
+    // Klick auf die Karte: an den Marker, sonst an die Gruppe, die den Vulkan inzwischen enthält.
+    if (focusWasInPreview && volcano) this.markers?.focusVolcano(volcano);
   }
 
   private selectVolcano(volcano: Volcano): void {
@@ -208,8 +240,40 @@ export class WorldMap {
     afterNextRender(() => this.preview()?.focusHeading(), { injector: this.injector });
   }
 
-  private onMarkerFocus(volcano: Volcano, handle: MapMarkerHandle): void {
-    if (!handle.isVisible()) this.map()?.easeTo(volcano.coordinates, { animate: this.animate() });
+  private reveal(coordinates: LngLat): void {
+    this.map()?.easeTo(coordinates, { animate: this.animate() });
+  }
+
+  private zoomTo(center: LngLat, zoom: number): void {
+    this.map()?.easeTo(center, { animate: this.animate(), zoom });
+  }
+
+  private focusMap(): void {
+    this.container().nativeElement.querySelector<HTMLElement>('canvas')?.focus();
+  }
+
+  private applyVolcanoes(volcanoes: readonly Volcano[]): void {
+    this.indexedVolcanoes = volcanoes;
+    this.markers?.setIndex(new VolcanoClusterIndex(volcanoes));
+    this.updatedLevel = clusterLevel(this.map()?.getView().zoom ?? 0);
+  }
+
+  /** Während einer Bewegung neu gruppieren, sobald sich die ganzzahlige Zoomstufe ändert (einmal pro Frame). */
+  private onMove(): void {
+    const map = this.map();
+    if (!map || this.updateScheduled || clusterLevel(map.getView().zoom) === this.updatedLevel) return;
+    this.updateScheduled = true;
+    requestAnimationFrame(() => {
+      this.updateScheduled = false;
+      this.updateMarkers();
+    });
+  }
+
+  private updateMarkers(settled = false): void {
+    const map = this.map();
+    if (!map || this.destroyed) return;
+    this.updatedLevel = clusterLevel(map.getView().zoom);
+    this.markers?.update(settled);
   }
 
   /** Wohin der Vulkan rücken soll, gemessen ab der Bildmitte: in die Mitte der Fläche, die die Vorschau-Karte frei lässt. */
@@ -287,14 +351,26 @@ export class WorldMap {
       map.onLoad(() => {
         if (this.status() === 'loading') this.status.set('ready');
       });
-      map.onMapClick(() => this.closePreview());
-      this.markers = new VolcanoMarkerLayer(this.environmentInjector, map, VOLCANOES, {
+      map.onMapClick(() => {
+        this.markers?.closeSpread();
+        this.closePreview();
+      });
+      map.onZoomStart(() => this.markers?.closeSpread());
+      map.onMove(() => this.onMove());
+      map.onMoveEnd(() => this.updateMarkers(true));
+      this.markers = new VolcanoMarkerLayer(this.environmentInjector, map, {
         select: (volcano) => this.selectVolcano(volcano),
-        focus: (volcano, handle) => this.onMarkerFocus(volcano, handle),
+        reveal: (coordinates) => this.reveal(coordinates),
+        zoomTo: (center, zoom) => this.zoomTo(center, zoom),
+        focusMap: () => this.focusMap(),
       });
       this.map.set(map);
+      this.applyVolcanoes(this.catalog.volcanoes());
     } catch {
-      // Die Karte sofort abbauen: Der Destroy-Hook kennt sie noch nicht. Die Marker räumt ihr Layer selbst ab.
+      // Die Karte sofort abbauen: Der Destroy-Hook kennt sie noch nicht.
+      this.markers?.destroy();
+      this.markers = null;
+      this.map.set(null);
       map?.remove();
       this.status.set('error');
     }

@@ -3,8 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
+import { VOLCANO_DATA_LOADER, VolcanoDataFile, VolcanoRecord } from '../../core/volcanoes/volcano-catalog';
 import { VOLCANOES } from '../../core/volcanoes/volcanoes';
-import { LngLat, MAP_FACTORY, MapCreateOptions, MapMarkerHandle, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance } from './map-factory';
+import { LngLat, MAP_FACTORY, MapBounds, MapCreateOptions, MapMarkerHandle, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance } from './map-factory';
 import { MapStateService } from './map-state.service';
 import { GLOBE_PROJECTION, GLOBE_TO_FLAT_END_ZOOM, GLOBE_TO_FLAT_START_ZOOM } from './map-style';
 import { WorldMap } from './world-map';
@@ -12,17 +13,25 @@ import { WorldMap } from './world-map';
 interface FakeMarker {
   lngLat: LngLat;
   element: HTMLElement;
+  offset?: ScreenOffset;
   visible: boolean;
   removed: boolean;
 }
+
+const WORLD_BOUNDS: MapBounds = { west: -180, south: -85, east: 180, north: 85 };
 
 class FakeMap implements WorldMapInstance {
   zoomCalls: string[] = [];
   label = '';
   removed = false;
-  view = { center: [138.7, 35.4] as [number, number], zoom: 6 };
+  /** Zoom 12: Die 25 Vulkane der Startauswahl liegen alle einzeln. */
+  view = { center: [138.7, 35.4] as [number, number], zoom: 12 };
+  bounds: MapBounds = WORLD_BOUNDS;
   markers: FakeMarker[] = [];
-  eases: { center: LngLat; animate: boolean; offset?: ScreenOffset }[] = [];
+  eases: { center: LngLat; animate: boolean; offset?: ScreenOffset; zoom?: number }[] = [];
+  move?: () => void;
+  moveEnd?: () => void;
+  zoomStart?: () => void;
   zoomEnd?: (zoom: number) => void;
   resize?: () => void;
   zooms: number[] = [];
@@ -36,16 +45,44 @@ class FakeMap implements WorldMapInstance {
 
   constructor(private readonly container: () => HTMLElement | undefined) {}
 
-  addMarker(lngLat: LngLat, element: HTMLElement): MapMarkerHandle {
+  addMarker(lngLat: LngLat, element: HTMLElement, options?: { offset?: ScreenOffset }): MapMarkerHandle {
     if (this.markers.length + 1 === this.failOnMarker) throw new Error('marker failed');
-    const marker: FakeMarker = { lngLat, element, visible: true, removed: false };
+    const marker: FakeMarker = { lngLat, element, offset: options?.offset, visible: true, removed: false };
     element.classList.add('maplibregl-marker');
     this.container()?.appendChild(element);
     this.markers.push(marker);
-    return { isVisible: () => marker.visible, remove: () => (marker.removed = true) };
+    return {
+      isVisible: () => marker.visible,
+      remove: () => {
+        marker.removed = true;
+        element.remove();
+      },
+    };
   }
-  easeTo(center: LngLat, options: { animate: boolean; offset?: ScreenOffset }) {
+  easeTo(center: LngLat, options: { animate: boolean; offset?: ScreenOffset; zoom?: number }) {
     this.eases.push({ center, ...options });
+  }
+  getBounds() {
+    return this.bounds;
+  }
+  onMove(l: () => void) {
+    this.move = l;
+  }
+  onMoveEnd(l: () => void) {
+    this.moveEnd = l;
+  }
+  onZoomStart(l: () => void) {
+    this.zoomStart = l;
+  }
+  /** Bewegt die Kamera wie nach einer abgeschlossenen Kamerafahrt. */
+  moveTo(zoom: number, bounds: MapBounds = this.bounds) {
+    this.view = { ...this.view, zoom };
+    this.bounds = bounds;
+    this.moveEnd?.();
+  }
+  /** Marker, die gerade auf der Karte liegen. */
+  live() {
+    return this.markers.filter((m) => !m.removed);
   }
   onMapClick(l: () => void) {
     this.click = l;
@@ -90,6 +127,7 @@ describe('WorldMap', () => {
   let webgl: boolean;
   let factory: (o: MapCreateOptions) => Promise<WorldMapInstance>;
   let reduceMotion: WritableSignal<boolean>;
+  let loadData: () => Promise<VolcanoDataFile>;
 
   beforeEach(() => {
     localStorage.clear();
@@ -97,6 +135,8 @@ describe('WorldMap', () => {
     created = undefined;
     webgl = true;
     reduceMotion = signal(false);
+    // Standard: Die Datei mit allen Vulkanen lädt noch, die Karte zeigt die Startauswahl.
+    loadData = () => new Promise(() => undefined);
     factory = (o) => {
       created = o;
       return Promise.resolve(fake);
@@ -107,6 +147,7 @@ describe('WorldMap', () => {
         { provide: MAP_FACTORY, useValue: (o: MapCreateOptions) => factory(o) },
         { provide: WEBGL_SUPPORTED, useValue: () => webgl },
         { provide: ReducedMotionService, useValue: { reduceMotion } },
+        { provide: VOLCANO_DATA_LOADER, useValue: () => loadData() },
       ],
     });
   });
@@ -201,7 +242,7 @@ describe('WorldMap', () => {
     const { fixture } = await render();
     fixture.destroy();
     expect(fake.removed).toBe(true);
-    expect(TestBed.inject(MapStateService).view()).toEqual({ center: [138.7, 35.4], zoom: 6 });
+    expect(TestBed.inject(MapStateService).view()).toEqual({ center: [138.7, 35.4], zoom: 12 });
   });
 
   it('shows a hint instead of the map without WebGL', async () => {
@@ -268,8 +309,8 @@ describe('WorldMap', () => {
   describe('volcano markers', () => {
     it('places one labelled marker per volcano and removes them with the map', async () => {
       const { fixture, el } = await render();
-      expect(fake.markers.length).toBe(VOLCANOES.length);
-      expect(fake.markers[0].lngLat).toEqual(VOLCANOES[0].coordinates);
+      expect(fake.live().length).toBe(VOLCANOES.length);
+      expect(fake.markers.map((m) => m.lngLat)).toContainEqual(VOLCANOES[0].coordinates);
       expect(markerButton(el, 'fuji').getAttribute('aria-label')).toBe('Fuji, Japan, Schichtvulkan, Schlummernd');
 
       TestBed.inject(I18nService).setLanguage('en');
@@ -278,6 +319,18 @@ describe('WorldMap', () => {
 
       fixture.destroy();
       expect(fake.markers.every((m) => m.removed)).toBe(true);
+    });
+
+    it('shows a larger marker for volcanoes with a detail page and names only on the near level', async () => {
+      const { fixture, el } = await render();
+      expect(markerButton(el, 'fuji').classList).toContain('detail');
+      fake.zoomEnd!(8);
+      await fixture.whenStable();
+      expect(el.getAttribute('data-zoom-level')).toBe('near');
+      expect(markerButton(el, 'fuji').parentElement?.querySelector('.name')?.getAttribute('aria-hidden')).toBe('true');
+      fake.zoomEnd!(1.5);
+      await fixture.whenStable();
+      expect(el.getAttribute('data-zoom-level')).toBe('world');
     });
 
     it('turns the map to a focused marker that is hidden behind the globe', async () => {
@@ -376,6 +429,114 @@ describe('WorldMap', () => {
     });
   });
 
+  describe('all volcanoes', () => {
+    const DATA: VolcanoDataFile = {
+      countries: { is: { de: 'Island', en: 'Iceland' } },
+      volcanoes: (
+        [
+          ['twin-1', 1, 'active'],
+          ['twin-2', 2, 'sleeping'],
+        ] as const
+      ).map(
+        ([id, gvp, status]): VolcanoRecord => ({
+          id,
+          gvp,
+          name: id,
+          country: 'is',
+          coordinates: [-19, 64],
+          elevation: 500,
+          type: 'stratovolcano',
+          status,
+          lastEruption: 2020,
+        }),
+      ),
+    };
+    const spreadGroup = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('button.cluster[aria-label*="Auffächern"]')!;
+
+    it('shows a loading hint with the start selection until all volcanoes have loaded', async () => {
+      let resolve!: (data: VolcanoDataFile) => void;
+      loadData = () => new Promise((r) => (resolve = r));
+      const { fixture, el } = await render();
+      expect(el.querySelector('[role="status"]')?.textContent).toContain('Vulkane werden geladen');
+      expect(fake.live().length).toBe(VOLCANOES.length);
+
+      resolve(DATA);
+      await fixture.whenStable();
+      await fixture.whenStable();
+      expect(el.textContent).not.toContain('Vulkane werden geladen');
+      // Die beiden Vulkane an derselben Stelle bilden auch auf der größten Zoomstufe eine Gruppe.
+      expect(fake.live().length).toBe(VOLCANOES.length + 1);
+      expect(spreadGroup(el)).not.toBeNull();
+    });
+
+    it('keeps the start selection and says so when the volcanoes cannot be loaded', async () => {
+      loadData = () => Promise.reject(new Error('offline'));
+      const { fixture, el } = await render();
+      await fixture.whenStable();
+      expect(el.querySelector('[role="status"]')?.textContent).toContain('nicht alle Vulkane');
+      expect(fake.live().length).toBe(VOLCANOES.length);
+    });
+
+    it('closes a spread group with Escape, a map click or a new zoom, returning focus with Escape', async () => {
+      loadData = () => Promise.resolve(DATA);
+      const { fixture, el } = await render();
+      await fixture.whenStable();
+      const open = () => {
+        spreadGroup(el).focus();
+        spreadGroup(el).click();
+        expect(markerButton(el, 'twin-1')).not.toBeNull();
+      };
+
+      open();
+      expect(document.activeElement).toBe(markerButton(el, 'twin-1'));
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(markerButton(el, 'twin-1')).toBeNull();
+      expect(document.activeElement).toBe(spreadGroup(el));
+
+      open();
+      fake.click!();
+      expect(markerButton(el, 'twin-1')).toBeNull();
+
+      open();
+      fake.zoomStart!();
+      expect(markerButton(el, 'twin-1')).toBeNull();
+    });
+
+    it('opens the preview from a spread marker and keeps the preview when Escape closes it first', async () => {
+      loadData = () => Promise.resolve(DATA);
+      const { fixture, el } = await render();
+      await fixture.whenStable();
+      spreadGroup(el).click();
+      markerButton(el, 'twin-2').click();
+      await fixture.whenStable();
+      expect(el.querySelector('app-volcano-preview h2')?.textContent?.trim()).toBe('twin-2');
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await fixture.whenStable();
+      expect(el.querySelector('app-volcano-preview')).toBeNull();
+      expect(markerButton(el, 'twin-2')).not.toBeNull();
+    });
+
+    it('updates groups while zooming as soon as the whole zoom level changes', async () => {
+      const { el } = await render();
+      expect(el.querySelector('button.cluster')).toBeNull();
+      fake.view = { ...fake.view, zoom: 0.5 };
+      fake.move!();
+      await new Promise((r) => requestAnimationFrame(r));
+      expect(el.querySelector('button.cluster')).not.toBeNull();
+    });
+
+    it('zooms into a group in one step, without animation when the system reduces motion', async () => {
+      reduceMotion.set(true);
+      const { fixture, el } = await render();
+      fake.moveTo(0);
+      await fixture.whenStable();
+      const group = el.querySelector<HTMLButtonElement>('button.cluster')!;
+      group.click();
+      const ease = fake.eases.at(-1)!;
+      expect(ease.animate).toBe(false);
+      expect(ease.zoom).toBeGreaterThan(0);
+    });
+  });
 });
 
 describe('projection thresholds', () => {

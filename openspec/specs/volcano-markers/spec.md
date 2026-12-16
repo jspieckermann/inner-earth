@@ -7,7 +7,7 @@ Startauswahl von rund 25 bekannten Vulkanen mit Kurz-Steckbrief und ihre Darstel
 ## Requirements
 
 ### Requirement: Startauswahl der Vulkane
-Die Anwendung SHALL eine kuratierte Startauswahl von 20 bis 30 Vulkanen enthalten. Die Auswahl SHALL Vulkane auf allen Kontinenten einschließlich der Antarktis umfassen und mindestens die Vulkantypen Schichtvulkan, Schildvulkan und Caldera abdecken. Jeder Vulkan SHALL einen Kurz-Steckbrief haben: Name, Land bzw. Region, Vulkantyp, Höhe in Metern, Aktivitätsstatus, letzter bekannter Ausbruch und einen kurzen, allgemein verständlichen Satz. Texte SHALL auf Deutsch und Englisch vorliegen. Jeder Vulkan SHALL eine dauerhafte, sprachunabhängige Kennung haben, die auch in der Adresse seiner Detailseite steht.
+Die Anwendung SHALL eine kuratierte Startauswahl von 20 bis 30 Vulkanen enthalten, die eine vollständige Detailseite erhalten. Die Auswahl SHALL Vulkane auf allen Kontinenten einschließlich der Antarktis umfassen und mindestens die Vulkantypen Schichtvulkan, Schildvulkan und Caldera abdecken. Jeder Vulkan der Startauswahl SHALL zusätzlich zum Kurz-Steckbrief einen kurzen, allgemein verständlichen Satz haben. Name und Texte SHALL auf Deutsch und Englisch vorliegen; der Name SHALL dabei die in der jeweiligen Sprache übliche Form haben (z. B. „Vesuv“ bzw. „Vesuvius“). Jeder Vulkan SHALL eine dauerhafte, sprachunabhängige Kennung haben, die auch in der Adresse seiner Detailseite steht.
 
 #### Scenario: Abdeckung der Startauswahl
 - **WHEN** die Startauswahl geladen ist
@@ -18,26 +18,30 @@ Die Anwendung SHALL eine kuratierte Startauswahl von 20 bis 30 Vulkanen enthalte
 - **THEN** erscheinen Land, Vulkantyp und Status jedes Vulkans auf Englisch
 
 ### Requirement: Vulkan-Marker
-Die Weltkarte SHALL jeden Vulkan der Startauswahl als Marker an seiner geografischen Position zeigen. Die Farbe des Markers SHALL den Aktivitätsstatus zeigen: Rot = Aktiv (Ausbruch dauert an oder endete in den letzten 10 Jahren), Orange = Schlummernd (letzter Ausbruch vor weniger als 500 Jahren), Grau = Schlafend (seit über 500 Jahren kein Ausbruch). Der Status SHALL zusätzlich zur Farbe an der Form des Markers erkennbar sein. Jeder Marker SHALL ein kleines Symbol für den Vulkantyp tragen. Marker SHALL sich vom Kartenhintergrund mit einem Kontrast von mindestens 3:1 abheben. Marker auf der abgewandten Seite des Globus SHALL nicht sichtbar sein.
+Die Weltkarte SHALL jeden Vulkan, der gerade nicht Teil einer Gruppe ist (siehe `volcano-clusters`), als Marker an seiner geografischen Position zeigen. Die Farbe des Markers SHALL den Aktivitätsstatus zeigen: Rot = Aktiv (Ausbruch dauert an oder endete in den letzten 10 Jahren), Orange = Schlummernd (letzter Ausbruch vor weniger als 500 Jahren), Grau = Schlafend (seit über 500 Jahren kein Ausbruch). Der Status SHALL zusätzlich zur Farbe an der Form des Markers erkennbar sein. Jeder Marker SHALL ein kleines Symbol für den Vulkantyp tragen. Marker von Vulkanen mit vollständiger Detailseite SHALL etwas größer sein und einen kräftigeren hellen Rand tragen als die übrigen. Marker SHALL sich vom Kartenhintergrund mit einem Kontrast von mindestens 3:1 abheben. Marker auf der abgewandten Seite des Globus SHALL nicht sichtbar sein.
 
 #### Scenario: Marker an der richtigen Stelle
-- **WHEN** der Nutzer die Weltkarte öffnet und auf Italien blickt
+- **WHEN** der Nutzer auf Italien hineinzoomt, bis keine Gruppen mehr zu sehen sind
 - **THEN** sieht er Marker für Vesuv, Ätna und Stromboli an ihren Positionen
 
 #### Scenario: Status nicht nur über Farbe
 - **WHEN** ein aktiver und ein schlafender Vulkan nebeneinander angezeigt werden
 - **THEN** unterscheiden sich ihre Marker in Farbe und Form
 
+#### Scenario: Vulkan mit Detailseite hervorgehoben
+- **WHEN** der Marker des Vesuv neben dem Marker der Campi Flegrei zu sehen ist
+- **THEN** ist der Marker des Vesuv etwas größer und hat einen kräftigeren hellen Rand
+
 #### Scenario: Rückseite des Globus
 - **WHEN** ein Vulkan auf der vom Betrachter abgewandten Seite des Globus liegt
 - **THEN** ist sein Marker nicht zu sehen
 
 ### Requirement: Legende
-Die Weltkarte SHALL eine Legende anbieten, die die drei Aktivitätsstufen und die Typsymbole erklärt. Zu jeder Aktivitätsstufe SHALL die Legende in einem kurzen Satz nennen, wann ein Vulkan sie erhält. Die Legende SHALL sich auf- und zuklappen lassen und die Karte im zugeklappten Zustand kaum verdecken.
+Die Weltkarte SHALL eine Legende anbieten, die die drei Aktivitätsstufen, die Symbole aller Vulkantypen, die Hervorhebung der Vulkane mit vollständiger Detailseite und die Darstellung einer Gruppe (Kreis mit Anzahl, roter Ring bei mindestens einem aktiven Vulkan) erklärt. Zu jeder Aktivitätsstufe SHALL die Legende in einem kurzen Satz nennen, wann ein Vulkan sie erhält. Die Legende SHALL sich auf- und zuklappen lassen und die Karte im zugeklappten Zustand kaum verdecken.
 
 #### Scenario: Legende öffnen
 - **WHEN** der Nutzer die Legende aufklappt
-- **THEN** sieht er die Bedeutung von Rot, Orange und Grau mit der jeweiligen Markerform sowie die Symbole für Schichtvulkan, Schildvulkan und Caldera
+- **THEN** sieht er die Bedeutung von Rot, Orange und Grau mit der jeweiligen Markerform, die Symbole für Schichtvulkan, Schildvulkan, Caldera, Lavadom, „Vulkanfeld, Kegel oder Spalte“, Unterseevulkan und Vulkankomplex, den hervorgehobenen Marker für „Mit Detailseite“ und eine Beispielgruppe mit Erklärung
 
 ### Requirement: Marker barrierefrei bedienbar
 Jeder Marker SHALL per Tastatur erreichbar und per Enter oder Leertaste auslösbar sein. Er SHALL einen sprachabhängigen zugänglichen Namen tragen, der Name, Land, Typ und Status nennt (z. B. „Vesuv, Italien, Schichtvulkan, Schlummernd“). Die Zielfläche eines Markers SHALL mindestens 24 × 24 CSS-Pixel groß sein. Erhält ein Marker auf der abgewandten Seite des Globus den Tastaturfokus, SHALL sich die Karte so ausrichten, dass der Marker sichtbar wird.
@@ -53,3 +57,32 @@ Jeder Marker SHALL per Tastatur erreichbar und per Enter oder Leertaste auslösb
 #### Scenario: Fokus auf verdeckten Marker
 - **WHEN** der Nutzer per Tastatur einen Marker fokussiert, der auf der abgewandten Seite des Globus liegt
 - **THEN** dreht sich die Karte so, dass der fokussierte Marker sichtbar ist
+
+### Requirement: Alle Vulkane des Holozäns
+Die Anwendung SHALL alle Vulkane enthalten, die im Smithsonian Global Volcanism Program (GVP) als in den letzten rund 10.000 Jahren (Holozän) aktiv erfasst sind, einschließlich der erfassten Unterseevulkane. Jeder Vulkan SHALL einen Kurz-Steckbrief haben: Name, Land bzw. Region, Vulkantyp, Höhe, Aktivitätsstatus und letzter bekannter Ausbruch. Der Aktivitätsstatus SHALL nach denselben Kriterien wie bei der Startauswahl aus dem letzten bekannten Ausbruch abgeleitet werden. Ist kein Ausbruchsjahr bekannt, SHALL der Vulkan als „Schlafend“ mit letztem Ausbruch „unbekannt“ gelten; die Erklärung zu „Schlafend“ SHALL daher „kein Ausbruch in den letzten 500 Jahren bekannt“ lauten und nennen, dass er wieder erwachen kann. Land bzw. Region, Typ und Status SHALL in beiden Sprachen vorliegen. Für Vulkane außerhalb der Startauswahl SHALL der Name in beiden Sprachen der GVP-Bezeichnung entsprechen. Jeder Vulkan SHALL eine dauerhafte, sprachunabhängige Kennung haben. Die Kennungen der Startauswahl SHALL unverändert bleiben.
+
+#### Scenario: Umfang der Daten
+- **WHEN** die Vulkandaten geladen sind
+- **THEN** enthalten sie mehr als 1.000 Vulkane, darunter alle 25 der Startauswahl mit unveränderter Kennung (auch solche, die das GVP nicht zum Holozän zählt), und jeder Vulkan hat Name, Land, Typ, Status und letzten Ausbruch
+
+#### Scenario: Vulkan außerhalb der Startauswahl
+- **WHEN** der Nutzer den Marker des Villarrica öffnet
+- **THEN** sieht er dessen Kurz-Steckbrief mit Land, Typ, Höhe, Status und letztem Ausbruch in der aktuellen Sprache
+
+### Requirement: Weitere Vulkantypen
+Jeder Vulkan SHALL genau einem dieser Typen zugeordnet sein: Schichtvulkan, Schildvulkan, Caldera, Lavadom, „Vulkanfeld, Kegel oder Spalte“, Unterseevulkan oder Vulkankomplex. Liegt der Gipfel im Meer unter dem Meeresspiegel, SHALL der Vulkan als Unterseevulkan gelten; Vulkane an Land in einer Senke unter dem Meeresspiegel (z. B. Dallol) behalten ihren Typ. Jeder Typ SHALL ein eigenes, unterscheidbares Symbol haben und in beiden Sprachen benannt sein. Schlackenkegel, Maare und Spaltenvulkane SHALL zur Gruppe „Vulkanfeld, Kegel oder Spalte“ gehören, sofern das GVP sie nicht einem anderen der genannten Typen zuordnet.
+
+#### Scenario: Lavadom
+- **WHEN** der Nutzer die Vorschau-Karte eines Vulkans öffnet, den das GVP als Lavadom führt
+- **THEN** steht dort als Vulkantyp „Lavadom“ (englisch: „Lava dome“), und der Marker trägt das Lavadom-Symbol
+
+### Requirement: Namen auf der Zoomstufe „Nah“
+Auf der Zoomstufe „Nah“ SHALL jeder einzeln angezeigte Vulkan seinen Namen in der aktuellen Sprache neben dem Marker tragen. Auf den anderen Zoomstufen SHALL kein Name angezeigt werden. Die Namen SHALL sich mit einem Kontrast von mindestens 4,5:1 vom Kartenhintergrund abheben. Screenreader SHALL den Namen nicht doppelt vorlesen.
+
+#### Scenario: Namen am Golf von Neapel
+- **WHEN** der Nutzer auf den Golf von Neapel bis zur Zoomstufe „Nah“ hineinzoomt
+- **THEN** stehen neben den Markern die Namen „Vesuv“, „Campi Flegrei“ und „Ischia“
+
+#### Scenario: Keine Namen in der Weltansicht
+- **WHEN** die Karte die Zoomstufe „Welt“ zeigt
+- **THEN** sind neben einzelnen Markern keine Namen zu sehen

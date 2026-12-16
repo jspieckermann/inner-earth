@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { marker, openMap, zoomToVolcano } from './support/map';
 
 const PAGES = ['/map', '/knowledge', '/discover', '/settings', '/volcano/vesuvius', '/gibt-es-nicht'];
 
@@ -20,12 +21,12 @@ test.describe('Barrierefreiheit (axe, WCAG 2.1 A/AA)', () => {
   }
 
   test('/map mit offener Legende und Vorschau-Karte hat keine Verstöße', { tag: '@layout' }, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/map');
-    await expect(page.locator('app-world-map')).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
+    await openMap(page, { reduceMotion: true });
+    // In der Weltansicht liegt der Vesuv in einer Gruppe: erst bis zu seinem Marker hineinzoomen.
+    await zoomToVolcano(page, 'Vesuv');
     await page.getByText('Legende', { exact: true }).click();
     await expect(page.getByText('Schildvulkan', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: /^Vesuv,/ }).focus();
+    await marker(page, 'Vesuv').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('region', { name: 'Vesuv' })).toBeVisible();
 

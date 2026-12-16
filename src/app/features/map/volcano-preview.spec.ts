@@ -1,10 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { Volcano } from '../../core/volcanoes/volcano';
 import { VOLCANOES } from '../../core/volcanoes/volcanoes';
 import { VolcanoPreview } from './volcano-preview';
 
 const vesuvius = VOLCANOES.find((v) => v.id === 'vesuvius')!;
+const kolumbo: Volcano = {
+  id: 'kolumbo',
+  gvpNumber: 212050,
+  name: { de: 'Kolumbo', en: 'Kolumbo' },
+  country: { de: 'Griechenland', en: 'Greece' },
+  coordinates: [25.486, 36.519],
+  elevation: -10,
+  type: 'submarine',
+  status: 'sleeping',
+  lastEruption: { kind: 'year', year: 1650 },
+  hasDetailPage: false,
+};
 
 describe('VolcanoPreview', () => {
   beforeEach(() => {
@@ -12,9 +25,9 @@ describe('VolcanoPreview', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
 
-  async function render() {
+  async function render(volcano: Volcano = vesuvius) {
     const fixture = TestBed.createComponent(VolcanoPreview);
-    fixture.componentRef.setInput('volcano', vesuvius);
+    fixture.componentRef.setInput('volcano', volcano);
     await fixture.whenStable();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
@@ -55,5 +68,16 @@ describe('VolcanoPreview', () => {
     expect(fixture.componentInstance.hasFocus()).toBe(true);
     el.querySelector<HTMLButtonElement>('button[aria-label="Vorschau schließen"]')?.click();
     expect(closed).toHaveBeenCalled();
+  });
+
+  it('shows only the short profile for a volcano without detail page, with depth below sea level', async () => {
+    const { fixture, el } = await render(kolumbo);
+    expect(el.querySelector('a')).toBeNull();
+    expect(el.textContent).toContain('Unterseevulkan');
+    expect(el.textContent).toContain('10 m unter dem Meeresspiegel');
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Submarine volcano');
+    expect(el.textContent).toContain('10 m below sea level');
   });
 });

@@ -44,6 +44,8 @@ describe('SettingsPage', () => {
       'https://www.naturalearthdata.com/',
       'https://maplibre.org/',
       'https://volcano.si.edu/',
+      'https://doi.org/10.5479/si.GVP.VOTW5-2026.5.4',
+      'https://volcano.si.edu/gvp_termsofuse.cfm',
     ]);
     links.forEach((a) => {
       expect(a.target).toBe('_blank');
@@ -52,6 +54,19 @@ describe('SettingsPage', () => {
     expect(el.textContent).toContain('gemeinfrei (Public Domain)');
     expect(el.textContent).toContain('BSD-3-Clause');
     expect(el.textContent).toContain('Global Volcanism Program, Smithsonian Institution');
-    expect(el.textContent).toContain('nichtkommerzielle Nutzung mit Quellenangabe');
+    expect(el.textContent).toContain('Nichtkommerzielle Nutzung mit Quellenangabe');
+  });
+
+  it('names version and data date of the volcano database in both languages', async () => {
+    const { fixture, el } = await render();
+    expect(el.textContent).toContain('Version 5.4.1, Datenstand 16. Dezember 2026');
+    expect(el.textContent).toContain('Global Volcanism Program, 2026. [Database] Volcanoes of the World (v. 5.4.1; 15 Nov 2026)');
+    expect(el.textContent).toContain('Nutzungsbedingungen');
+
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('version 5.4.1, data as of December 16, 2026');
+    expect(el.textContent).toContain('Citation: Global Volcanism Program, 2026.');
+    expect(el.textContent).toContain('Terms of Use');
   });
 });

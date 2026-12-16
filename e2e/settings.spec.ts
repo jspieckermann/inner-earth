@@ -44,7 +44,13 @@ test.describe('Sprache und Einstellungen', () => {
     await expect(gvp).toHaveAccessibleName('Global Volcanism Program, Smithsonian Institution (öffnet in neuem Tab)');
     await expect(gvp).toHaveAttribute('href', 'https://volcano.si.edu/');
     await expect(gvp).toHaveAttribute('target', '_blank');
-    await expect(page.getByText(/Volcanoes of the World.*Nutzungsbedingungen/)).toBeVisible();
+    await expect(page.getByText(/Volcanoes of the World.*Version 5\.4\.1, Datenstand 16\. Dezember 2026/)).toBeVisible();
+    const doi = page.getByRole('link', { name: /doi\.org/ });
+    await expect(doi).toHaveAttribute('href', 'https://doi.org/10.5479/si.GVP.VOTW5-2026.5.4');
+    await expect(doi).toHaveAttribute('target', '_blank');
+    const terms = page.getByRole('link', { name: 'Nutzungsbedingungen (öffnet in neuem Tab)' });
+    await expect(terms).toHaveAttribute('href', 'https://volcano.si.edu/gvp_termsofuse.cfm');
+    await expect(terms).toHaveAttribute('target', '_blank');
   });
 
   test('bietet keinen Animationsschalter, folgt aber der Systemeinstellung „Bewegung reduzieren“', async ({ page }) => {

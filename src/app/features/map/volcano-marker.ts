@@ -4,21 +4,34 @@ import { localize, Volcano } from '../../core/volcanoes/volcano';
 import { STATUS_KEYS, TYPE_KEYS } from '../../core/volcanoes/volcano-format';
 import { VolcanoSymbol } from './volcano-symbol';
 
-/** Vulkan-Marker als Schaltfläche: Zielfläche 28 px, Name für Screenreader mit Name, Land, Typ und Status. */
+/**
+ * Vulkan-Marker als Schaltfläche: Zielfläche 28 px (mit Detailseite 34 px), Name für Screenreader mit Name, Land, Typ
+ * und Status. Auf der Zoomstufe „Nah“ (`data-zoom-level="near"` an der Karte) steht der Name sichtbar daneben; er ist
+ * `aria-hidden`, weil das `aria-label` ihn schon nennt. Kontrast der Namen: ink #f2ede6 gegen Ozean #0f3354 ≈ 11:1 und
+ * gegen Land #6e6152 ≈ 5,3:1, zusätzlich mit dunklem Halo gegen helle Ränder und Linien.
+ */
 @Component({
   selector: 'app-volcano-marker',
   imports: [VolcanoSymbol],
+  host: { class: 'relative block' },
   template: `
     <button
       type="button"
       class="marker"
+      [class.detail]="volcano().hasDetailPage"
       [attr.aria-label]="label()"
       [attr.data-volcano]="volcano().id"
       (click)="selected.emit()"
       (focus)="focused.emit()"
     >
-      <app-volcano-symbol [status]="volcano().status" [type]="volcano().type" [size]="22" />
+      <app-volcano-symbol
+        [status]="volcano().status"
+        [type]="volcano().type"
+        [detail]="volcano().hasDetailPage"
+        [size]="volcano().hasDetailPage ? 28 : 22"
+      />
     </button>
+    <span class="name" aria-hidden="true">{{ name() }}</span>
   `,
   styles: `
     .marker {
@@ -33,6 +46,30 @@ import { VolcanoSymbol } from './volcano-symbol';
       background: transparent;
       cursor: pointer;
     }
+    .marker.detail {
+      width: 2.125rem;
+      height: 2.125rem;
+    }
+    .name {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      transform: translateY(-50%);
+      margin-left: 0.125rem;
+      white-space: nowrap;
+      pointer-events: none;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-ink);
+      text-shadow:
+        0 0 2px var(--color-basalt-950),
+        0 0 3px var(--color-basalt-950),
+        0 0 6px var(--color-basalt-950);
+    }
+    :host-context([data-zoom-level='near']) .name {
+      display: block;
+    }
   `,
 })
 export class VolcanoMarker {
@@ -42,12 +79,13 @@ export class VolcanoMarker {
   readonly selected = output<void>();
   readonly focused = output<void>();
 
+  protected readonly name = computed(() => localize(this.volcano().name, this.i18n.language()));
+
   protected readonly label = computed(() => {
     const v = this.volcano();
-    const lang = this.i18n.language();
     return [
-      localize(v.name, lang),
-      localize(v.country, lang),
+      this.name(),
+      localize(v.country, this.i18n.language()),
       this.i18n.t(TYPE_KEYS[v.type]),
       this.i18n.t(STATUS_KEYS[v.status]),
     ].join(', ');

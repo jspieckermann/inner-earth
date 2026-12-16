@@ -91,3 +91,18 @@
 .maplibregl-marker-covered {
   pointer-events: none;
 }
+
+/* Die Vorschau einer Gruppe liegt über den Nachbarmarkern. */
+.maplibregl-marker:has(.tooltip-open) {
+  z-index: 2;
+}
+
+/* Verbindungslinien beim Auffächern übereinanderliegender Vulkane (nur Dekoration). */
+.volcano-spread-lines {
+  pointer-events: none;
+}
+.volcano-spread-lines path {
+  fill: none;
+  stroke: var(--color-ink-muted);
+  stroke-width: 1.2;
+}

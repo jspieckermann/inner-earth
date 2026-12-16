@@ -1,5 +1,5 @@
 import { Continent } from './volcano';
-import { VOLCANOES } from './volcanoes';
+import { FAME_ORDER, VOLCANOES } from './volcanoes';
 
 const CONTINENTS: Continent[] = ['europe', 'africa', 'asia', 'north-america', 'south-america', 'oceania', 'antarctica'];
 
@@ -49,5 +49,16 @@ describe('volcano start selection', () => {
       if (year !== undefined && year >= 1526 && year < 2016) expect(status, id).toBe('dozing');
       if (year !== undefined && year >= 2016) expect(status, id).toBe('active');
     });
+  });
+
+  it('has unique GVP numbers and marks every volcano as having a detail page', () => {
+    const numbers = VOLCANOES.map((v) => v.gvpNumber);
+    expect(new Set(numbers).size).toBe(numbers.length);
+    numbers.forEach((n) => expect(Number.isInteger(n) && n > 0).toBe(true));
+    VOLCANOES.forEach((v) => expect(v.hasDetailPage).toBe(true));
+  });
+
+  it('ranks every volcano of the start selection exactly once by fame', () => {
+    expect([...FAME_ORDER].sort()).toEqual(VOLCANOES.map((v) => v.id).sort());
   });
 });

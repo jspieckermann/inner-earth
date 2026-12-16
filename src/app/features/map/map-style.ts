@@ -7,6 +7,23 @@ import type { ProjectionSpecification, StyleSpecification } from 'maplibre-gl';
 export const GLOBE_TO_FLAT_START_ZOOM = 4;
 export const GLOBE_TO_FLAT_END_ZOOM = 5.5;
 
+/** Größte Zoomstufe der Karte; Vulkane, die hier noch zusammenliegen, werden aufgefächert. */
+export const MAX_ZOOM = 12;
+
+/** Zoomstufen der Darstellung (Richtwerte): ab diesen Werten beginnt „Kontinent / Region“, „Land / Gebiet“ und „Nah“. */
+export const REGION_ZOOM = 2.5;
+export const COUNTRY_ZOOM = 4;
+export const NEAR_ZOOM = 7;
+
+export type ZoomLevel = 'world' | 'region' | 'country' | 'near';
+
+export function zoomLevel(zoom: number): ZoomLevel {
+  if (zoom >= NEAR_ZOOM) return 'near';
+  if (zoom >= COUNTRY_ZOOM) return 'country';
+  if (zoom >= REGION_ZOOM) return 'region';
+  return 'world';
+}
+
 export const INITIAL_VIEW = { center: [12, 25] as [number, number], zoom: 1.4 };
 
 export const MAP_COLORS = {

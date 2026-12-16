@@ -12,7 +12,7 @@ import {
 } from '../../core/volcanoes/volcano-format';
 import { VolcanoSymbol } from './volcano-symbol';
 
-/** Vorschau-Karte mit dem Kurz-Steckbrief eines Vulkans und dem Weg zur Detailseite. */
+/** Vorschau-Karte mit dem Kurz-Steckbrief eines Vulkans und, falls vorhanden, dem Weg zur Detailseite. */
 @Component({
   selector: 'app-volcano-preview',
   imports: [RouterLink, TranslatePipe, VolcanoSymbol],
@@ -44,13 +44,15 @@ import { VolcanoSymbol } from './volcano-symbol';
         <dt class="text-ink-subtle">{{ 'preview.lastEruption' | t }}</dt>
         <dd class="m-0">{{ lastEruption() }}</dd>
       </dl>
-      <a
-        [routerLink]="['/volcano', volcano().id]"
-        class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-lava-500 px-4 font-semibold text-basalt-950 no-underline"
-      >
-        {{ 'preview.more' | t }}<span class="sr-only">&nbsp;{{ 'preview.moreAbout' | t }} {{ name() }}</span>
-        <span aria-hidden="true">&nbsp;→</span>
-      </a>
+      @if (volcano().hasDetailPage) {
+        <a
+          [routerLink]="['/volcano', volcano().id]"
+          class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-lava-500 px-4 font-semibold text-basalt-950 no-underline"
+        >
+          {{ 'preview.more' | t }}<span class="sr-only">&nbsp;{{ 'preview.moreAbout' | t }} {{ name() }}</span>
+          <span aria-hidden="true">&nbsp;→</span>
+        </a>
+      }
       <button
         type="button"
         class="absolute top-1.5 right-1.5 flex size-11 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-ink-muted hover:text-ink"
@@ -85,7 +87,9 @@ export class VolcanoPreview {
   protected readonly typeKey = computed(() => TYPE_KEYS[this.volcano().type]);
   protected readonly statusKey = computed(() => STATUS_KEYS[this.volcano().status]);
   protected readonly statusHintKey = computed(() => STATUS_HINT_KEYS[this.volcano().status]);
-  protected readonly elevation = computed(() => formatElevation(this.volcano().elevation, this.i18n.language()));
+  protected readonly elevation = computed(() =>
+    formatElevation(this.volcano().elevation, this.i18n.language(), (key) => this.i18n.t(key)),
+  );
   protected readonly lastEruption = computed(() =>
     formatLastEruption(this.volcano().lastEruption, this.i18n.language(), (key) => this.i18n.t(key)),
   );

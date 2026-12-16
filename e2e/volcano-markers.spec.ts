@@ -1,5 +1,5 @@
 import { expect, Locator, test } from '@playwright/test';
-import { effectiveOpacity, mainNav, mapCanvas, marker, openMap, worldMap, zoomInAt } from './support/map';
+import { marker,openMap, singleMarkers, worldMap, zoomInAt, zoomToVolcano } from './support/map';
 
 /** Form und Farben des Marker-Symbols, um zwei Marker ohne Bezug auf konkrete Farbwerte zu vergleichen. */
 function symbolLook(target: Locator) {
@@ -12,62 +12,91 @@ function symbolLook(target: Locator) {
   });
 }
 
-test.describe('Startauswahl der Vulkane', () => {
-  test('Abdeckung der Startauswahl', async ({ page }) => {
-    await page.goto('/map');
-    const markers = worldMap(page).getByRole('button', { name: /(Aktiv|Schlummernd|Schlafend)$/ });
-    await expect(markers.first()).toBeAttached();
-    const count = await markers.count();
-    expect(count).toBeGreaterThanOrEqual(20);
-    expect(count).toBeLessThanOrEqual(30);
-    for (const type of ['Schichtvulkan', 'Schildvulkan', 'Caldera']) {
-      await expect(worldMap(page).getByRole('button', { name: new RegExp(`, ${type}, `) }).first()).toBeAttached();
-    }
-    await expect(marker(page, 'Erebus')).toHaveAccessibleName(/^Erebus, Antarktis,/);
+/** Sichtbare Größe des Symbols und stärkster Rand, um die Hervorhebung der Vulkane mit Detailseite zu vergleichen. */
+function symbolEmphasis(target: Locator) {
+  return target.evaluate((button) => {
+    const svg = button.querySelector('svg')!;
+    const strokes = [...svg.querySelectorAll('*')].map((el) => parseFloat(getComputedStyle(el).strokeWidth) || 0);
+    return { size: svg.getBoundingClientRect().width, stroke: Math.max(...strokes) };
   });
+}
 
+test.describe('Startauswahl der Vulkane', () => {
   test('Steckbrief in beiden Sprachen', async ({ page }) => {
     await page.goto('/settings');
     await page.getByLabel('English').check();
-    await mainNav(page, 'Main navigation').getByRole('link', { name: 'World map' }).click();
+    await openMap(page, { reduceMotion: true });
+    await zoomToVolcano(page, 'Vesuvius', 'best known: Vesuvius');
     await expect(marker(page, 'Vesuvius')).toHaveAccessibleName('Vesuvius, Italy, Stratovolcano, Dozing');
-    await expect(marker(page, 'Mauna Loa')).toHaveAccessibleName('Mauna Loa, USA (Hawaii), Shield volcano, Active');
+    await expect(marker(page, 'Etna')).toHaveAccessibleName('Etna, Italy (Sicily), Stratovolcano, Active');
   });
 });
 
 test.describe('Vulkan-Marker', () => {
-  test('Marker an der richtigen Stelle; Status nicht nur über Farbe', async ({ page }) => {
+  test('Marker an der richtigen Stelle; Status nicht nur über Farbe; Vulkan mit Detailseite hervorgehoben', async ({
+    page,
+  }) => {
     await openMap(page, { reduceMotion: true });
+    await zoomToVolcano(page, 'Vesuv');
     const vesuvius = marker(page, 'Vesuv');
     const etna = marker(page, 'Ätna');
-    const stromboli = marker(page, 'Stromboli');
-    await zoomInAt(page, vesuvius, 3);
-
-    const [v, e, s] = await Promise.all([vesuvius, etna, stromboli].map((m) => m.boundingBox()));
-    for (const m of [vesuvius, etna, stromboli]) {
-      await expect(m).toBeInViewport();
-      expect(await effectiveOpacity(m)).toBe(1);
-    }
-    // Vesuv (40,8° N) liegt nördlich von Stromboli (38,8° N), dieser nördlich vom Ätna (37,7° N); beide liegen östlich des Vesuv.
-    expect(v!.y).toBeLessThan(s!.y);
-    expect(s!.y).toBeLessThan(e!.y);
-    expect(e!.x).toBeGreaterThan(v!.x);
-    expect(s!.x).toBeGreaterThan(v!.x);
-
-    // Ätna (aktiv) und Laacher See (schlafend) unterscheiden sich in Farbe und Form.
+    // Der Ätna (37,7° N, 15,0° O) liegt südöstlich des Vesuv (40,8° N, 14,4° O).
+    const v = (await vesuvius.boundingBox())!;
+    const e = (await etna.boundingBox())!;
+    expect(e.y).toBeGreaterThan(v.y);
+    expect(e.x).toBeGreaterThan(v.x);
     const active = await symbolLook(etna);
-    const sleeping = await symbolLook(marker(page, 'Laacher See'));
+
+    await zoomInAt(page, vesuvius, 7);
+    const flegrei = marker(page, 'Campi Flegrei');
+    const ischia = marker(page, 'Ischia');
+    for (const m of [vesuvius, flegrei, ischia]) await expect(m).toBeInViewport();
+    // Von West nach Ost: Ischia, Campi Flegrei, Vesuv.
+    const [i, f, v2] = await Promise.all([ischia, flegrei, vesuvius].map((m) => m.boundingBox()));
+    expect(i!.x).toBeLessThan(f!.x);
+    expect(f!.x).toBeLessThan(v2!.x);
+
+    // Ätna (aktiv) und Ischia (schlafend) unterscheiden sich in Farbe und Form.
+    const sleeping = await symbolLook(ischia);
     expect(active.shape).not.toBe(sleeping.shape);
     expect(active.colors).not.toBe(sleeping.colors);
+
+    // Der Vesuv (mit Detailseite) ist größer und kräftiger umrandet als die Campi Flegrei.
+    const detail = await symbolEmphasis(vesuvius);
+    const plain = await symbolEmphasis(flegrei);
+    expect(detail.size).toBeGreaterThan(plain.size);
+    expect(detail.stroke).toBeGreaterThan(plain.stroke);
   });
 
   test('Rückseite des Globus', async ({ page }) => {
     await openMap(page, { reduceMotion: true });
-    // Hawaii liegt beim Start (Mitte 12° O) auf der abgewandten Seite.
-    const maunaLoa = marker(page, 'Mauna Loa');
-    await expect.poll(() => effectiveOpacity(maunaLoa)).toBe(0);
-    await expect(maunaLoa).toHaveCSS('pointer-events', 'none');
-    await expect.poll(() => effectiveOpacity(marker(page, 'Vesuv'))).toBe(1);
+    // Beim Start (Mitte 12° O) liegt der Pazifik auf der abgewandten Seite: Marker und Gruppen dort sind unsichtbar.
+    const opacities = await worldMap(page)
+      .locator('[data-key]')
+      .evaluateAll((hosts) =>
+        hosts.map((h) => ({ opacity: getComputedStyle(h).opacity, events: getComputedStyle(h).pointerEvents })),
+      );
+    const hidden = opacities.filter((o) => o.opacity === '0');
+    expect(hidden.length).toBeGreaterThan(0);
+    expect(hidden.every((o) => o.events === 'none')).toBe(true);
+    expect(opacities.some((o) => o.opacity === '1')).toBe(true);
+  });
+});
+
+test.describe('Namen auf der Zoomstufe „Nah“', () => {
+  test('Namen am Golf von Neapel; Keine Namen in der Weltansicht', async ({ page }) => {
+    await openMap(page, { reduceMotion: true });
+    await expect(worldMap(page)).toHaveAttribute('data-zoom-level', 'world');
+    const single = singleMarkers(page).first();
+    const name = (await single.getAttribute('aria-label'))!.split(',')[0];
+    await expect(worldMap(page).getByText(name, { exact: true })).toBeHidden();
+
+    await zoomToVolcano(page, 'Vesuv');
+    await zoomInAt(page, marker(page, 'Vesuv'), 7);
+    await expect(worldMap(page)).toHaveAttribute('data-zoom-level', 'near');
+    for (const label of ['Vesuv', 'Campi Flegrei', 'Ischia']) {
+      await expect(worldMap(page).getByText(label, { exact: true })).toBeVisible();
+    }
   });
 });
 
@@ -82,9 +111,25 @@ test.describe('Legende', () => {
     expect(closed.width).toBeLessThanOrEqual(200);
 
     await summary.click();
-    for (const text of ['Aktiv', 'Schlummernd', 'Schlafend', 'Schichtvulkan', 'Schildvulkan', 'Caldera']) {
-      await expect(legend.getByText(text, { exact: true })).toBeVisible();
-    }
+    const entries = [
+      'Aktiv',
+      'Schlummernd',
+      'Schlafend',
+      'Schichtvulkan',
+      'Schildvulkan',
+      'Caldera',
+      'Lavadom',
+      'Vulkanfeld, Kegel oder Spalte',
+      'Unterseevulkan',
+      'Vulkankomplex',
+      'Mit Detailseite',
+      'Gruppe',
+    ];
+    for (const text of entries) await expect(legend.getByText(text, { exact: true })).toBeVisible();
+    await expect(
+      legend.getByText('kein Ausbruch in den letzten 500 Jahren bekannt, kann aber wieder erwachen'),
+    ).toBeVisible();
+    await expect(legend.getByText(/Roter Ring: mindestens einer ist aktiv/)).toBeVisible();
     await expect(legend.locator('svg circle').first()).toBeVisible();
 
     await summary.click();
@@ -93,25 +138,18 @@ test.describe('Legende', () => {
 });
 
 test.describe('Marker barrierefrei bedienbar', () => {
-  test('Screenreader-Name; Fokus auf verdeckten Marker; Marker per Tastatur öffnen', async ({ page }) => {
+  test('Screenreader-Name; Marker per Tastatur öffnen', async ({ page }) => {
     await openMap(page, { reduceMotion: true });
+    await zoomToVolcano(page, 'Vesuv');
 
-    const fuji = marker(page, 'Fuji');
-    await expect(fuji).toHaveAccessibleName('Fuji, Japan, Schichtvulkan, Schlummernd');
-    const box = (await fuji.boundingBox())!;
+    const vesuvius = marker(page, 'Vesuv');
+    await expect(vesuvius).toHaveAccessibleName('Vesuv, Italien, Schichtvulkan, Schlummernd');
+    const box = (await vesuvius.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(24);
     expect(box.height).toBeGreaterThanOrEqual(24);
 
-    // Mit Tab von der Karte zum ersten Marker (West → Ost: Mauna Loa), der beim Start hinter dem Globus liegt.
-    const maunaLoa = marker(page, 'Mauna Loa');
-    await expect.poll(() => effectiveOpacity(maunaLoa)).toBe(0);
-    await mapCanvas(page).focus();
-    await page.keyboard.press('Tab');
-    await expect(maunaLoa).toBeFocused();
-    await expect.poll(() => effectiveOpacity(maunaLoa)).toBe(1);
-    await expect(maunaLoa).toBeInViewport();
-
+    await vesuvius.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('region', { name: 'Mauna Loa' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Vesuv' })).toBeVisible();
   });
 });

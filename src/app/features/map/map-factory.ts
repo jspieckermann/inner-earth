@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import type { StyleSpecification } from 'maplibre-gl';
 import type { MapView } from './map-state.service';
+import { MAX_ZOOM } from './map-style';
 
 export type LngLat = readonly [number, number];
 /** Verschiebung in Pixeln, x nach rechts, y nach unten. */
@@ -46,6 +47,14 @@ export function limitToGlobe(offset: ScreenOffset, zoom: number, latitude: numbe
   return [offset[0] * scale, offset[1] * scale];
 }
 
+/** Sichtbarer Kartenausschnitt in Grad. */
+export interface MapBounds {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}
+
 /** Ein Marker auf der Karte. */
 export interface MapMarkerHandle {
   /** Sichtbar heißt: nicht hinter dem Globus verdeckt und im angezeigten Kartenausschnitt. */
@@ -55,13 +64,24 @@ export interface MapMarkerHandle {
 
 /** Schmale Schnittstelle zur Kartenbibliothek: hält die Komponente testbar (jsdom kennt kein WebGL). */
 export interface WorldMapInstance {
-  /** Setzt ein eigenes Element als Marker; hinter dem Globus verdeckte Marker werden unsichtbar. */
-  addMarker(lngLat: LngLat, element: HTMLElement): MapMarkerHandle;
+  /**
+   * Setzt ein eigenes Element als Marker; hinter dem Globus verdeckte Marker werden unsichtbar. `offset` verschiebt
+   * das Element in Pixeln, z. B. beim Auffächern.
+   */
+  addMarker(lngLat: LngLat, element: HTMLElement, options?: { offset?: ScreenOffset }): MapMarkerHandle;
   /**
    * Dreht den Globus, bis der Punkt vorne liegt. Der Globus selbst bleibt mittig; `offset` (Pixel ab Bildmitte)
-   * legt fest, wo der Punkt danach erscheint, z. B. neben einer Vorschau-Karte.
+   * legt fest, wo der Punkt danach erscheint, z. B. neben einer Vorschau-Karte. Mit `zoom` wird zugleich gezoomt.
    */
-  easeTo(center: LngLat, options: { animate: boolean; offset?: ScreenOffset }): void;
+  easeTo(center: LngLat, options: { animate: boolean; offset?: ScreenOffset; zoom?: number }): void;
+  /** Sichtbarer Ausschnitt (in der flachen Darstellung aussagekräftig). */
+  getBounds(): MapBounds;
+  /** Meldet jede Kamerabewegung (Verschieben, Zoomen), auch während sie läuft. */
+  onMove(listener: () => void): void;
+  /** Meldet das Ende einer Kamerabewegung. */
+  onMoveEnd(listener: () => void): void;
+  /** Meldet den Beginn eines Zoomvorgangs. */
+  onZoomStart(listener: () => void): void;
   /** Klick auf eine freie Stelle der Karte: nicht nach einem Ziehen und nicht auf einem Marker. */
   onMapClick(listener: () => void): void;
   zoomIn(animate: boolean): void;
@@ -105,6 +125,7 @@ export const createMapLibreMap: MapFactory = async (options) => {
     pitchWithRotate: false,
     touchPitch: false,
     maxPitch: 0,
+    maxZoom: MAX_ZOOM,
     fadeDuration: options.reduceMotion ? 0 : 300,
     locale: { 'Map.Title': options.label },
   });
@@ -112,8 +133,11 @@ export const createMapLibreMap: MapFactory = async (options) => {
   map.keyboard.disableRotation();
 
   return {
-    addMarker: (lngLat, element) => {
-      const marker = new maplibre.Marker({ element, opacityWhenCovered: '0' }).setLngLat([...lngLat]).addTo(map);
+    addMarker: (lngLat, element, markerOptions) => {
+      const offset = markerOptions?.offset;
+      const marker = new maplibre.Marker({ element, opacityWhenCovered: '0', ...(offset ? { offset: [...offset] } : {}) })
+        .setLngLat([...lngLat])
+        .addTo(map);
       return {
         isVisible: () => {
           if (element.classList.contains('maplibregl-marker-covered')) return false;
@@ -124,8 +148,20 @@ export const createMapLibreMap: MapFactory = async (options) => {
         remove: () => marker.remove(),
       };
     },
-    easeTo: (center, { animate, offset = [0, 0] }) =>
-      map.easeTo({ center: [...center], animate, offset: [...limitToGlobe(offset, map.getZoom(), center[1])] }),
+    easeTo: (center, { animate, offset = [0, 0], zoom }) =>
+      map.easeTo({
+        center: [...center],
+        animate,
+        offset: [...limitToGlobe(offset, zoom ?? map.getZoom(), center[1])],
+        ...(zoom === undefined ? {} : { zoom }),
+      }),
+    getBounds: () => {
+      const bounds = map.getBounds();
+      return { west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth() };
+    },
+    onMove: (listener) => map.on('move', listener),
+    onMoveEnd: (listener) => map.on('moveend', listener),
+    onZoomStart: (listener) => map.on('zoomstart', listener),
     onMapClick: (listener) =>
       map.on('click', ({ originalEvent: { target } }) => {
         const onMarker = target instanceof Element && target.closest('.maplibregl-marker') !== null;

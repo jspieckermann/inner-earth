@@ -1,4 +1,4 @@
-import { Volcano } from './volcano';
+import { CuratedVolcano } from './volcano';
 
 /**
  * Startauswahl der Vulkane, sortiert von West nach Ost (bestimmt auch die Tab-Reihenfolge der Marker).
@@ -7,9 +7,11 @@ import { Volcano } from './volcano';
  * Teide–Pico Viejo zuletzt 1798), Laacher See (275 m = Seespiegel), Ojos del Salado (Höhe je nach Vermessung) und die
  * „andauernd“-Angaben zum Datenstand.
  */
-export const VOLCANOES: readonly Volcano[] = [
+export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'mauna-loa',
+    gvpNumber: 332020,
+    hasDetailPage: true,
     name: { de: 'Mauna Loa', en: 'Mauna Loa' },
     country: { de: 'USA (Hawaii)', en: 'USA (Hawaii)' },
     continent: 'oceania',
@@ -25,6 +27,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'kilauea',
+    gvpNumber: 332010,
+    hasDetailPage: true,
     name: { de: 'Kīlauea', en: 'Kīlauea' },
     country: { de: 'USA (Hawaii)', en: 'USA (Hawaii)' },
     continent: 'oceania',
@@ -40,6 +44,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'mount-st-helens',
+    gvpNumber: 321050,
+    hasDetailPage: true,
     name: { de: 'Mount St. Helens', en: 'Mount St. Helens' },
     country: { de: 'USA', en: 'USA' },
     continent: 'north-america',
@@ -55,6 +61,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'yellowstone',
+    gvpNumber: 325010,
+    hasDetailPage: true,
     name: { de: 'Yellowstone', en: 'Yellowstone' },
     country: { de: 'USA', en: 'USA' },
     continent: 'north-america',
@@ -70,6 +78,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'popocatepetl',
+    gvpNumber: 341090,
+    hasDetailPage: true,
     name: { de: 'Popocatépetl', en: 'Popocatépetl' },
     country: { de: 'Mexiko', en: 'Mexico' },
     continent: 'north-america',
@@ -85,6 +95,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'cotopaxi',
+    gvpNumber: 352050,
+    hasDetailPage: true,
     name: { de: 'Cotopaxi', en: 'Cotopaxi' },
     country: { de: 'Ecuador', en: 'Ecuador' },
     continent: 'south-america',
@@ -100,6 +112,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'ojos-del-salado',
+    gvpNumber: 355130,
+    hasDetailPage: true,
     name: { de: 'Ojos del Salado', en: 'Ojos del Salado' },
     country: { de: 'Chile / Argentinien', en: 'Chile / Argentina' },
     continent: 'south-america',
@@ -115,6 +129,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'hekla',
+    gvpNumber: 372070,
+    hasDetailPage: true,
     name: { de: 'Hekla', en: 'Hekla' },
     country: { de: 'Island', en: 'Iceland' },
     continent: 'europe',
@@ -130,6 +146,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'eyjafjallajokull',
+    gvpNumber: 372020,
+    hasDetailPage: true,
     name: { de: 'Eyjafjallajökull', en: 'Eyjafjallajökull' },
     country: { de: 'Island', en: 'Iceland' },
     continent: 'europe',
@@ -145,6 +163,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'teide',
+    gvpNumber: 383030,
+    hasDetailPage: true,
     name: { de: 'Teide', en: 'Teide' },
     country: { de: 'Spanien (Teneriffa)', en: 'Spain (Tenerife)' },
     continent: 'africa',
@@ -160,6 +180,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'laacher-see',
+    gvpNumber: 210812,
+    hasDetailPage: true,
     name: { de: 'Laacher See', en: 'Laacher See' },
     country: { de: 'Deutschland (Eifel)', en: 'Germany (Eifel)' },
     continent: 'europe',
@@ -175,6 +197,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'vesuvius',
+    gvpNumber: 211020,
+    hasDetailPage: true,
     name: { de: 'Vesuv', en: 'Vesuvius' },
     country: { de: 'Italien', en: 'Italy' },
     continent: 'europe',
@@ -190,6 +214,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'etna',
+    gvpNumber: 211060,
+    hasDetailPage: true,
     name: { de: 'Ätna', en: 'Etna' },
     country: { de: 'Italien (Sizilien)', en: 'Italy (Sicily)' },
     continent: 'europe',
@@ -205,6 +231,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'stromboli',
+    gvpNumber: 211040,
+    hasDetailPage: true,
     name: { de: 'Stromboli', en: 'Stromboli' },
     country: { de: 'Italien', en: 'Italy' },
     continent: 'europe',
@@ -220,6 +248,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'santorini',
+    gvpNumber: 212040,
+    hasDetailPage: true,
     name: { de: 'Santorin', en: 'Santorini' },
     country: { de: 'Griechenland', en: 'Greece' },
     continent: 'europe',
@@ -235,6 +265,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'nyiragongo',
+    gvpNumber: 223030,
+    hasDetailPage: true,
     name: { de: 'Nyiragongo', en: 'Nyiragongo' },
     country: { de: 'DR Kongo', en: 'DR Congo' },
     continent: 'africa',
@@ -250,6 +282,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'kilimanjaro',
+    gvpNumber: 222150,
+    hasDetailPage: true,
     name: { de: 'Kilimandscharo', en: 'Kilimanjaro' },
     country: { de: 'Tansania', en: 'Tanzania' },
     continent: 'africa',
@@ -265,6 +299,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'krakatau',
+    gvpNumber: 262000,
+    hasDetailPage: true,
     name: { de: 'Krakatau', en: 'Krakatoa' },
     country: { de: 'Indonesien', en: 'Indonesia' },
     continent: 'asia',
@@ -280,6 +316,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'merapi',
+    gvpNumber: 263250,
+    hasDetailPage: true,
     name: { de: 'Merapi', en: 'Merapi' },
     country: { de: 'Indonesien (Java)', en: 'Indonesia (Java)' },
     continent: 'asia',
@@ -295,6 +333,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'tambora',
+    gvpNumber: 264040,
+    hasDetailPage: true,
     name: { de: 'Tambora', en: 'Tambora' },
     country: { de: 'Indonesien', en: 'Indonesia' },
     continent: 'asia',
@@ -310,6 +350,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'pinatubo',
+    gvpNumber: 273083,
+    hasDetailPage: true,
     name: { de: 'Pinatubo', en: 'Pinatubo' },
     country: { de: 'Philippinen', en: 'Philippines' },
     continent: 'asia',
@@ -325,6 +367,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'fuji',
+    gvpNumber: 283030,
+    hasDetailPage: true,
     name: { de: 'Fuji', en: 'Mount Fuji' },
     country: { de: 'Japan', en: 'Japan' },
     continent: 'asia',
@@ -340,6 +384,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'klyuchevskoy',
+    gvpNumber: 300260,
+    hasDetailPage: true,
     name: { de: 'Kljutschewskaja Sopka', en: 'Klyuchevskoy' },
     country: { de: 'Russland (Kamtschatka)', en: 'Russia (Kamchatka)' },
     continent: 'asia',
@@ -355,6 +401,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'erebus',
+    gvpNumber: 390020,
+    hasDetailPage: true,
     name: { de: 'Erebus', en: 'Mount Erebus' },
     country: { de: 'Antarktis', en: 'Antarctica' },
     continent: 'antarctica',
@@ -370,6 +418,8 @@ export const VOLCANOES: readonly Volcano[] = [
   },
   {
     id: 'taupo',
+    gvpNumber: 241070,
+    hasDetailPage: true,
     name: { de: 'Taupō', en: 'Taupō' },
     country: { de: 'Neuseeland', en: 'New Zealand' },
     continent: 'oceania',
@@ -383,4 +433,36 @@ export const VOLCANOES: readonly Volcano[] = [
       en: 'A huge caldera now filled by a lake. Its eruption around 232 CE was one of the most violent of the last 5,000 years.',
     },
   },
+];
+
+/**
+ * Bekanntheit der Vulkane der Startauswahl (redaktionell, bekanntester zuerst). Bestimmt, welcher Vulkan in der Vorschau
+ * einer Gruppe als „bekanntester“ genannt wird.
+ */
+export const FAME_ORDER: readonly string[] = [
+  'vesuvius',
+  'etna',
+  'fuji',
+  'krakatau',
+  'kilimanjaro',
+  'mount-st-helens',
+  'yellowstone',
+  'stromboli',
+  'kilauea',
+  'mauna-loa',
+  'eyjafjallajokull',
+  'pinatubo',
+  'tambora',
+  'popocatepetl',
+  'santorini',
+  'hekla',
+  'cotopaxi',
+  'teide',
+  'merapi',
+  'nyiragongo',
+  'erebus',
+  'taupo',
+  'klyuchevskoy',
+  'laacher-see',
+  'ojos-del-salado',
 ];

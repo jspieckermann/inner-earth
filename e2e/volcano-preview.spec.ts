@@ -1,13 +1,19 @@
 import { expect, Page, test } from '@playwright/test';
-import { emptyMapPoint, mainNav, mapCanvas, marker, openMap, zoomInAt } from './support/map';
+import { emptyMapPoint, mainNav, mapCanvas, marker, openMap, zoomInAt, zoomToVolcano } from './support/map';
 
 const preview = (page: Page, name: string) => page.getByRole('region', { name });
 
-/** Öffnet die Vorschau des Vesuv per Tastatur (ohne Zoomen, Marker liegen beim Start dicht beieinander). */
-async function openVesuviusByKeyboard(page: Page) {
-  await marker(page, 'Vesuv').focus();
+/** Öffnet die Vorschau eines Vulkans per Tastatur (unabhängig davon, ob der Marker gerade frei liegt). */
+async function openByKeyboard(page: Page, name: string) {
+  await marker(page, name).focus();
   await page.keyboard.press('Enter');
-  await expect(preview(page, 'Vesuv')).toBeVisible();
+  await expect(preview(page, name)).toBeVisible();
+}
+
+/** Weltkarte öffnen und auf den Vesuv zoomen, bis sein Marker einzeln zu sehen ist. */
+async function openAtVesuvius(page: Page) {
+  await openMap(page, { reduceMotion: true });
+  await zoomToVolcano(page, 'Vesuv');
 }
 
 test.describe('Vorschau-Karte öffnen', () => {
@@ -16,8 +22,10 @@ test.describe('Vorschau-Karte öffnen', () => {
     const welcome = page.getByText('Auf der Erde gibt es weit über tausend Vulkane');
     await expect(welcome).toBeVisible();
 
+    await zoomToVolcano(page, 'Vesuv');
     const vesuvius = marker(page, 'Vesuv');
-    await zoomInAt(page, vesuvius, 3);
+    // Auf der Zoomstufe „Nah“ liegen Vesuv und Campi Flegrei einzeln und dicht beieinander.
+    await zoomInAt(page, vesuvius, 7);
     await vesuvius.click();
 
     const card = preview(page, 'Vesuv');
@@ -40,16 +48,16 @@ test.describe('Vorschau-Karte öffnen', () => {
       expect(markerBox.x + markerBox.width).toBeLessThanOrEqual(cardBox.x);
     }
 
-    await marker(page, 'Ätna').click();
-    await expect(preview(page, 'Ätna')).toBeVisible();
+    await marker(page, 'Campi Flegrei').click();
+    await expect(preview(page, 'Campi Flegrei')).toBeVisible();
     await expect(preview(page, 'Vesuv')).toHaveCount(0);
   });
 });
 
 test.describe('Inhalt der Vorschau-Karte', () => {
   test('Steckbrief des Vesuv; Zur Detailseite', async ({ page }) => {
-    await openMap(page, { reduceMotion: true });
-    await openVesuviusByKeyboard(page);
+    await openAtVesuvius(page);
+    await openByKeyboard(page, 'Vesuv');
     const card = preview(page, 'Vesuv');
     await expect(card.getByRole('heading', { name: 'Vesuv' })).toBeVisible();
     for (const text of ['Italien', 'Schichtvulkan', '1.281 m', 'Schlummernd', '1944']) {
@@ -61,9 +69,29 @@ test.describe('Inhalt der Vorschau-Karte', () => {
     await expect(page).toHaveURL(/\/volcano\/vesuvius$/);
   });
 
+  test('Vulkan ohne Detailseite; Unterseevulkan', async ({ page }) => {
+    await openAtVesuvius(page);
+    await zoomInAt(page, marker(page, 'Vesuv'), 7);
+
+    // Campi Flegrei: Kurz-Steckbrief eines Vulkans außerhalb der Startauswahl, ohne „Mehr erfahren“.
+    await openByKeyboard(page, 'Campi Flegrei');
+    const flegrei = preview(page, 'Campi Flegrei');
+    for (const text of ['Italien', 'Caldera', '458 m', 'Schlummernd', '1538']) {
+      await expect(flegrei.getByText(text)).toBeVisible();
+    }
+    await expect(flegrei.getByRole('link', { name: /^Mehr erfahren/ })).toHaveCount(0);
+
+    // Marsili: Unterseevulkan im Tyrrhenischen Meer, Gipfel 779 m unter dem Meeresspiegel.
+    await openByKeyboard(page, 'Marsili');
+    const marsili = preview(page, 'Marsili');
+    await expect(marsili.getByText('Unterseevulkan')).toBeVisible();
+    await expect(marsili.getByText('779 m unter dem Meeresspiegel')).toBeVisible();
+    await expect(marsili.getByRole('link', { name: /^Mehr erfahren/ })).toHaveCount(0);
+  });
+
   test('Sprachwechsel bei offener Vorschau', async ({ page }) => {
-    await openMap(page, { reduceMotion: true });
-    await openVesuviusByKeyboard(page);
+    await openAtVesuvius(page);
+    await openByKeyboard(page, 'Vesuv');
 
     await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
     await page.getByLabel('English').check();
@@ -81,18 +109,18 @@ test.describe('Inhalt der Vorschau-Karte', () => {
 
 test.describe('Vorschau-Karte schließen', () => {
   test('Schließen per Escape, Schaltfläche und Klick ins Leere; Verschieben schließt nicht', async ({ page }) => {
-    await openMap(page, { reduceMotion: true });
+    await openAtVesuvius(page);
     const card = preview(page, 'Vesuv');
 
-    await openVesuviusByKeyboard(page);
+    await openByKeyboard(page, 'Vesuv');
     await page.keyboard.press('Escape');
     await expect(card).toBeHidden();
 
-    await openVesuviusByKeyboard(page);
+    await openByKeyboard(page, 'Vesuv');
     await card.getByRole('button', { name: 'Vorschau schließen' }).click();
     await expect(card).toBeHidden();
 
-    await openVesuviusByKeyboard(page);
+    await openByKeyboard(page, 'Vesuv');
     const point = await emptyMapPoint(page, 0.2, 0.5);
     await page.mouse.move(point.x, point.y);
     await page.mouse.down();
@@ -108,7 +136,7 @@ test.describe('Vorschau-Karte schließen', () => {
 
 test.describe('Fokusführung der Vorschau-Karte', () => {
   test('Fokus beim Öffnen und Schließen', async ({ page }) => {
-    await openMap(page, { reduceMotion: true });
+    await openAtVesuvius(page);
     const vesuvius = marker(page, 'Vesuv');
     await vesuvius.focus();
     await page.keyboard.press('Enter');

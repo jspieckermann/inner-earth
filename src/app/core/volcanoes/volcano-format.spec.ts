@@ -8,9 +8,16 @@ const en = (key: TranslationKey) => EN[key];
 
 describe('volcano formatting', () => {
   it('formats elevations in the number format of the language', () => {
-    expect(formatElevation(1281, 'de')).toBe('1.281 m');
-    expect(formatElevation(1281, 'en')).toBe('1,281 m');
-    expect(formatElevation(924, 'de')).toBe('924 m');
+    expect(formatElevation(1281, 'de', de)).toBe('1.281 m');
+    expect(formatElevation(1281, 'en', en)).toBe('1,281 m');
+    expect(formatElevation(924, 'de', de)).toBe('924 m');
+  });
+
+  it('formats summits below sea level as depth and unknown elevations', () => {
+    expect(formatElevation(-1200, 'de', de)).toBe('1.200 m unter dem Meeresspiegel');
+    expect(formatElevation(-1200, 'en', en)).toBe('1,200 m below sea level');
+    expect(formatElevation(null, 'de', de)).toBe('unbekannt');
+    expect(formatElevation(null, 'en', en)).toBe('unknown');
   });
 
   it('formats every kind of last eruption in both languages', () => {

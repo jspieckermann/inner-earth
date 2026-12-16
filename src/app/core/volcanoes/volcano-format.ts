@@ -10,6 +10,10 @@ export const TYPE_KEYS: Record<VolcanoType, TranslationKey> = {
   stratovolcano: 'volcano.type.stratovolcano',
   shield: 'volcano.type.shield',
   caldera: 'volcano.type.caldera',
+  'lava-dome': 'volcano.type.lava-dome',
+  'volcanic-field': 'volcano.type.volcanic-field',
+  submarine: 'volcano.type.submarine',
+  other: 'volcano.type.other',
 };
 
 /** Kurze Erklärung der Regel hinter dem Status, für Legende und Vorschau-Karte. */
@@ -25,12 +29,17 @@ export const STATUS_KEYS: Record<VolcanoStatus, TranslationKey> = {
   sleeping: 'volcano.status.sleeping',
 };
 
-function formatNumber(value: number, language: Language): string {
+export function formatNumber(value: number, language: Language): string {
   return new Intl.NumberFormat(LOCALES[language]).format(value);
 }
 
-/** Höhe im Zahlenformat der Sprache, z. B. „1.281 m“ bzw. „1,281 m“. */
-export function formatElevation(meters: number, language: Language): string {
+/**
+ * Höhe im Zahlenformat der Sprache, z. B. „1.281 m“ bzw. „1,281 m“; unter dem Meeresspiegel als Tiefe
+ * („1.200 m unter dem Meeresspiegel“), ohne bekannte Höhe „unbekannt“.
+ */
+export function formatElevation(meters: number | null, language: Language, t: Translate): string {
+  if (meters === null) return t('volcano.elevation.unknown');
+  if (meters < 0) return t('volcano.elevation.belowSea').replace('{value}', formatNumber(-meters, language));
   return `${formatNumber(meters, language)} m`;
 }
 
