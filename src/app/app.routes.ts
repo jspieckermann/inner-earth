@@ -31,8 +31,7 @@ export const routes: Routes = [
   {
     path: 'volcano/:id',
     title: 'page.volcano' satisfies TranslationKey,
-    loadComponent: placeholder,
-    data: { headingKey: 'page.volcano' satisfies TranslationKey, showBackToMap: true },
+    loadComponent: () => import('./features/volcano-detail/volcano-detail-page').then((m) => m.VolcanoDetailPage),
   },
   {
     path: '**',

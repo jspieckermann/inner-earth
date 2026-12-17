@@ -47,7 +47,7 @@ Jeder Bereich SHALL über eine eigene, sprachunabhängige Adresse direkt aufrufb
 - **THEN** wird der Bereich „Entdecken & Spielen“ angezeigt und in der Navigation als aktiv markiert
 
 ### Requirement: Platzhalter für noch nicht umgesetzte Bereiche
-Die Bereiche Vulkanwissen, Entdecken & Spielen und die Vulkan-Detailseite SHALL vorerst eine Platzhalterseite zeigen, die den Namen des Bereichs als Überschrift und einen Hinweis „Dieser Bereich entsteht gerade.“ (bzw. englische Entsprechung) enthält. Die Platzhalter-Detailseite SHALL einen Link zurück zur Weltkarte anbieten.
+Die Bereiche Vulkanwissen und Entdecken & Spielen SHALL vorerst eine Platzhalterseite zeigen. Dasselbe gilt für die Detailseite jedes Vulkans, dessen Detailseite noch nicht fertig ist (siehe `volcano-detail-page`). Die Platzhalterseite SHALL den Namen des Bereichs als Überschrift und einen Hinweis „Dieser Bereich entsteht gerade.“ (bzw. englische Entsprechung) enthalten. Die Platzhalter-Detailseite SHALL einen Link zurück zur Weltkarte anbieten.
 
 #### Scenario: Platzhalter Vulkanwissen
 - **WHEN** der Nutzer den Bereich Vulkanwissen öffnet
@@ -57,6 +57,10 @@ Die Bereiche Vulkanwissen, Entdecken & Spielen und die Vulkan-Detailseite SHALL 
 - **WHEN** der Nutzer `/volcano/vesuvius` öffnet
 - **THEN** sieht er eine Platzhalterseite mit einem Link „Zurück zur Weltkarte“, und kein Navigationseintrag ist als aktiv markiert
 
+#### Scenario: Fertige Detailseite statt Platzhalter
+- **WHEN** der Nutzer `/volcano/santorini` öffnet
+- **THEN** sieht er die Detailseite von Santorin statt der Platzhalterseite, und kein Navigationseintrag ist als aktiv markiert
+
 ### Requirement: Seite „nicht gefunden“
 Bei einer unbekannten Adresse SHALL die Anwendung eine Seite „Seite nicht gefunden“ mit einem Link zur Weltkarte anzeigen.
 
@@ -65,11 +69,15 @@ Bei einer unbekannten Adresse SHALL die Anwendung eine Seite „Seite nicht gefu
 - **THEN** sieht er die Meldung „Seite nicht gefunden“ und einen Link zur Weltkarte
 
 ### Requirement: Seitentitel im Browser
-Der Titel des Browser-Tabs SHALL den aktuellen Bereich und „Inside Earth“ nennen (z. B. „Vulkanwissen · Inside Earth“) und der gewählten Sprache folgen.
+Der Titel des Browser-Tabs SHALL den aktuellen Bereich und „Inside Earth“ nennen (z. B. „Vulkanwissen · Inside Earth“) und der gewählten Sprache folgen. Auf einer fertigen Vulkan-Detailseite SHALL statt des Bereichs der Name des Vulkans in der aktuellen Sprache stehen.
 
 #### Scenario: Titel nach Navigation
 - **WHEN** der Nutzer zum Bereich Einstellungen wechselt
 - **THEN** lautet der Titel des Browser-Tabs „Einstellungen · Inside Earth“
+
+#### Scenario: Titel der Detailseite
+- **WHEN** der Nutzer die Detailseite von Santorin öffnet und danach die Sprache auf Englisch stellt
+- **THEN** lautet der Titel zuerst „Santorin · Inside Earth“ und danach „Santorini · Inside Earth“
 
 ### Requirement: Tastaturbedienung und Fokusführung
 Die Anwendung SHALL vollständig per Tastatur bedienbar sein. Als erstes fokussierbares Element SHALL ein Sprunglink „Zum Inhalt springen“ erscheinen, sobald er Fokus erhält. Nach einem Seitenwechsel SHALL der Fokus auf den Hauptinhalt bzw. dessen Überschrift gesetzt werden. Fokussierte Elemente SHALL einen deutlich sichtbaren Fokusrahmen haben.
@@ -86,5 +94,5 @@ Die Anwendung SHALL vollständig per Tastatur bedienbar sein. Als erstes fokussi
 Die Anwendung SHALL einen dunklen, erdigen Grundton mit Akzenten in Lava-Orange verwenden. Alle Texte und Bedienelemente SHALL die WCAG-AA-Kontrastanforderungen erfüllen, und jede Seite SHALL ohne Verstöße durch eine automatisierte axe-Prüfung (WCAG 2.1 A/AA) laufen. Jede Seite SHALL genau eine Hauptüberschrift (`h1`) und Landmarken für Kopfbereich, Navigation und Hauptinhalt haben.
 
 #### Scenario: Automatisierte Barrierefreiheitsprüfung
-- **WHEN** eine axe-Prüfung auf Weltkarte, Vulkanwissen, Entdecken & Spielen, Einstellungen, Detail-Platzhalter und „nicht gefunden“ läuft
+- **WHEN** eine axe-Prüfung auf Weltkarte, Vulkanwissen, Entdecken & Spielen, Einstellungen, Detail-Platzhalter, Detailseite Santorin und „nicht gefunden“ läuft
 - **THEN** meldet sie keine Verstöße der Stufen WCAG 2.1 A und AA

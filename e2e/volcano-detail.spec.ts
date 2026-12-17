@@ -1,0 +1,232 @@
+import { expect, Page, test } from '@playwright/test';
+import { mainNav, marker, openMap, openOptions, optionsPanel, showAllSwitch } from './support/map';
+
+const SECTIONS_DE = [
+  'Steckbrief',
+  'Das Wichtigste in 30 Sekunden',
+  'Entstehung',
+  'Aufbau',
+  'Ausbruchsgeschichte',
+  'Berühmter Ausbruch',
+  'Vulkan & Mensch',
+  'Heute',
+  'Besuchen',
+  'Wusstest du?',
+  'Quellen',
+];
+const SECTIONS_EN = [
+  'Profile',
+  'The essentials in 30 seconds',
+  'How it formed',
+  'Structure',
+  'Eruption history',
+  'Famous eruption',
+  'Volcano & people',
+  'Today',
+  'Visiting',
+  'Did you know?',
+  'Sources',
+];
+
+const section = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+const sectionHeadings = (page: Page) => page.getByRole('heading', { level: 2 });
+const tectonicPlates = (page: Page) =>
+  page.locator('app-map-layer-panel').getByRole('switch', { name: 'Tektonische Platten' });
+
+async function openSantorini(page: Page): Promise<void> {
+  await page.goto('/volcano/santorini');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santorin');
+}
+
+test.describe('Detailseite aufrufen', () => {
+  test('Aus der Vorschau-Karte; Zurück zur Karte', async ({ page }) => {
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
+
+    // Ebene „Tektonische Platten“ zuschalten; Anzeigemodus bleibt „Bekannteste Vulkane“.
+    await openOptions(page);
+    await tectonicPlates(page).check();
+    await page.keyboard.press('Escape');
+    await expect(optionsPanel(page)).toBeHidden();
+
+    // Santorin gehört zur Startauswahl und liegt als einzelner Marker auf der Karte.
+    await marker(page, 'Santorin').focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('region', { name: 'Santorin' }).getByRole('link', { name: /^Mehr erfahren/ }).click();
+
+    await expect(page).toHaveURL(/\/volcano\/santorini$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santorin');
+    await expect(mainNav(page).locator('[aria-current]')).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Zurück zur Weltkarte' }).first().click();
+    await expect(page).toHaveURL(/\/map$/);
+    await openOptions(page);
+    await expect(tectonicPlates(page)).toBeChecked();
+    await expect(showAllSwitch(page)).not.toBeChecked();
+  });
+});
+
+test.describe('Fester Aufbau', () => {
+  test('Abschnitte vollständig; Kopfbild mit Nachweis; Steckbrief Santorin; Titel der Detailseite', async ({ page }) => {
+    await openSantorini(page);
+    await expect(page).toHaveTitle('Santorin · Inside Earth');
+    await expect(sectionHeadings(page)).toHaveText(SECTIONS_DE);
+    await expect(page.getByText('Dieser Bereich entsteht gerade.')).toHaveCount(0);
+    // Keine eigene Inhaltsübersicht.
+    await expect(page.getByRole('navigation', { name: 'Auf dieser Seite' })).toHaveCount(0);
+
+    // Kopfbereich
+    await expect(page.getByRole('img', { name: /^Santorin aus der Raumstation fotografiert/ })).toBeVisible();
+    await expect(page.getByText(/^Bild: NASA Johnson Space Center/)).toBeVisible();
+    await expect(page.getByRole('paragraph').filter({ hasText: /^Griechenland$/ })).toBeVisible();
+    await expect(page.getByText(/^Die ringförmig angeordneten Inseln bilden den Rand/)).toBeVisible();
+
+    // Steckbrief
+    const profile = section(page, 'Steckbrief');
+    for (const text of ['Caldera', '367 m', 'Schlummernd', '1950', '36,40° N, 25,40° O']) {
+      await expect(profile.getByText(text, { exact: true })).toBeVisible();
+    }
+    await expect(profile.getByText(/Afrikanische Platte unter die Ägäische Platte abtaucht/)).toBeVisible();
+
+    // „Das Wichtigste in 30 Sekunden“ 3–5, „Wusstest du?“ 2–3 Einträge.
+    const essentials = await section(page, 'Das Wichtigste in 30 Sekunden').getByRole('listitem').count();
+    expect(essentials).toBeGreaterThanOrEqual(3);
+    expect(essentials).toBeLessThanOrEqual(5);
+    const facts = await section(page, 'Wusstest du?').getByRole('listitem').count();
+    expect(facts).toBeGreaterThanOrEqual(2);
+    expect(facts).toBeLessThanOrEqual(3);
+  });
+});
+
+test.describe('Entstehung mit Mini-Karte', () => {
+  test('Mini-Karte Ägäis', async ({ page }) => {
+    await openSantorini(page);
+    const map = section(page, 'Entstehung').getByRole('img', {
+      name: /Afrikanische Platte taucht südlich von Kreta nach Norden unter die Ägäische Platte ab/,
+    });
+    await expect(map).toBeVisible();
+    for (const label of ['Ägäische Platte', 'Afrikanische Platte', 'Santorin', 'Kreta', '100 km']) {
+      await expect(map.getByText(label, { exact: true })).toBeAttached();
+    }
+    await expect(section(page, 'Entstehung').getByRole('listitem')).toHaveText([
+      'Subduktionszone',
+      'Vulkanbogen',
+      'Vulkan',
+      'weitere Plattengrenze',
+    ]);
+  });
+});
+
+test.describe('Beschrifteter Querschnitt', () => {
+  test('Teil per Tastatur wählen', async ({ page }) => {
+    await openSantorini(page);
+    const parts = section(page, 'Aufbau').getByRole('group', { name: 'Teil des Querschnitts wählen' });
+    for (const name of ['Magmakammer', 'Caldera', 'Calderawand', 'Kameni-Inseln', 'Meer']) {
+      await expect(parts.getByRole('button', { name, exact: true })).toBeVisible();
+    }
+    // Ohne Wahl ist der erste Teil gewählt.
+    await expect(parts.getByRole('button', { pressed: true })).toHaveCount(1);
+
+    const chamber = parts.getByRole('button', { name: 'Magmakammer' });
+    const caldera = parts.getByRole('button', { name: 'Caldera', exact: true });
+    await caldera.focus();
+    await page.keyboard.press('Enter');
+    await expect(caldera).toHaveAttribute('aria-pressed', 'true');
+
+    await chamber.focus();
+    await page.keyboard.press('Space');
+    await expect(chamber).toHaveAttribute('aria-pressed', 'true');
+    await expect(caldera).toHaveAttribute('aria-pressed', 'false');
+    // Hervorhebung im Bild (gestrichelter heller Umriss) und Erklärung.
+    await expect(section(page, 'Aufbau').locator('path[data-highlight]')).toHaveAttribute(
+      'd',
+      (await section(page, 'Aufbau').locator('path[data-part="magma"]').getAttribute('d'))!,
+    );
+    await expect(section(page, 'Aufbau').getByText(/^In wenigen Kilometern Tiefe sammelt sich/)).toBeVisible();
+  });
+});
+
+test.describe('Wissens-Brücken, Heute und Quellen', () => {
+  test('Brücke Caldera; Stand und Überwachungsstelle; Quellen zugeklappt; Quellen Santorin', async ({
+    page,
+  }) => {
+    await openSantorini(page);
+
+    // Wissens-Brücken: mindestens zwei, die zur Caldera nennt „Vulkantypen“ ohne Link.
+    const bridges = page.getByText(/^Mehr verstehen: /);
+    expect(await bridges.count()).toBeGreaterThanOrEqual(2);
+    const topic = page.getByText('Thema: Vulkantypen (Artikel folgt)');
+    await expect(topic).toBeVisible();
+    await expect(topic.getByRole('link')).toHaveCount(0);
+
+    const today = section(page, 'Heute');
+    await expect(today.getByText('Stand: 17. Dezember 2026')).toBeVisible();
+    await expect(today.getByText(/Aktuelle Warnungen findest du bei der Überwachungsstelle und den Behörden/)).toBeVisible();
+    const monitoring = today.getByRole('link', { name: /ISMOSAV/ });
+    await expect(monitoring).toHaveAttribute('href', /^https:\/\//);
+    await expect(monitoring).toHaveAttribute('target', '_blank');
+
+    // Quellen: zu Beginn zugeklappt, Überschrift, Anzahl und Datum sichtbar.
+    const sources = section(page, 'Quellen');
+    const toggle = sources.locator('summary');
+    await expect(toggle).toContainText('7 Einträge · Zuletzt geprüft: 17. Dezember 2026');
+    await expect(sources.getByText(/Global Volcanism Program/)).toBeHidden();
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(sources.getByText(/Global Volcanism Program/)).toBeVisible();
+    await expect(sources.getByRole('link', { name: /^Kopfbild: Santorin/ })).toHaveAttribute('target', '_blank');
+    await expect(sources.getByText(/^Lizenz: /).first()).toBeVisible();
+    await expect(sources.getByText('Natural Earth', { exact: false }).first()).toBeVisible();
+    await expect(sources.getByText('Eigene Illustration, Inside Earth')).toBeVisible();
+
+    // Per Zeiger wieder zuklappen.
+    await toggle.click();
+    await expect(sources.getByText(/Global Volcanism Program/)).toBeHidden();
+  });
+});
+
+test.describe('Ausbruchsgeschichte', () => {
+  test('Zeitleiste Santorin (deutsch)', async ({ page }) => {
+    await openSantorini(page);
+    const entries = section(page, 'Ausbruchsgeschichte').getByRole('listitem');
+    await expect(entries.first()).toContainText('um 1600 v. Chr.');
+    await expect(entries.last()).toContainText('1950');
+  });
+});
+
+test.describe('Zweisprachiger Inhalt', () => {
+  test('Sprachwechsel auf der Detailseite; Zeitleiste Santorin; Titel der Detailseite', async ({ page }) => {
+    await openSantorini(page);
+    await expect(page).toHaveTitle('Santorin · Inside Earth');
+
+    // Sprache in den Einstellungen umstellen und ohne Neuladen zurück zur Detailseite.
+    await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
+    await page.getByLabel('English').check();
+    await page.goBack();
+
+    await expect(page).toHaveURL(/\/volcano\/santorini$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santorini');
+    await expect(page).toHaveTitle('Santorini · Inside Earth');
+    await expect(sectionHeadings(page)).toHaveText(SECTIONS_EN);
+    await expect(page.getByRole('link', { name: 'Back to world map' }).first()).toBeVisible();
+
+    const entries = section(page, 'Eruption history').getByRole('listitem');
+    await expect(entries.first()).toContainText('c. 1600 BCE');
+    await expect(entries.last()).toContainText('1950');
+    await expect(section(page, 'Profile').getByText('36.40° N, 25.40° E', { exact: true })).toBeVisible();
+    await expect(section(page, 'Sources').locator('summary')).toContainText('7 entries · Last checked: December 17, 2026');
+  });
+});
+
+test.describe('Detailseite barrierefrei und responsiv', () => {
+  test('Smartphone: kein waagrechtes Scrollen', { tag: '@layout' }, async ({ page }) => {
+    await openSantorini(page);
+    await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
+    await expect(page.getByRole('img', { name: /^Santorin aus der Raumstation/ })).toBeVisible();
+    const overflow = await page.evaluate(() => {
+      const main = document.querySelector('main')!;
+      const doc = document.documentElement;
+      return { doc: doc.scrollWidth - doc.clientWidth, main: main.scrollWidth - main.clientWidth };
+    });
+    expect(overflow).toEqual({ doc: 0, main: 0 });
+  });
+});

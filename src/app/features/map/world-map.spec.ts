@@ -418,6 +418,31 @@ describe('WorldMap', () => {
       expect(el.querySelector('app-volcano-preview h2')?.textContent?.trim()).toBe('Ätna');
     });
 
+    it('does not focus the preview after a mouse click or tap and releases a focus left on the map', async () => {
+      const { fixture, el } = await render();
+      const marker = markerButton(el, 'vesuvius');
+      marker.focus();
+      marker.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      await fixture.whenStable();
+      expect(el.querySelector('app-volcano-preview h2')?.textContent?.trim()).toBe('Vesuv');
+      expect(document.activeElement).toBe(document.body);
+
+      // Escape schließt die Vorschau auch, wenn der Fokus außerhalb der Karte liegt.
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await fixture.whenStable();
+      expect(el.querySelector('app-volcano-preview')).toBeNull();
+    });
+
+    it('closes when the detail page is opened, so it is gone on the way back', async () => {
+      const { fixture, el } = await render();
+      markerButton(el, 'vesuvius').click();
+      await fixture.whenStable();
+      // Mittelklick: löst das Ereignis aus, ohne dass der Router navigiert (im Test gibt es keine Detailseiten-Route).
+      el.querySelector('app-volcano-preview a')?.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 1 }));
+      await fixture.whenStable();
+      expect(TestBed.inject(MapStateService).selectedVolcanoId()).toBeNull();
+    });
+
     it('turns the volcano left of the card on wide screens without moving the globe', async () => {
       const { fixture, el } = await render();
       Object.defineProperty(created!.container, 'clientWidth', { value: 1280 });

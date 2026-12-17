@@ -19,11 +19,10 @@ Jeder Vulkan bekommt eine Seite mit **immer gleichem Aufbau**, damit sich Nutzer
 | 6 | **Ausbruchsgeschichte** | Zeitleiste mit den wichtigsten Ausbrüchen |
 | 7 | **Berühmter Ausbruch** | Erzählerischer Abschnitt („Story“) zum bekanntesten Ereignis |
 | 8 | **Vulkan & Mensch** | Auswirkungen auf Bevölkerung, Landwirtschaft, Mythen, Kultur, Klima |
-| 9 | **Heute** | Überwachung, aktuelle Aktivität (wo möglich aus externer Quelle), Gefahren |
+| 9 | **Heute** | Überwachung, jüngere Aktivität und Gefahren als Text mit Stand-Datum; Verweis auf die zuständige Überwachungsstelle für aktuelle Warnungen |
 | 10 | **Besuchen** | Erreichbarkeit, Wanderwege, beste Reisezeit, Sicherheitshinweise |
 | 11 | **Wusstest du?** | 2–3 überraschende Fakten |
-| 12 | **Vergleichen & Weiterentdecken** | Ähnliche Vulkane, „Vergleiche mit …“, Rückkehr zur Karte |
-| 13 | **Quellen** | Herkunft der Daten und Bilder, Datum „zuletzt geprüft“ |
+| 12 | **Quellen** | Herkunft der Daten und Bilder, Datum „zuletzt geprüft“; zum Aufklappen, zu Beginn zugeklappt |
 
 Vulkane ohne vollständige Detailseite zeigen nur den **Kurz-Steckbrief** (Name, Land, Typ, Höhe, Status, letzter bekannter Ausbruch).
 
@@ -53,6 +52,7 @@ Auf der Karte erscheinen von Anfang an **alle erfassten Vulkane** mit Kurz-Steck
 | Ätna | Italien (Sizilien) | Größter aktiver Vulkan Europas, häufige Ausbrüche |
 | Stromboli | Italien | Namensgeber einer Ausbruchsart, „Leuchtturm des Mittelmeers“ |
 | Eyjafjallajökull | Island | Ausbruch 2010 legte den Flugverkehr in Europa lahm |
+| Santorin | Griechenland | Eingestürzter Vulkan, ein Ring aus Inseln; minoische Eruption vor rund 3.600 Jahren |
 | Hekla | Island | Galt im Mittelalter als „Tor zur Hölle“ |
 | Laacher See | Deutschland | Vulkanismus in Deutschland, Eifel |
 | Mauna Loa | USA (Hawaii) | Größter Vulkan der Erde nach Volumen, Schildvulkan |
@@ -84,4 +84,3 @@ Auf der Karte erscheinen von Anfang an **alle erfassten Vulkane** mit Kurz-Steck
 ## 5. Offene Fragen
 
 - [ ] Wie viele Vulkane erhalten im MVP eine vollständige Detailseite?
-- [ ] Sollen aktuelle Ausbrüche und Warnstufen live angezeigt werden (Abschnitt „Heute“)? (Verantwortung und Aktualität beachten)

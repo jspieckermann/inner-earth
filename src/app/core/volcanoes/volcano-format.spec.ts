@@ -1,6 +1,12 @@
 import { DE, TranslationKey } from '../i18n/de';
 import { EN } from '../i18n/en';
-import { formatElevation, formatLastEruption } from './volcano-format';
+import {
+  formatCoordinates,
+  formatDate,
+  formatElevation,
+  formatHistoricYear,
+  formatLastEruption,
+} from './volcano-format';
 import { localize } from './volcano';
 
 const de = (key: TranslationKey) => DE[key];
@@ -30,6 +36,27 @@ describe('volcano formatting', () => {
     expect(formatLastEruption({ kind: 'yearsAgo', years: 13000 }, 'en', en)).toBe('about 13,000 years ago');
     expect(formatLastEruption({ kind: 'unknown' }, 'de', de)).toBe('unbekannt');
     expect(formatLastEruption({ kind: 'unknown' }, 'en', en)).toBe('unknown');
+  });
+
+  it('formats coordinates with compass directions in both languages', () => {
+    expect(formatCoordinates([25.396, 36.404], 'de')).toBe('36,40° N, 25,40° O');
+    expect(formatCoordinates([25.396, 36.404], 'en')).toBe('36.40° N, 25.40° E');
+    expect(formatCoordinates([-155.6, -19.5], 'de')).toBe('19,50° S, 155,60° W');
+    expect(formatCoordinates([-155.6, -19.5], 'en')).toBe('19.50° S, 155.60° W');
+  });
+
+  it('formats calendar dates spelled out', () => {
+    expect(formatDate('2026-12-17', 'de')).toBe('17. Dezember 2026');
+    expect(formatDate('2026-12-17', 'en')).toBe('December 17, 2026');
+  });
+
+  it('formats historic years with era and approximation', () => {
+    expect(formatHistoricYear(-1600, true, 'de')).toBe('um 1600 v. Chr.');
+    expect(formatHistoricYear(-1600, true, 'en')).toBe('c. 1600 BCE');
+    expect(formatHistoricYear(-197, false, 'de')).toBe('197 v. Chr.');
+    expect(formatHistoricYear(-197, false, 'en')).toBe('197 BCE');
+    expect(formatHistoricYear(1950, false, 'de')).toBe('1950');
+    expect(formatHistoricYear(726, true, 'en')).toBe('c. 726');
   });
 
   it('picks the text of the language', () => {

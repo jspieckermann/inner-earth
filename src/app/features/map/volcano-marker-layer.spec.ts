@@ -201,7 +201,7 @@ describe('VolcanoMarkerLayer', () => {
     expect((document.activeElement as HTMLElement).getAttribute('data-volcano')).toBe('twin-1');
 
     layer.button('twin-2')!.click();
-    expect(events.select).toHaveBeenCalledWith(VOLCANOES[5]);
+    expect(events.select).toHaveBeenCalledWith(VOLCANOES[5], true);
 
     layer.button('twin-1')!.focus();
     layer.closeSpread();

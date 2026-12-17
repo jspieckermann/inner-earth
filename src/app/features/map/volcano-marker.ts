@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { localize, Volcano } from '../../core/volcanoes/volcano';
 import { STATUS_KEYS, TYPE_KEYS } from '../../core/volcanoes/volcano-format';
-import { VolcanoSymbol } from './volcano-symbol';
+import { VolcanoSymbol } from '../../shared/volcano-symbol';
 
 /**
  * Vulkan-Marker als Schaltfläche: Zielfläche 28 px (mit Detailseite 34 px), Name für Screenreader mit Name, Land, Typ
@@ -21,7 +21,7 @@ import { VolcanoSymbol } from './volcano-symbol';
       [class.detail]="volcano().hasDetailPage"
       [attr.aria-label]="label()"
       [attr.data-volcano]="volcano().id"
-      (click)="selected.emit()"
+      (click)="selected.emit($event.detail === 0)"
       (focus)="focused.emit()"
     >
       <app-volcano-symbol
@@ -76,7 +76,8 @@ export class VolcanoMarker {
   private readonly i18n = inject(I18nService);
 
   readonly volcano = input.required<Volcano>();
-  readonly selected = output<void>();
+  /** Ausgewählt; `true`, wenn per Tastatur ausgelöst (Enter, Leertaste), `false` bei Klick oder Tippen. */
+  readonly selected = output<boolean>();
   readonly focused = output<void>();
 
   protected readonly name = computed(() => localize(this.volcano().name, this.i18n.language()));

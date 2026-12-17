@@ -7,8 +7,8 @@ import { VolcanoCluster } from './volcano-cluster';
 import { VolcanoMarker } from './volcano-marker';
 
 export interface VolcanoLayerEvents {
-  /** Ein Vulkan wurde ausgewählt (Klick, Enter, Leertaste). */
-  select(volcano: Volcano): void;
+  /** Ein Vulkan wurde ausgewählt (Klick, Tippen, Enter, Leertaste); `byKeyboard` bei Enter oder Leertaste. */
+  select(volcano: Volcano, byKeyboard: boolean): void;
   /** Ein fokussiertes Element liegt verdeckt oder außerhalb: Die Karte soll sich darauf ausrichten. */
   reveal(coordinates: LngLat): void;
   /** Eine Gruppe soll sich auflösen: Die Karte soll auf den Punkt zoomen. */
@@ -154,7 +154,7 @@ export class VolcanoMarkerLayer {
   private createMarker(volcano: Volcano, item: MapItem, at: LngLat, offset?: ScreenOffset): Entry {
     return this.mount(VolcanoMarker, item, at, offset, (ref, handle) => {
       ref.setInput('volcano', volcano);
-      ref.instance.selected.subscribe(() => this.events.select(volcano));
+      ref.instance.selected.subscribe((byKeyboard) => this.events.select(volcano, byKeyboard));
       ref.instance.focused.subscribe(() => {
         if (!handle().isVisible()) this.events.reveal(volcano.coordinates);
       });

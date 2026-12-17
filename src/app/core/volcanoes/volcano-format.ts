@@ -43,6 +43,44 @@ export function formatElevation(meters: number | null, language: Language, t: Tr
   return `${formatNumber(meters, language)} m`;
 }
 
+const COMPASS: Record<Language, { n: string; s: string; e: string; w: string }> = {
+  de: { n: 'N', s: 'S', e: 'O', w: 'W' },
+  en: { n: 'N', s: 'S', e: 'E', w: 'W' },
+};
+
+/** Koordinaten in Grad mit Himmelsrichtung, z. B. „36,40° N, 25,40° O“ bzw. „36.40° N, 25.40° E“. */
+export function formatCoordinates(coordinates: readonly [number, number], language: Language): string {
+  const [lng, lat] = coordinates;
+  const compass = COMPASS[language];
+  const degrees = (value: number) =>
+    new Intl.NumberFormat(LOCALES[language], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+      Math.abs(value),
+    );
+  return `${degrees(lat)}° ${lat < 0 ? compass.s : compass.n}, ${degrees(lng)}° ${lng < 0 ? compass.w : compass.e}`;
+}
+
+/** Kalenderdatum (ISO `JJJJ-MM-TT`) ausgeschrieben, z. B. „17. Dezember 2026“ bzw. „December 17, 2026“. */
+export function formatDate(isoDate: string, language: Language): string {
+  return new Intl.DateTimeFormat(LOCALES[language], { dateStyle: 'long', timeZone: 'UTC' }).format(
+    new Date(`${isoDate}T00:00:00Z`),
+  );
+}
+
+const HISTORIC_YEAR: Record<Language, { approx: string; bce: string }> = {
+  de: { approx: 'um {year}', bce: '{year} v. Chr.' },
+  en: { approx: 'c. {year}', bce: '{year} BCE' },
+};
+
+/**
+ * Jahreszahl für Zeitleisten: vor unserer Zeitrechnung (negativ) mit „v. Chr.“ bzw. „BCE“, ungefähre Angaben mit
+ * „um“ bzw. „c.“, z. B. „um 1600 v. Chr.“ bzw. „c. 1600 BCE“. Jahre ohne Tausendertrennzeichen.
+ */
+export function formatHistoricYear(year: number, approximate: boolean, language: Language): string {
+  const words = HISTORIC_YEAR[language];
+  const plain = year < 0 ? words.bce.replace('{year}', String(-year)) : String(year);
+  return approximate ? words.approx.replace('{year}', plain) : plain;
+}
+
 /** Letzter Ausbruch als Text: andauernd, Jahr (n. Chr. ohne Zusatz, v. Chr. mit Zusatz), vor etwa N Jahren, unbekannt. */
 export function formatLastEruption(eruption: LastEruption, language: Language, t: Translate): string {
   switch (eruption.kind) {

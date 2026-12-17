@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { VOLCANO_TYPES, VolcanoStatus } from '../../core/volcanoes/volcano';
 import { STATUS_HINT_KEYS, STATUS_KEYS, TYPE_KEYS } from '../../core/volcanoes/volcano-format';
-import { VolcanoSymbol } from './volcano-symbol';
+import { VolcanoSymbol } from '../../shared/volcano-symbol';
 
 const STATUSES: readonly VolcanoStatus[] = ['active', 'dozing', 'sleeping'];
 

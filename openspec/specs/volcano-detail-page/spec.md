@@ -1,0 +1,116 @@
+# volcano-detail-page Specification
+
+## Purpose
+
+Die Vulkan-Detailseite erklärt einen Vulkan in einem festen Aufbau aus 12 Abschnitten. Sie verknüpft ihn mit dem Grundlagenwissen und belegt ihre Aussagen mit Quellen. Die erste vollständige Seite ist Santorin.
+
+## Requirements
+
+### Requirement: Detailseite aufrufen
+Für jeden Vulkan mit fertiger Detailseite SHALL die Adresse `/volcano/<kennung>` die Detailseite zeigen. Zunächst ist das nur Santorin (`/volcano/santorini`). Die Seite SHALL aus dem Link „Mehr erfahren“ der Vorschau-Karte und per Direktaufruf erreichbar sein. Sie SHALL oben einen Link „Zurück zur Weltkarte“ (englisch: „Back to world map“) anbieten. Nach der Rückkehr SHALL die Weltkarte Ansicht, Anzeigemodus und Ebenen der Sitzung beibehalten. Die Hauptüberschrift (`h1`) der Seite SHALL der Name des Vulkans in der aktuellen Sprache sein.
+
+#### Scenario: Aus der Vorschau-Karte
+- **WHEN** der Nutzer in der Vorschau-Karte von Santorin „Mehr erfahren“ wählt
+- **THEN** öffnet sich `/volcano/santorini`, und die Hauptüberschrift lautet „Santorin“
+
+#### Scenario: Zurück zur Karte
+- **WHEN** der Nutzer auf der Detailseite „Zurück zur Weltkarte“ wählt
+- **THEN** zeigt die Weltkarte denselben Anzeigemodus und dieselben Ebenen wie vor dem Öffnen der Detailseite
+
+### Requirement: Fester Aufbau
+Jede Detailseite SHALL diese Abschnitte in dieser Reihenfolge enthalten, jeden mit einer Überschrift der zweiten Ebene:
+
+| # | Deutsch | Englisch |
+|---|---|---|
+| 1 | Kopfbereich (ohne eigene Abschnittsüberschrift) | Header (no section heading of its own) |
+| 2 | „Steckbrief“ | „Profile“ |
+| 3 | „Das Wichtigste in 30 Sekunden“ | „The essentials in 30 seconds“ |
+| 4 | „Entstehung“ | „How it formed“ |
+| 5 | „Aufbau“ | „Structure“ |
+| 6 | „Ausbruchsgeschichte“ | „Eruption history“ |
+| 7 | „Berühmter Ausbruch“ | „Famous eruption“ |
+| 8 | „Vulkan & Mensch“ | „Volcano & people“ |
+| 9 | „Heute“ | „Today“ |
+| 10 | „Besuchen“ | „Visiting“ |
+| 11 | „Wusstest du?“ | „Did you know?“ |
+| 12 | „Quellen“ | „Sources“ |
+
+„Das Wichtigste in 30 Sekunden“ SHALL 3 bis 5 Stichpunkte enthalten, „Wusstest du?“ 2 bis 3 Fakten. Die Seite SHALL keine eigene Inhaltsübersicht haben.
+
+#### Scenario: Abschnitte vollständig
+- **WHEN** der Nutzer die Detailseite von Santorin auf Deutsch öffnet
+- **THEN** stehen die elf Abschnittsüberschriften von „Steckbrief“ bis „Quellen“ in der genannten Reihenfolge auf der Seite
+
+### Requirement: Kopfbereich
+Der Kopfbereich SHALL ein großes Bild des Vulkans, den Namen, das Land bzw. die Region und eine Kurzbeschreibung in einem Satz zeigen. Die Kurzbeschreibung SHALL derselbe Satz wie der Kurztext des Vulkans in der Startauswahl sein. Das Bild SHALL einen Alternativtext in der aktuellen Sprache haben, der das Motiv beschreibt. Am Bild oder direkt darunter SHALL ein kurzer Bildnachweis mit Urheber bzw. Quelle stehen. Auf dem Smartphone SHALL das Bild die volle Breite einnehmen, ohne seitlich abgeschnitten zu werden.
+
+#### Scenario: Kopfbild mit Nachweis
+- **WHEN** der Nutzer die Detailseite von Santorin öffnet
+- **THEN** sieht er ein Bild von Santorin mit beschreibendem Alternativtext, darunter einen Bildnachweis, den Namen „Santorin“, „Griechenland“ und die Kurzbeschreibung
+
+### Requirement: Steckbrief
+Der Steckbrief SHALL Höhe, Vulkantyp, Aktivitätsstatus, letzten bekannten Ausbruch, Lage als Koordinaten und die Plattensituation in einem kurzen Satz zeigen. Höhe, Typ, Status und letzter Ausbruch SHALL dieselben Werte und Formate haben wie in der Vorschau-Karte (siehe `volcano-preview`). Der Status SHALL als Text mit kurzer Erklärung und zusätzlich mit derselben Farbe und Form wie der Marker erscheinen. Koordinaten SHALL in Grad mit Himmelsrichtung im Zahlenformat der aktuellen Sprache erscheinen (z. B. „36,40° N, 25,40° O“ bzw. „36.40° N, 25.40° E“).
+
+#### Scenario: Steckbrief Santorin
+- **WHEN** der Nutzer die Detailseite von Santorin auf Deutsch öffnet
+- **THEN** nennt der Steckbrief „Caldera“, „367 m“, den Status „Schlummernd“ mit Erklärung, den letzten Ausbruch 1950, die Koordinaten und die Lage über der Zone, in der die Afrikanische Platte unter die Ägäische Platte abtaucht
+
+### Requirement: Entstehung mit Mini-Karte
+Der Abschnitt „Entstehung“ SHALL erklären, warum es an dieser Stelle einen Vulkan gibt. Er SHALL eine Mini-Karte der Region mit den Plattengrenzen, der Bewegungsrichtung der Platten und der Lage des Vulkans enthalten. Küstenlinien, Plattengrenzen und die Lage der Vulkane SHALL auf echten Geodaten beruhen, deren Herkunft unter „Quellen“ steht. Die Mini-Karte SHALL eine Textalternative haben, die ihre Aussage wiedergibt. Ihre Beschriftungen SHALL der aktuellen Sprache folgen.
+
+#### Scenario: Mini-Karte Ägäis
+- **WHEN** der Nutzer den Abschnitt „Entstehung“ von Santorin ansieht
+- **THEN** zeigt die Mini-Karte die Ägäis mit der Grenze zwischen Afrikanischer und Ägäischer Platte, einem Pfeil für die Bewegungsrichtung und der Lage von Santorin
+
+### Requirement: Beschrifteter Querschnitt
+Der Abschnitt „Aufbau“ SHALL einen Querschnitt des Vulkans mit seinen wichtigsten Teilen zeigen, bei Santorin mindestens Magmakammer, Caldera, Calderawand, Kameni-Inseln und Meer. Jeder Teil SHALL sich auswählen lassen, per Zeiger, Touch und Tastatur. Die Auswahl SHALL den Teil im Bild hervorheben und eine kurze Erklärung neben bzw. unter dem Bild zeigen. Die Hervorhebung SHALL nicht nur über Farbe erkennbar sein. Ohne Auswahl SHALL der erste Teil gewählt sein. Alle Teile mit ihren Erklärungen SHALL auch für Screenreader erreichbar sein.
+
+#### Scenario: Teil per Tastatur wählen
+- **WHEN** der Nutzer per Tastatur „Magmakammer“ wählt
+- **THEN** ist die Magmakammer im Querschnitt hervorgehoben, und ihre Erklärung wird angezeigt
+
+### Requirement: Ausbruchsgeschichte
+Der Abschnitt „Ausbruchsgeschichte“ SHALL eine Zeitleiste der wichtigsten Ausbrüche zeigen, chronologisch von alt nach jung. Jeder Eintrag SHALL Zeitpunkt und einen kurzen Satz enthalten. Zeitpunkte vor unserer Zeitrechnung SHALL als „v. Chr.“ bzw. „BCE“ erscheinen, ungefähre Angaben mit „um“ bzw. „c.“. Der jüngste Eintrag SHALL zum letzten bekannten Ausbruch im Steckbrief passen.
+
+#### Scenario: Zeitleiste Santorin
+- **WHEN** der Nutzer die Ausbruchsgeschichte von Santorin auf Englisch ansieht
+- **THEN** beginnt die Zeitleiste mit der minoischen Eruption, angegeben mit „c.“ und „BCE“, und endet mit dem Ausbruch von 1950
+
+### Requirement: Wissens-Brücken
+Eine Detailseite SHALL mindestens zwei Wissens-Brücken enthalten. Das sind hervorgehobene Kästen „Mehr verstehen“ (englisch: „Learn more“), die einen allgemeinen Begriff am konkreten Vulkan erklären und das zugehörige Grundlagenthema nennen. Solange das Thema im Bereich Vulkanwissen noch nicht als Artikel vorliegt, SHALL die Brücke keinen Link enthalten.
+
+#### Scenario: Brücke Caldera
+- **WHEN** der Nutzer die Detailseite von Santorin liest
+- **THEN** findet er einen Kasten „Mehr verstehen“, der am Beispiel Santorin erklärt, was eine Caldera ist, und das Thema „Vulkantypen“ nennt
+
+### Requirement: Abschnitt „Heute“
+Der Abschnitt „Heute“ SHALL Überwachung, jüngere Aktivität und Gefahren beschreiben. Er SHALL ein Stand-Datum im Datumsformat der aktuellen Sprache nennen und einen Link zur zuständigen Überwachungsstelle bieten. Er SHALL keine Live-Daten oder Warnstufen anzeigen und darauf hinweisen, dass aktuelle Warnungen bei der Überwachungsstelle bzw. den Behörden zu finden sind.
+
+#### Scenario: Stand und Überwachungsstelle
+- **WHEN** der Nutzer den Abschnitt „Heute“ von Santorin liest
+- **THEN** sieht er ein Stand-Datum, einen Link zur Überwachungsstelle und den Hinweis auf aktuelle Warnungen bei den Behörden
+
+### Requirement: Quellen
+Der Abschnitt „Quellen“ SHALL die Herkunft der Fakten und aller Bilder der Seite nennen: Titel, Herausgeber bzw. Urheber und, wo vorhanden, Link und Lizenz. Er SHALL das Datum „zuletzt geprüft“ (englisch: „Last checked“) im Datumsformat der aktuellen Sprache nennen. Links zu externen Seiten SHALL als extern erkennbar sein und sich in einem neuen Tab öffnen. Die Liste der Quellen SHALL sich auf- und zuklappen lassen, per Zeiger, Touch und Tastatur, und beim Öffnen der Seite zugeklappt sein. Die Überschrift „Quellen“ SHALL auch im zugeklappten Zustand sichtbar sein.
+
+#### Scenario: Quellen zugeklappt
+- **WHEN** der Nutzer die Detailseite von Santorin öffnet
+- **THEN** ist die Überschrift „Quellen“ sichtbar, die Liste der Quellen aber zugeklappt
+
+#### Scenario: Quellen Santorin
+- **WHEN** der Nutzer den Abschnitt „Quellen“ von Santorin auf Deutsch aufklappt
+- **THEN** sieht er mindestens das Global Volcanism Program als Quelle, den Nachweis des Kopfbilds mit Lizenz und „zuletzt geprüft“ mit einem Datum wie „17. Dezember 2026“
+
+### Requirement: Zweisprachiger Inhalt
+Alle Texte, Beschriftungen, Alternativtexte und Datumsangaben der Detailseite SHALL auf Deutsch und Englisch vorliegen und dem Sprachwechsel ohne Neuladen folgen. Die Texte SHALL sich in einfacher Sprache an Laien ab etwa 12 Jahren richten und Fachbegriffe beim ersten Auftreten erklären.
+
+#### Scenario: Sprachwechsel auf der Detailseite
+- **WHEN** der Nutzer auf der Detailseite von Santorin die Sprache auf Englisch stellt
+- **THEN** lauten Hauptüberschrift „Santorini“ und Abschnittsüberschriften „Profile“ bis „Sources“
+
+### Requirement: Detailseite barrierefrei und responsiv
+Die Detailseite SHALL ohne Verstöße durch eine automatisierte axe-Prüfung (WCAG 2.1 A/AA) laufen, auf Smartphone, Tablet und Desktop. Sie SHALL bei 375 px Breite ohne waagrechtes Scrollen lesbar sein. Die Überschriftenebenen SHALL lückenlos sein. Illustrationen SHALL ohne Animation auskommen oder „Bewegung reduzieren“ beachten.
+
+#### Scenario: Smartphone
+- **WHEN** die Detailseite von Santorin in einem Fenster mit 375 px Breite geöffnet wird
+- **THEN** lässt sich die Seite ohne waagrechtes Scrollen lesen, und die axe-Prüfung meldet keine Verstöße

@@ -2,7 +2,15 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { marker, openMap, openOptions, showAllSwitch } from './support/map';
 
-const PAGES = ['/map', '/knowledge', '/discover', '/settings', '/volcano/vesuvius', '/gibt-es-nicht'];
+const PAGES = [
+  '/map',
+  '/knowledge',
+  '/discover',
+  '/settings',
+  '/volcano/vesuvius',
+  '/volcano/santorini',
+  '/gibt-es-nicht',
+];
 
 // Auf allen Bildschirmgrößen: Jedes Layout ordnet die Bedienelemente anders an.
 test.describe('Barrierefreiheit (axe, WCAG 2.1 A/AA)', () => {

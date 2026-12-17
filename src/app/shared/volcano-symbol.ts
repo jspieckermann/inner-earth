@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { VolcanoStatus, VolcanoType } from '../../core/volcanoes/volcano';
+import { VolcanoStatus, VolcanoType } from '../core/volcanoes/volcano';
 
 /**
  * Darstellung eines Vulkans als Symbol, gemeinsam für Marker, Legende und Vorschau-Karte.

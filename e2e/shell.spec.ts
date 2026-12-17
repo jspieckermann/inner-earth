@@ -41,6 +41,7 @@ test.describe('App-Shell', () => {
 
   test('Detail-Platzhalter bietet den Weg zurück zur Karte', async ({ page }) => {
     await page.goto('/volcano/vesuvius');
+    await expect(page.getByText('Dieser Bereich entsteht gerade.')).toBeVisible();
     await expect(nav(page).locator('[aria-current]')).toHaveCount(0);
     await page.getByRole('link', { name: 'Zurück zur Weltkarte' }).click();
     await expect(page).toHaveURL(/\/map$/);

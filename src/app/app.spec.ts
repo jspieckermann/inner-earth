@@ -7,6 +7,7 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { I18nTitleStrategy } from './core/i18n-title-strategy';
 import { I18nService } from './core/i18n/i18n.service';
+import { PageNameService } from './core/page-name.service';
 import { MAP_FACTORY, WEBGL_SUPPORTED } from './features/map/map-factory';
 
 @Component({ template: '<h1>Stub</h1>' })
@@ -84,6 +85,26 @@ describe('App shell', () => {
     TestBed.inject(I18nService).setLanguage('en');
     TestBed.tick();
     expect(title.getTitle()).toBe('Settings · Inside Earth');
+  });
+
+  it('prefers a page name over the route title, in the active language, until it is cleared', async () => {
+    const fixture = TestBed.createComponent(App);
+    const title = TestBed.inject(Title);
+    const pageName = TestBed.inject(PageNameService);
+    await TestBed.inject(Router).navigateByUrl('/a');
+    await fixture.whenStable();
+
+    pageName.set({ de: 'Santorin', en: 'Santorini' });
+    TestBed.tick();
+    expect(title.getTitle()).toBe('Santorin · Inside Earth');
+
+    TestBed.inject(I18nService).setLanguage('en');
+    TestBed.tick();
+    expect(title.getTitle()).toBe('Santorini · Inside Earth');
+
+    pageName.clear();
+    TestBed.tick();
+    expect(title.getTitle()).toBe('Volcano knowledge · Inside Earth');
   });
 
   it('uses the app name alone for routes without a title', async () => {

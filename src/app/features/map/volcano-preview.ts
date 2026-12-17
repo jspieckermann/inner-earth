@@ -10,7 +10,7 @@ import {
   STATUS_KEYS,
   TYPE_KEYS,
 } from '../../core/volcanoes/volcano-format';
-import { VolcanoSymbol } from './volcano-symbol';
+import { VolcanoSymbol } from '../../shared/volcano-symbol';
 
 /** Vorschau-Karte mit dem Kurz-Steckbrief eines Vulkans und, falls vorhanden, dem Weg zur Detailseite. */
 @Component({
@@ -47,6 +47,7 @@ import { VolcanoSymbol } from './volcano-symbol';
       @if (volcano().hasDetailPage) {
         <a
           [routerLink]="['/volcano', volcano().id]"
+          (click)="opened.emit()"
           class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-lava-500 px-4 font-semibold text-basalt-950 no-underline"
         >
           {{ 'preview.more' | t }}<span class="sr-only">&nbsp;{{ 'preview.moreAbout' | t }} {{ name() }}</span>
@@ -81,6 +82,8 @@ export class VolcanoPreview {
 
   readonly volcano = input.required<Volcano>();
   readonly closed = output<void>();
+  /** „Mehr erfahren“ gewählt: Die Detailseite öffnet sich. */
+  readonly opened = output<void>();
 
   protected readonly name = computed(() => localize(this.volcano().name, this.i18n.language()));
   protected readonly country = computed(() => localize(this.volcano().country, this.i18n.language()));

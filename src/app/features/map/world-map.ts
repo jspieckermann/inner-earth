@@ -50,7 +50,8 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
     '[attr.data-status]': 'status()',
     '[attr.data-zoom]': 'zoom()',
     '[attr.data-zoom-level]': 'zoomLevel()',
-    '(keydown.escape)': 'onEscape()',
+    // Auf Dokumentebene: Nach Klick oder Tippen auf einen Marker liegt der Fokus nicht in der Karte.
+    '(document:keydown.escape)': 'onEscape()',
   },
   template: `
     <h1 class="sr-only">{{ 'map.heading' | t }}</h1>
@@ -127,6 +128,7 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
           class="absolute inset-x-3 bottom-10 z-10 max-h-[60%] overflow-auto md:inset-x-auto md:right-5 md:bottom-12 md:max-h-[75%] md:w-88"
           [volcano]="volcano"
           (closed)="closePreview()"
+          (opened)="state.selectVolcano(null)"
         />
       }
     }
@@ -309,12 +311,21 @@ export class WorldMap {
     if (focusWasInPreview && volcano) this.markers?.focusVolcano(volcano);
   }
 
-  private selectVolcano(volcano: Volcano): void {
+  private selectVolcano(volcano: Volcano, byKeyboard: boolean): void {
     this.state.dismissWelcome();
     this.state.selectVolcano(volcano.id);
     // Nur drehen, nicht verschieben: Der Globus bleibt mittig, der Vulkan rückt neben die Vorschau-Karte.
     this.map()?.easeTo(volcano.coordinates, { animate: this.animate(), offset: this.previewOffset() });
-    afterNextRender(() => this.preview()?.focusHeading(), { injector: this.injector });
+    // Bei Tastaturbedienung den Fokus in die Vorschau-Karte holen. Ein Klick oder Tippen verschiebt den Fokus nicht;
+    // ein auf der Karte zurückgebliebener Fokus (z. B. auf einer Gruppe samt Kurzinfo) wird gelöst, damit nichts sichtbar
+    // markiert bleibt und Escape die Vorschau-Karte schließt.
+    if (byKeyboard) afterNextRender(() => this.preview()?.focusHeading(), { injector: this.injector });
+    else this.releaseMapFocus();
+  }
+
+  private releaseMapFocus(): void {
+    const active = this.document.activeElement;
+    if (active instanceof HTMLElement && this.container().nativeElement.contains(active)) active.blur();
   }
 
   private reveal(coordinates: LngLat): void {
@@ -437,7 +448,7 @@ export class WorldMap {
       map.onMove(() => this.onMove());
       map.onMoveEnd(() => this.updateMarkers(true));
       this.markers = new VolcanoMarkerLayer(this.environmentInjector, map, {
-        select: (volcano) => this.selectVolcano(volcano),
+        select: (volcano, byKeyboard) => this.selectVolcano(volcano, byKeyboard),
         reveal: (coordinates) => this.reveal(coordinates),
         zoomTo: (center, zoom) => this.zoomTo(center, zoom),
         focusMap: () => this.focusMap(),
