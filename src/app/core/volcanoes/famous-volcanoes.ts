@@ -14,7 +14,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'rainier',
     gvpNumber: 321030,
-    hasDetailPage: false,
     name: { de: 'Mount Rainier', en: 'Mount Rainier' },
     country: { de: 'USA', en: 'USA' },
     continent: 'north-america',
@@ -27,7 +26,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'novarupta',
     gvpNumber: 312180,
-    hasDetailPage: false,
     name: { de: 'Novarupta', en: 'Novarupta' },
     country: { de: 'USA (Alaska)', en: 'USA (Alaska)' },
     continent: 'north-america',
@@ -40,7 +38,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'fuego',
     gvpNumber: 342090,
-    hasDetailPage: false,
     name: { de: 'Fuego', en: 'Fuego' },
     country: { de: 'Guatemala', en: 'Guatemala' },
     continent: 'north-america',
@@ -53,7 +50,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'arenal',
     gvpNumber: 345033,
-    hasDetailPage: false,
     name: { de: 'Arenal', en: 'Arenal' },
     country: { de: 'Costa Rica', en: 'Costa Rica' },
     continent: 'north-america',
@@ -66,7 +62,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'pelee',
     gvpNumber: 360120,
-    hasDetailPage: false,
     name: { de: 'Montagne Pelée', en: 'Mount Pelée' },
     country: { de: 'Frankreich (Martinique)', en: 'France (Martinique)' },
     continent: 'north-america',
@@ -79,7 +74,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'soufriere-hills',
     gvpNumber: 360050,
-    hasDetailPage: false,
     name: { de: 'Soufrière Hills', en: 'Soufrière Hills' },
     country: { de: 'Montserrat (Britisches Überseegebiet)', en: 'Montserrat (British Overseas Territory)' },
     continent: 'north-america',
@@ -92,7 +86,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'ruiz-nevado-del',
     gvpNumber: 351020,
-    hasDetailPage: false,
     name: { de: 'Nevado del Ruiz', en: 'Nevado del Ruiz' },
     country: { de: 'Kolumbien', en: 'Colombia' },
     continent: 'south-america',
@@ -105,7 +98,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'chimborazo',
     gvpNumber: 352071,
-    hasDetailPage: false,
     name: { de: 'Chimborazo', en: 'Chimborazo' },
     country: { de: 'Ecuador', en: 'Ecuador' },
     continent: 'south-america',
@@ -118,7 +110,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'villarrica',
     gvpNumber: 357120,
-    hasDetailPage: false,
     name: { de: 'Villarrica', en: 'Villarrica' },
     country: { de: 'Chile', en: 'Chile' },
     continent: 'south-america',
@@ -131,7 +122,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'campi-flegrei',
     gvpNumber: 211010,
-    hasDetailPage: false,
     name: { de: 'Campi Flegrei', en: 'Campi Flegrei' },
     country: { de: 'Italien', en: 'Italy' },
     continent: 'europe',
@@ -144,7 +134,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'reykjanes',
     gvpNumber: 371020,
-    hasDetailPage: false,
     name: { de: 'Reykjanes', en: 'Reykjanes' },
     country: { de: 'Island', en: 'Iceland' },
     continent: 'europe',
@@ -157,7 +146,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'grimsvotn',
     gvpNumber: 373010,
-    hasDetailPage: false,
     name: { de: 'Grímsvötn', en: 'Grímsvötn' },
     country: { de: 'Island', en: 'Iceland' },
     continent: 'europe',
@@ -170,7 +158,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'elbrus',
     gvpNumber: 214010,
-    hasDetailPage: false,
     name: { de: 'Elbrus', en: 'Mount Elbrus' },
     country: { de: 'Russland', en: 'Russia' },
     continent: 'europe',
@@ -183,7 +170,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'ararat',
     gvpNumber: 213040,
-    hasDetailPage: false,
     name: { de: 'Ararat', en: 'Mount Ararat' },
     country: { de: 'Türkei', en: 'Türkiye' },
     continent: 'asia',
@@ -196,7 +182,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'damavand',
     gvpNumber: 232010,
-    hasDetailPage: false,
     name: { de: 'Damavand', en: 'Mount Damavand' },
     country: { de: 'Iran', en: 'Iran' },
     continent: 'asia',
@@ -209,7 +194,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'mayon',
     gvpNumber: 273030,
-    hasDetailPage: false,
     name: { de: 'Mayon', en: 'Mayon' },
     country: { de: 'Philippinen', en: 'Philippines' },
     continent: 'asia',
@@ -222,7 +206,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'taal',
     gvpNumber: 273070,
-    hasDetailPage: false,
     name: { de: 'Taal', en: 'Taal' },
     country: { de: 'Philippinen', en: 'Philippines' },
     continent: 'asia',
@@ -235,7 +218,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'aira',
     gvpNumber: 282080,
-    hasDetailPage: false,
     name: { de: 'Sakurajima', en: 'Sakurajima' },
     country: { de: 'Japan', en: 'Japan' },
     continent: 'asia',
@@ -248,7 +230,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'agung',
     gvpNumber: 264020,
-    hasDetailPage: false,
     name: { de: 'Agung', en: 'Mount Agung' },
     country: { de: 'Indonesien', en: 'Indonesia' },
     continent: 'asia',
@@ -261,7 +242,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'erta-ale',
     gvpNumber: 221080,
-    hasDetailPage: false,
     name: { de: 'Erta Ale', en: 'Erta Ale' },
     country: { de: 'Äthiopien', en: 'Ethiopia' },
     continent: 'africa',
@@ -274,7 +254,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'la-palma',
     gvpNumber: 383010,
-    hasDetailPage: false,
     name: { de: 'La Palma (Cumbre Vieja)', en: 'La Palma (Cumbre Vieja)' },
     country: { de: 'Spanien (La Palma)', en: 'Spain (La Palma)' },
     continent: 'africa',
@@ -287,7 +266,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'cameroon',
     gvpNumber: 224010,
-    hasDetailPage: false,
     name: { de: 'Kamerunberg', en: 'Mount Cameroon' },
     country: { de: 'Kamerun', en: 'Cameroon' },
     continent: 'africa',
@@ -300,7 +278,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'fournaise-piton-de-la',
     gvpNumber: 233020,
-    hasDetailPage: false,
     name: { de: 'Piton de la Fournaise', en: 'Piton de la Fournaise' },
     country: { de: 'Frankreich (Réunion)', en: 'France (Réunion)' },
     continent: 'africa',
@@ -313,7 +290,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'ruapehu',
     gvpNumber: 241100,
-    hasDetailPage: false,
     name: { de: 'Ruapehu', en: 'Mount Ruapehu' },
     country: { de: 'Neuseeland', en: 'New Zealand' },
     continent: 'oceania',
@@ -326,7 +302,6 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
   {
     id: 'hunga-tonga-hunga-ha-apai',
     gvpNumber: 243040,
-    hasDetailPage: false,
     name: { de: 'Hunga Tonga-Hunga Haʻapai', en: 'Hunga Tonga-Hunga Haʻapai' },
     country: { de: 'Tonga', en: 'Tonga' },
     continent: 'oceania',

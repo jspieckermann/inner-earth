@@ -6,8 +6,8 @@ import { labelFill, labelSize, labelWeight } from './svg-label-class';
 
 let nextId = 0;
 
-/** Zeichenreihenfolge der Materialien von hinten nach vorn (Gestein liegt über Wasser, Lava ganz vorn). */
-const MATERIAL_ORDER: readonly CrossSectionMaterial[] = ['magma', 'water', 'strata', 'lava'];
+/** Zeichenreihenfolge der Materialien von hinten nach vorn (Gestein liegt über Wasser, Lava und Schlot ganz vorn). */
+const MATERIAL_ORDER: readonly CrossSectionMaterial[] = ['magma', 'water', 'strata', 'lava', 'conduit'];
 
 /**
  * Beschrifteter Querschnitt als geologische Illustration. Ein Teil wird über die Schalter unter dem Bild (Tastatur,
@@ -78,9 +78,6 @@ const MATERIAL_ORDER: readonly CrossSectionMaterial[] = ['magma', 'water', 'stra
         @if (part.shape.material === 'strata') {
           <path [attr.d]="part.shape.d" [attr.fill]="paint('shade')" class="pointer-events-none" />
         }
-      }
-      @if (data().conduit; as conduit) {
-        <path [attr.d]="conduit" [attr.fill]="paint('conduit')" opacity="0.9" class="pointer-events-none" />
       }
       @if (data().seaLevelY; as y) {
         <line x1="0" [attr.y1]="y" x2="100%" [attr.y2]="y" stroke="#c9c0b4" stroke-opacity="0.6" stroke-dasharray="2 5" />

@@ -75,12 +75,33 @@ Auf der Karte erscheinen von Anfang an **alle erfassten Vulkane** mit Kurz-Steck
 
 ---
 
-## 4. Erfolgskriterien
+## 4. Wie neue Detailseiten entstehen
+
+Eine Detailseite erscheint erst, wenn sie **vollständig** ist und alle Prüfungen bestanden hat. Bis dahin zeigt der Vulkan auf der Karte nur seinen Kurz-Steckbrief, ohne Hervorhebung und ohne „Mehr erfahren“.
+
+**Reihenfolge:** Neue Seiten entstehen in **Paketen von höchstens acht Vulkanen**, die in derselben Region liegen. So passen Karte, Plattensituation und Quellen zusammen. Die Startauswahl kommt zuerst, danach folgen die übrigen Vulkane nach Bekanntheit.
+
+**Bausteine, die jede Seite gleich nutzt:**
+- **Mini-Karte** der Region aus denselben Geodaten und im selben Stil wie bei Santorin
+- **Querschnitt** aus einer Vorlage für den Vulkantyp (Schichtvulkan, Schildvulkan, Caldera, Lavadom, Vulkanfeld, Unterseevulkan), angepasst an den einzelnen Vulkan
+- **Kopfbild** nur mit freier Lizenz (gemeinfrei, CC0, CC BY, CC BY-SA), mit Bildnachweis
+
+**Ablauf je Seite:**
+1. Entwurf nach dem Aufbau in Abschnitt 1, jede Faktenaussage mit Quelle. Fehlen Belege, wird das gemeldet und nichts erfunden.
+2. Fachliche Prüfung durch einen Vulkanologen. Aussagen, die als falsch oder widersprüchlich gelten, werden korrigiert und erneut geprüft.
+3. Prüfung der Rechte an Bild und Daten.
+4. Automatische Prüfung: alle Abschnitte gefüllt, alle Texte auf Deutsch und Englisch, Längen eingehalten, Quellen vollständig, Daten plausibel.
+
+**Fertig** ist eine Seite, wenn alle vier Schritte ohne offenen Befund abgeschlossen sind.
+
+---
+
+## 5. Erfolgskriterien
 
 - Mindestens **die Hälfte** der Besucher einer Detailseite öffnet auch einen Wissensartikel (Wissens-Brücken funktionieren)
 
 ---
 
-## 5. Offene Fragen
+## 6. Offene Fragen
 
 - [ ] Wie viele Vulkane erhalten im MVP eine vollständige Detailseite?

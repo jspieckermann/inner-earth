@@ -11,7 +11,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'mauna-loa',
     gvpNumber: 332020,
-    hasDetailPage: true,
     name: { de: 'Mauna Loa', en: 'Mauna Loa' },
     country: { de: 'USA (Hawaii)', en: 'USA (Hawaii)' },
     continent: 'oceania',
@@ -28,7 +27,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'kilauea',
     gvpNumber: 332010,
-    hasDetailPage: true,
     name: { de: 'Kīlauea', en: 'Kīlauea' },
     country: { de: 'USA (Hawaii)', en: 'USA (Hawaii)' },
     continent: 'oceania',
@@ -45,7 +43,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'mount-st-helens',
     gvpNumber: 321050,
-    hasDetailPage: true,
     name: { de: 'Mount St. Helens', en: 'Mount St. Helens' },
     country: { de: 'USA', en: 'USA' },
     continent: 'north-america',
@@ -62,7 +59,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'yellowstone',
     gvpNumber: 325010,
-    hasDetailPage: true,
     name: { de: 'Yellowstone', en: 'Yellowstone' },
     country: { de: 'USA', en: 'USA' },
     continent: 'north-america',
@@ -79,7 +75,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'popocatepetl',
     gvpNumber: 341090,
-    hasDetailPage: true,
     name: { de: 'Popocatépetl', en: 'Popocatépetl' },
     country: { de: 'Mexiko', en: 'Mexico' },
     continent: 'north-america',
@@ -96,7 +91,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'cotopaxi',
     gvpNumber: 352050,
-    hasDetailPage: true,
     name: { de: 'Cotopaxi', en: 'Cotopaxi' },
     country: { de: 'Ecuador', en: 'Ecuador' },
     continent: 'south-america',
@@ -113,7 +107,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'ojos-del-salado',
     gvpNumber: 355130,
-    hasDetailPage: true,
     name: { de: 'Ojos del Salado', en: 'Ojos del Salado' },
     country: { de: 'Chile / Argentinien', en: 'Chile / Argentina' },
     continent: 'south-america',
@@ -130,7 +123,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'hekla',
     gvpNumber: 372070,
-    hasDetailPage: true,
     name: { de: 'Hekla', en: 'Hekla' },
     country: { de: 'Island', en: 'Iceland' },
     continent: 'europe',
@@ -147,7 +139,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'eyjafjallajokull',
     gvpNumber: 372020,
-    hasDetailPage: true,
     name: { de: 'Eyjafjallajökull', en: 'Eyjafjallajökull' },
     country: { de: 'Island', en: 'Iceland' },
     continent: 'europe',
@@ -164,7 +155,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'teide',
     gvpNumber: 383030,
-    hasDetailPage: true,
     name: { de: 'Teide', en: 'Teide' },
     country: { de: 'Spanien (Teneriffa)', en: 'Spain (Tenerife)' },
     continent: 'africa',
@@ -181,7 +171,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'laacher-see',
     gvpNumber: 210812,
-    hasDetailPage: true,
     name: { de: 'Laacher See', en: 'Laacher See' },
     country: { de: 'Deutschland (Eifel)', en: 'Germany (Eifel)' },
     continent: 'europe',
@@ -198,7 +187,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'vesuvius',
     gvpNumber: 211020,
-    hasDetailPage: true,
     name: { de: 'Vesuv', en: 'Vesuvius' },
     country: { de: 'Italien', en: 'Italy' },
     continent: 'europe',
@@ -215,7 +203,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'etna',
     gvpNumber: 211060,
-    hasDetailPage: true,
     name: { de: 'Ätna', en: 'Etna' },
     country: { de: 'Italien (Sizilien)', en: 'Italy (Sicily)' },
     continent: 'europe',
@@ -232,7 +219,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'stromboli',
     gvpNumber: 211040,
-    hasDetailPage: true,
     name: { de: 'Stromboli', en: 'Stromboli' },
     country: { de: 'Italien', en: 'Italy' },
     continent: 'europe',
@@ -249,7 +235,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'santorini',
     gvpNumber: 212040,
-    hasDetailPage: true,
     name: { de: 'Santorin', en: 'Santorini' },
     country: { de: 'Griechenland', en: 'Greece' },
     continent: 'europe',
@@ -266,7 +251,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'nyiragongo',
     gvpNumber: 223030,
-    hasDetailPage: true,
     name: { de: 'Nyiragongo', en: 'Nyiragongo' },
     country: { de: 'DR Kongo', en: 'DR Congo' },
     continent: 'africa',
@@ -283,7 +267,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'kilimanjaro',
     gvpNumber: 222150,
-    hasDetailPage: true,
     name: { de: 'Kilimandscharo', en: 'Kilimanjaro' },
     country: { de: 'Tansania', en: 'Tanzania' },
     continent: 'africa',
@@ -300,7 +283,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'krakatau',
     gvpNumber: 262000,
-    hasDetailPage: true,
     name: { de: 'Krakatau', en: 'Krakatoa' },
     country: { de: 'Indonesien', en: 'Indonesia' },
     continent: 'asia',
@@ -317,7 +299,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'merapi',
     gvpNumber: 263250,
-    hasDetailPage: true,
     name: { de: 'Merapi', en: 'Merapi' },
     country: { de: 'Indonesien (Java)', en: 'Indonesia (Java)' },
     continent: 'asia',
@@ -334,7 +315,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'tambora',
     gvpNumber: 264040,
-    hasDetailPage: true,
     name: { de: 'Tambora', en: 'Tambora' },
     country: { de: 'Indonesien', en: 'Indonesia' },
     continent: 'asia',
@@ -351,7 +331,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'pinatubo',
     gvpNumber: 273083,
-    hasDetailPage: true,
     name: { de: 'Pinatubo', en: 'Pinatubo' },
     country: { de: 'Philippinen', en: 'Philippines' },
     continent: 'asia',
@@ -368,7 +347,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'fuji',
     gvpNumber: 283030,
-    hasDetailPage: true,
     name: { de: 'Fuji', en: 'Mount Fuji' },
     country: { de: 'Japan', en: 'Japan' },
     continent: 'asia',
@@ -385,7 +363,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'klyuchevskoy',
     gvpNumber: 300260,
-    hasDetailPage: true,
     name: { de: 'Kljutschewskaja Sopka', en: 'Klyuchevskoy' },
     country: { de: 'Russland (Kamtschatka)', en: 'Russia (Kamchatka)' },
     continent: 'asia',
@@ -402,7 +379,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'erebus',
     gvpNumber: 390020,
-    hasDetailPage: true,
     name: { de: 'Erebus', en: 'Mount Erebus' },
     country: { de: 'Antarktis', en: 'Antarctica' },
     continent: 'antarctica',
@@ -419,7 +395,6 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   {
     id: 'taupo',
     gvpNumber: 241070,
-    hasDetailPage: true,
     name: { de: 'Taupō', en: 'Taupō' },
     country: { de: 'Neuseeland', en: 'New Zealand' },
     continent: 'oceania',

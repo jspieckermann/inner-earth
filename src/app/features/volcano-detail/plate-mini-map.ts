@@ -33,10 +33,14 @@ let nextId = 0;
         <path [attr.d]="geo().graticule" fill="none" stroke="#ffffff" stroke-opacity="0.07" />
         <path [attr.d]="geo().land" [attr.fill]="'url(#' + uid + '-land)'" stroke="#8a7a68" stroke-width="0.8" stroke-linejoin="round" />
         <path [attr.d]="geo().boundaries" fill="none" stroke="#c9c0b4" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 4" />
-        <path [attr.d]="geo().arc" fill="none" stroke="#ff9a5c" stroke-opacity="0.18" stroke-width="10" stroke-linecap="round" />
-        <path [attr.d]="geo().arc" fill="none" stroke="#ff9a5c" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" />
-        <path [attr.d]="geo().subduction.line" fill="none" stroke="#f2ede6" stroke-width="2.2" stroke-linejoin="round" />
-        <path [attr.d]="geo().subduction.teeth" fill="#f2ede6" data-teeth />
+        @if (geo().arc; as arc) {
+          <path [attr.d]="arc" fill="none" stroke="#ff9a5c" stroke-opacity="0.18" stroke-width="10" stroke-linecap="round" />
+          <path [attr.d]="arc" fill="none" stroke="#ff9a5c" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" />
+        }
+        @if (geo().subduction; as subduction) {
+          <path [attr.d]="subduction.line" fill="none" stroke="#f2ede6" stroke-width="2.2" stroke-linejoin="round" />
+          <path [attr.d]="subduction.teeth" fill="#f2ede6" data-teeth />
+        }
         <path [attr.d]="motionPath()" stroke="#ffd2b3" stroke-width="3.5" stroke-linecap="round" [attr.marker-end]="'url(#' + uid + '-head)'" />
         @for (v of volcanoes(); track v.id) {
           @if (v.main) {
@@ -82,19 +86,23 @@ let nextId = 0;
         </g>
       </svg>
       <ul class="m-0 flex list-none flex-wrap gap-x-[18px] gap-y-1.5 p-0 text-[13px] text-ink-muted">
-        <li class="inline-flex items-center gap-1.5">
-          <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
-            <path d="M0 10H30" stroke="#f2ede6" stroke-width="2" />
-            <path d="M6 10l3-6 3 6ZM18 10l3-6 3 6Z" fill="#f2ede6" />
-          </svg>
-          {{ 'detail.legend.subduction' | t }}
-        </li>
-        <li class="inline-flex items-center gap-1.5">
-          <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
-            <path d="M0 6H30" stroke="#ff9a5c" stroke-width="1.6" stroke-dasharray="2 4" />
-          </svg>
-          {{ 'detail.legend.arc' | t }}
-        </li>
+        @if (geo().subduction) {
+          <li class="inline-flex items-center gap-1.5">
+            <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
+              <path d="M0 10H30" stroke="#f2ede6" stroke-width="2" />
+              <path d="M6 10l3-6 3 6ZM18 10l3-6 3 6Z" fill="#f2ede6" />
+            </svg>
+            {{ 'detail.legend.subduction' | t }}
+          </li>
+        }
+        @if (geo().arc) {
+          <li class="inline-flex items-center gap-1.5">
+            <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
+              <path d="M0 6H30" stroke="#ff9a5c" stroke-width="1.6" stroke-dasharray="2 4" />
+            </svg>
+            {{ 'detail.legend.arc' | t }}
+          </li>
+        }
         <li class="inline-flex items-center gap-1.5">
           <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M7 1l6 10H1Z" fill="#ff7a2f" /></svg>
           {{ 'detail.legend.volcano' | t }}

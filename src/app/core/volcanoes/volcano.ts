@@ -45,8 +45,6 @@ export interface Volcano {
   readonly type: VolcanoType;
   readonly status: VolcanoStatus;
   readonly lastEruption: LastEruption;
-  /** Vulkan der Startauswahl mit vollständiger Detailseite. */
-  readonly hasDetailPage: boolean;
   /** Kurzer, allgemein verständlicher Satz (nur Startauswahl). */
   readonly summary?: Localized;
 }
@@ -56,15 +54,13 @@ export interface FamousVolcano extends Volcano {
   /** Kontinent nach geografischer Lage (z. B. Réunion → Afrika, Montserrat → Nordamerika). */
   readonly continent: Continent;
   readonly elevation: number;
-  readonly hasDetailPage: false;
 }
 
-/** Vulkan der Startauswahl: redaktionell gepflegt, mit Kurztext, Kontinent und Detailseite. */
+/** Vulkan der Startauswahl: redaktionell gepflegt, mit Kurztext und Kontinent; erhält als Erstes eine Detailseite. */
 export interface CuratedVolcano extends Volcano {
   /** Kontinent nach geografischer Lage (z. B. Hawaii → Ozeanien, Kanaren → Afrika). */
   readonly continent: Continent;
   readonly elevation: number;
-  readonly hasDetailPage: true;
   readonly summary: Localized;
 }
 

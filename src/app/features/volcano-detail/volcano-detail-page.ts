@@ -4,10 +4,11 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PageNameService } from '../../core/page-name.service';
+import { hasDetailPage } from '../../core/volcanoes/detail-pages';
+import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
 import { formatDate } from '../../core/volcanoes/volcano-format';
-import { VOLCANOES } from '../../core/volcanoes/volcanoes';
 import { PlaceholderPage } from '../../shared/placeholder-page';
-import { DETAIL_CONTENT, hasDetailContent } from './content';
+import { DETAIL_CONTENT } from './content';
 import { DETAIL_SECTIONS, DetailSectionId, VolcanoDetailContent } from './content/volcano-detail-content';
 import { CrossSectionView } from './cross-section';
 import { DetailCards } from './detail-cards';
@@ -156,10 +157,10 @@ export class VolcanoDetailPage {
 
   protected readonly sections = DETAIL_SECTIONS;
 
-  /** Vulkan der Startauswahl mit fertiger Detailseite, sonst `undefined` (Platzhalter). */
+  /** Bekannter Vulkan mit fertiger Detailseite (siehe `DETAIL_PAGE_IDS`), sonst `undefined` (Platzhalter). */
   protected readonly volcano = computed(() => {
     const id = this.id();
-    return hasDetailContent(id) ? VOLCANOES.find((v) => v.id === id) : undefined;
+    return hasDetailPage(id) ? TOP_VOLCANOES.find((v) => v.id === id) : undefined;
   });
 
   protected readonly content = resource({

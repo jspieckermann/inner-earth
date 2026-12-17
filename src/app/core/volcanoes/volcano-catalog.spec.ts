@@ -33,7 +33,7 @@ describe('mergeVolcanoes', () => {
     expect(vesuvius).toHaveLength(1);
     expect(vesuvius[0].id).toBe('vesuvius');
     expect(vesuvius[0].name.de).toBe('Vesuv');
-    expect(vesuvius[0].hasDetailPage).toBe(true);
+    expect(vesuvius[0].summary?.de).toBeTruthy();
   });
 
   it('converts GVP records into short profiles in both languages', () => {
@@ -42,7 +42,6 @@ describe('mergeVolcanoes', () => {
     expect(campi.country).toEqual({ de: 'Italien', en: 'Italy' });
     expect(campi.name).toEqual({ de: 'Campi Flegrei', en: 'Campi Flegrei' });
     expect(campi.lastEruption).toEqual({ kind: 'year', year: 1538 });
-    expect(campi.hasDetailPage).toBe(false);
     expect(campi.summary).toBeUndefined();
     expect(merged.find((v) => v.id === 'deep-one')!.lastEruption).toEqual({ kind: 'unknown' });
   });
@@ -52,7 +51,6 @@ describe('mergeVolcanoes', () => {
     const campi = merged.filter((v) => v.gvpNumber === 211010);
     expect(campi).toHaveLength(1);
     expect(campi[0]).toBe(FAMOUS_VOLCANOES.find((v) => v.id === 'campi-flegrei'));
-    expect(campi[0].hasDetailPage).toBe(false);
   });
 
   it('keeps curated volcanoes missing from the data and sorts from west to east', () => {
@@ -104,7 +102,7 @@ describe('VolcanoCatalog', () => {
     catalog.load();
     await vi.waitFor(() => expect(catalog.status()).toBe('error'));
     expect(catalog.volcanoes()).toBe(TOP_VOLCANOES);
-    expect(catalog.byId('vesuvius')?.hasDetailPage).toBe(true);
+    expect(catalog.byId('vesuvius')?.summary).toBeDefined();
     catalog.load();
     await vi.waitFor(() => expect(catalog.status()).toBe('ready'));
     expect(loader).toHaveBeenCalledTimes(2);

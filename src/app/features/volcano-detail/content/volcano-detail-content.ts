@@ -77,12 +77,12 @@ export interface PlateMapGeo {
   readonly land: string;
   /** Gradnetz. */
   readonly graticule: string;
-  /** Subduktionszone: Linie und Zacken auf der Seite der oberen Platte. */
-  readonly subduction: { readonly line: string; readonly teeth: string };
+  /** Subduktionszone: Linie und Zacken auf der Seite der oberen Platte; fehlt, wenn es im Ausschnitt keine gibt. */
+  readonly subduction?: { readonly line: string; readonly teeth: string };
   /** Übrige Plattengrenzen im Ausschnitt. */
   readonly boundaries: string;
-  /** Vulkanbogen als Kurve durch die Vulkane. */
-  readonly arc: string;
+  /** Vulkanbogen als Kurve durch die Vulkane; fehlt ohne Bogen. */
+  readonly arc?: string;
   /** Lage der Vulkane nach GVP-Kennung. */
   readonly volcanoes: Readonly<Record<string, readonly [number, number]>>;
   /** Länge von 100 km in Bildpunkten. */
@@ -112,7 +112,7 @@ export interface PlateMap {
 }
 
 /** Material eines Teils im Querschnitt; die Komponente zeichnet jedes Material einheitlich. */
-export type CrossSectionMaterial = 'magma' | 'water' | 'strata' | 'lava';
+export type CrossSectionMaterial = 'magma' | 'water' | 'strata' | 'lava' | 'conduit';
 
 export interface CrossSectionShape {
   readonly d: string;
@@ -136,8 +136,6 @@ export interface CrossSection {
   readonly seaLevelY?: number;
   /** Gelände: Umriss des Untergrunds bis zum unteren Bildrand. */
   readonly ground: string;
-  /** Förderschlot von der Magmakammer zur Oberfläche. */
-  readonly conduit?: string;
   readonly parts: readonly CrossSectionPart[];
   readonly labels: readonly SvgLabel[];
 }
@@ -161,11 +159,18 @@ export interface KnowledgeBridgeContent {
   readonly articlePath?: string;
 }
 
+/**
+ * Rolle einer Quelle: übernommene Inhalte (Kopfbild, Kartendaten) brauchen eine Lizenz; Vulkandaten, Kopfbild und
+ * Kartengrundlage sind Pflicht; eine eigene Illustration braucht keinen Link. Fachliteratur hat keine Rolle.
+ */
+export type DetailSourceRole = 'volcano-data' | 'image' | 'map' | 'illustration';
+
 export interface DetailSource {
   readonly title: Localized;
   readonly publisher: Localized;
   readonly url?: string;
   readonly license?: Localized;
+  readonly role?: DetailSourceRole;
 }
 
 /** Redaktioneller Inhalt einer Detailseite. Stammdaten (Name, Land, Höhe …) kommen aus dem Vulkankatalog. */

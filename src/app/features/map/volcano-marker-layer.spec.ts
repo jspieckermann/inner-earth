@@ -16,7 +16,6 @@ const volcano = (id: string, coordinates: LngLat, status: VolcanoStatus = 'sleep
   type: 'stratovolcano',
   status,
   lastEruption: { kind: 'year', year: 1900 },
-  hasDetailPage: false,
 });
 
 // Drei Vulkane nah beieinander in Italien, einer weit weg in Japan, zwei an exakt derselben Stelle auf Island.

@@ -1,4 +1,5 @@
 import { SANTORINI_MAP_GEO } from './santorini-map';
+import { crossSectionFromTemplate } from './cross-section-templates';
 import type { VolcanoDetailContent } from './volcano-detail-content';
 
 /**
@@ -71,20 +72,42 @@ export const SANTORINI: VolcanoDetailContent = {
       geo: SANTORINI_MAP_GEO,
       volcanoes: [
         { id: 'methana', name: { de: 'Methana', en: 'Methana' }, labelOffset: [10, -8] },
-        { id: 'milos', name: { de: 'Milos', en: 'Milos' }, labelOffset: [-10, 20], labelAnchor: 'end' },
-        { id: 'santorini', name: { de: 'Santorin', en: 'Santorini' }, main: true, labelOffset: [18, 22] },
+        {
+          id: 'milos',
+          name: { de: 'Milos', en: 'Milos' },
+          labelOffset: [-10, 20],
+          labelAnchor: 'end',
+        },
+        {
+          id: 'santorini',
+          name: { de: 'Santorin', en: 'Santorini' },
+          main: true,
+          labelOffset: [18, 22],
+        },
         { id: 'nisyros', name: { de: 'Nisyros', en: 'Nisyros' }, labelOffset: [10, 18] },
       ],
       motion: {
         from: [476, 468],
         to: [462, 424],
-        label: { x: 488, y: 462, text: { de: 'Plattenbewegung', en: 'Plate motion' }, tone: 'plate', small: true },
+        label: {
+          x: 488,
+          y: 462,
+          text: { de: 'Plattenbewegung', en: 'Plate motion' },
+          tone: 'plate',
+          small: true,
+        },
       },
       labels: [
         { x: 96, y: 132, text: { de: 'Griechenland', en: 'Greece' }, tone: 'land' },
         { x: 560, y: 132, text: { de: 'Türkei', en: 'Türkiye' }, tone: 'land', anchor: 'middle' },
         { x: 330, y: 312, text: { de: 'Kreta', en: 'Crete' }, tone: 'land', anchor: 'middle' },
-        { x: 420, y: 170, text: { de: 'Ägäische Platte', en: 'Aegean Plate' }, tone: 'plate', anchor: 'middle' },
+        {
+          x: 420,
+          y: 170,
+          text: { de: 'Ägäische Platte', en: 'Aegean Plate' },
+          tone: 'plate',
+          anchor: 'middle',
+        },
         { x: 120, y: 420, text: { de: 'Afrikanische Platte', en: 'African Plate' }, tone: 'plate' },
       ],
       caption: {
@@ -93,88 +116,73 @@ export const SANTORINI: VolcanoDetailContent = {
       },
     },
   },
-  structure: {
-    viewBox: '0 0 960 440',
-    seaLevelY: 170,
+  structure: crossSectionFromTemplate('caldera', {
     title: {
       de: 'Querschnitt durch Santorin von West nach Ost',
       en: 'Cross-section through Santorini from west to east',
     },
-    ground:
-      'M0 250L60 232L120 200L150 170L215 140L300 116L312 128L322 170L330 230L340 300L360 318L680 318L690 260L698 170L705 112L714 92L760 98L820 112L880 148L912 170L940 196L960 210V440H0Z',
-    conduit: 'M492 372C495 340 496 280 499 150L503 150C506 280 505 340 508 372Z',
-    parts: [
-      {
-        id: 'magma',
-        label: { de: 'Magmakammer', en: 'Magma chamber' },
+    seaLevel: 170 / 440,
+    sides: {
+      west: { de: 'West · Therasia', en: 'West · Therasia' },
+      east: { de: 'Ost · Thira', en: 'East · Thira' },
+    },
+    overrides: {
+      magma: {
         text: {
           de: 'In wenigen Kilometern Tiefe sammelt sich geschmolzenes Gestein. Strömt neues Magma nach, hebt sich der Boden ein wenig – so geschah es 2011 und 2012.',
           en: 'Molten rock collects a few kilometres below the surface. When fresh magma flows in, the ground rises a little – as it did in 2011 and 2012.',
         },
-        shape: { d: 'M330 398A170 30 0 1 0 670 398A170 30 0 1 0 330 398Z', material: 'magma' },
-        marker: [500, 398],
       },
-      {
-        id: 'caldera',
-        label: { de: 'Caldera', en: 'Caldera' },
+      conduit: {
+        text: {
+          de: 'Durch Schlote und Spalten steigt Magma auf. Die jüngsten Ausbrüche kamen aus Schloten auf Nea Kameni.',
+          en: 'Magma rises through conduits and fissures. The most recent eruptions came from vents on Nea Kameni.',
+        },
+        shape: {
+          d: 'M492 372C495 340 496 280 499 150L503 150C506 280 505 340 508 372Z',
+          material: 'conduit',
+        },
+        marker: [500, 346],
+      },
+      caldera: {
         text: {
           de: 'Seine heutige Form bekam der Kessel, als bei der minoischen Eruption die Decke über der leer gewordenen Magmakammer einbrach. Sein Boden liegt bis zu rund 400 m unter dem Meeresspiegel.',
           en: 'The basin got its present shape when the roof above the emptied magma chamber collapsed during the Minoan eruption. Its floor lies up to about 400 m below sea level.',
         },
-        shape: { d: 'M322 170L330 230L340 300L360 318L680 318L690 260L698 170Z', material: 'water' },
-        marker: [628, 268],
       },
-      {
-        id: 'wall',
+      wall: {
         label: { de: 'Calderawand', en: 'Caldera wall' },
         text: {
           de: 'Steilwände, die bis zu rund 300 m aus dem Meer ragen. In ihren bunten Schichten aus Lava, Asche und Bims liest man die Geschichte vieler Ausbrüche.',
           en: 'Cliffs rising up to about 300 m out of the sea. Their colourful layers of lava, ash and pumice record the story of many eruptions.',
         },
-        shape: {
-          d: 'M70 226L120 200L150 170L215 140L300 116L312 128L322 170L330 230L340 300C290 330 160 300 70 226Z M686 300L690 260L698 170L705 112L714 92L760 98L820 112L880 148L912 170L948 200C880 262 770 322 686 300Z',
-          material: 'strata',
-        },
-        marker: [236, 196],
       },
-      {
-        id: 'kameni',
-        label: { de: 'Kameni-Inseln', en: 'Kameni islands' },
-        text: {
-          de: 'Seit 197 v. Chr. sind in der Mitte der Caldera neue Inseln aus Lava gewachsen. Nea Kameni entstand ab 1707 und war 1950 zuletzt aktiv.',
-          en: 'Since 197 BCE new islands of lava have grown in the middle of the caldera. Nea Kameni began to form in 1707 and was last active in 1950.',
-        },
-        shape: {
-          d: 'M412 318L440 272L462 214L474 182L486 158L500 146L514 152L526 168L538 196L556 250L590 318Z',
-          material: 'lava',
-        },
-        marker: [462, 272],
-      },
-      {
-        id: 'sea',
-        label: { de: 'Meer', en: 'Sea' },
+      sea: {
         text: {
           de: 'Nach dem Einsturz strömte das Meer in den Kessel. Deshalb ist Santorin heute ein Ring aus Inseln.',
           en: 'After the collapse the sea poured into the basin. That is why Santorini is a ring of islands today.',
         },
-        shape: { d: 'M0 170L150 170L120 200L60 232L0 250Z M912 170L960 170L960 210L940 196Z', material: 'water' },
-        marker: [52, 196],
       },
-    ],
-    labels: [
-      { x: 20, y: 34, text: { de: 'West · Therasia', en: 'West · Therasia' }, tone: 'land' },
-      { x: 940, y: 34, text: { de: 'Ost · Thira', en: 'East · Thira' }, tone: 'land', anchor: 'end' },
-      { x: 20, y: 160, text: { de: 'Meeresspiegel', en: 'Sea level' }, tone: 'muted' },
+    },
+    extraParts: [
       {
-        x: 940,
-        y: 428,
-        text: { de: 'Höhen stark überhöht, nicht maßstabsgetreu', en: 'Heights strongly exaggerated, not to scale' },
-        tone: 'muted',
-        anchor: 'end',
-        small: true,
+        after: 'wall',
+        part: {
+          id: 'kameni',
+          label: { de: 'Kameni-Inseln', en: 'Kameni islands' },
+          text: {
+            de: 'Seit 197 v. Chr. sind in der Mitte der Caldera neue Inseln aus Lava gewachsen. Nea Kameni entstand ab 1707 und war 1950 zuletzt aktiv.',
+            en: 'Since 197 BCE new islands of lava have grown in the middle of the caldera. Nea Kameni began to form in 1707 and was last active in 1950.',
+          },
+          shape: {
+            d: 'M412 318L440 272L462 214L474 182L486 158L500 146L514 152L526 168L538 196L556 250L590 318Z',
+            material: 'lava',
+          },
+          marker: [462, 272],
+        },
       },
     ],
-  },
+  }),
   timeline: [
     {
       from: -1600,
@@ -201,7 +209,10 @@ export const SANTORINI: VolcanoDetailContent = {
     {
       from: 1570,
       to: 1573,
-      text: { de: 'Die kleine Insel Mikri Kameni entsteht.', en: 'The small island of Mikri Kameni forms.' },
+      text: {
+        de: 'Die kleine Insel Mikri Kameni entsteht.',
+        en: 'The small island of Mikri Kameni forms.',
+      },
     },
     {
       from: 1650,
@@ -393,9 +404,13 @@ export const SANTORINI: VolcanoDetailContent = {
         en: 'Global Volcanism Program, Smithsonian Institution',
       },
       url: 'https://volcano.si.edu/volcano.cfm?vn=212040',
+      role: 'volcano-data',
     },
     {
-      title: { de: 'Santorini Volcano and Its Plumbing System', en: 'Santorini Volcano and Its Plumbing System' },
+      title: {
+        de: 'Santorini Volcano and Its Plumbing System',
+        en: 'Santorini Volcano and Its Plumbing System',
+      },
       publisher: {
         de: 'Druitt, T. H., Pyle, D. M. und Mather, T. A., Elements 15 (3), S. 177–184, 2019',
         en: 'Druitt, T. H., Pyle, D. M. and Mather, T. A., Elements 15 (3), pp. 177–184, 2019',
@@ -423,15 +438,20 @@ export const SANTORINI: VolcanoDetailContent = {
         en: 'NASA, Earth Science and Remote Sensing Unit, Johnson Space Center',
       },
       url: 'https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?mission=ISS048&roll=E&frame=72284',
+      role: 'image',
       license: {
         de: 'gemeinfrei in den USA, frei verwendbar nach den Nutzungsbedingungen der NASA',
         en: 'public domain in the US, free to use under NASA’s terms of use',
       },
     },
     {
-      title: { de: 'Kartengrundlage der Mini-Karte: Natural Earth', en: 'Base map of the mini map: Natural Earth' },
+      title: {
+        de: 'Kartengrundlage der Mini-Karte: Natural Earth',
+        en: 'Base map of the mini map: Natural Earth',
+      },
       publisher: { de: 'Natural Earth', en: 'Natural Earth' },
       url: 'https://www.naturalearthdata.com/',
+      role: 'map',
       license: { de: 'gemeinfrei', en: 'public domain' },
     },
     {
@@ -444,11 +464,13 @@ export const SANTORINI: VolcanoDetailContent = {
         en: 'Bird, P., Geochemistry Geophysics Geosystems 4 (3), 2003; data: Hugo Ahlenius, Nordpil',
       },
       url: 'https://github.com/fraxen/tectonicplates',
+      role: 'map',
       license: { de: 'ODC-BY 1.0', en: 'ODC-BY 1.0' },
     },
     {
       title: { de: 'Querschnitt', en: 'Cross-section' },
       publisher: { de: 'Eigene Illustration, Inside Earth', en: 'Own illustration, Inside Earth' },
+      role: 'illustration',
     },
   ],
   lastChecked: '2026-12-17',

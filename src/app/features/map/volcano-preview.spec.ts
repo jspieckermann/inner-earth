@@ -2,10 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { Volcano } from '../../core/volcanoes/volcano';
+import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
 import { VOLCANOES } from '../../core/volcanoes/volcanoes';
 import { VolcanoPreview } from './volcano-preview';
 
 const vesuvius = VOLCANOES.find((v) => v.id === 'vesuvius')!;
+const santorini = TOP_VOLCANOES.find((v) => v.id === 'santorini')!;
 const kolumbo: Volcano = {
   id: 'kolumbo',
   gvpNumber: 212050,
@@ -16,7 +18,6 @@ const kolumbo: Volcano = {
   type: 'submarine',
   status: 'sleeping',
   lastEruption: { kind: 'year', year: 1650 },
-  hasDetailPage: false,
 };
 
 describe('VolcanoPreview', () => {
@@ -32,7 +33,7 @@ describe('VolcanoPreview', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('shows the short profile as a named region with a link to the detail page', async () => {
+  it('shows the short profile as a named region, without a link while the detail page is not finished', async () => {
     const { el } = await render();
     const section = el.querySelector('section');
     expect(section?.getAttribute('aria-labelledby')).toBe('volcano-preview-title');
@@ -41,11 +42,16 @@ describe('VolcanoPreview', () => {
     for (const part of ['Italien', 'Schichtvulkan', '1.281 m', 'Schlummernd', 'kann jederzeit erwachen', '1944']) {
       expect(text).toContain(part);
     }
-    const link = el.querySelector('a');
-    expect(link?.getAttribute('href')).toBe('/volcano/vesuvius');
-    expect(link?.textContent).toContain('Mehr erfahren');
-    expect(link?.textContent).toContain('über Vesuv');
+    expect(el.querySelector('a')).toBeNull();
     expect(el.querySelector('app-volcano-symbol svg')?.getAttribute('class')).toBe('status-dozing');
+  });
+
+  it('links to a finished detail page', async () => {
+    const { el } = await render(santorini);
+    const link = el.querySelector('a');
+    expect(link?.getAttribute('href')).toBe('/volcano/santorini');
+    expect(link?.textContent).toContain('Mehr erfahren');
+    expect(link?.textContent).toContain('über Santorin');
   });
 
   it('switches to English', async () => {
@@ -53,7 +59,7 @@ describe('VolcanoPreview', () => {
     TestBed.inject(I18nService).setLanguage('en');
     await fixture.whenStable();
     const text = el.textContent ?? '';
-    for (const part of ['Vesuvius', 'Italy', 'Stratovolcano', '1,281 m', 'Dozing', 'can wake up at any time', 'Learn more']) {
+    for (const part of ['Vesuvius', 'Italy', 'Stratovolcano', '1,281 m', 'Dozing', 'can wake up at any time']) {
       expect(text).toContain(part);
     }
   });

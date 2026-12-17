@@ -20,7 +20,6 @@ function volcano(id: string, coordinates: [number, number], status: Volcano['sta
     type: 'stratovolcano',
     status,
     lastEruption: { kind: 'unknown' },
-    hasDetailPage: false,
   };
 }
 

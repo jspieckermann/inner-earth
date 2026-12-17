@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { hasDetailPage } from './detail-pages';
 import { FAMOUS_VOLCANOES, TOP_VOLCANOES } from './famous-volcanoes';
 import { Continent, CuratedVolcano, FamousVolcano } from './volcano';
 import { VolcanoDataFile } from './volcano-catalog';
@@ -28,10 +29,9 @@ describe('the 50 most famous volcanoes', () => {
     expect(longitudes).toEqual([...longitudes].sort((a, b) => a - b));
   });
 
-  it('have names and countries in both languages and no detail page', () => {
+  it('have names and countries in both languages, and a summary only with a finished detail page', () => {
     for (const v of FAMOUS_VOLCANOES) {
-      expect(v.hasDetailPage, v.id).toBe(false);
-      expect(v.summary, v.id).toBeUndefined();
+      if (!hasDetailPage(v.id)) expect(v.summary, v.id).toBeUndefined();
       for (const text of [v.name.de, v.name.en, v.country.de, v.country.en]) expect(text.trim(), v.id).not.toBe('');
     }
   });

@@ -30,10 +30,12 @@ test.describe('Barrierefreiheit (axe, WCAG 2.1 A/AA)', () => {
 
   test('/map mit offenen Kartenoptionen und Vorschau-Karte hat keine Verstöße', { tag: '@layout' }, async ({ page }) => {
     await openMap(page, { reduceMotion: true, allVolcanoes: false });
-    // Bekannteste Vulkane: der Vesuv liegt als einzelner Marker auf der Karte.
-    await marker(page, 'Vesuv').focus();
+    // Bekannteste Vulkane: Santorin liegt als einzelner Marker auf der Karte; seine Vorschau bietet „Mehr erfahren“.
+    await marker(page, 'Santorin').focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('region', { name: 'Vesuv' })).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Santorin' }).getByRole('link', { name: /^Mehr erfahren/ }),
+    ).toBeVisible();
 
     // Kartenoptionen offen, „Alle Vulkane“ an (Legende mit Gruppe), alle Symbole aufgeklappt.
     await openOptions(page);

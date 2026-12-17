@@ -55,7 +55,7 @@ test.describe('Vorschau-Karte öffnen', () => {
 });
 
 test.describe('Inhalt der Vorschau-Karte', () => {
-  test('Steckbrief des Vesuv; Zur Detailseite', async ({ page }) => {
+  test('Steckbrief des Vesuv; Startauswahl ohne fertige Seite', async ({ page }) => {
     await openAtVesuvius(page);
     await openByKeyboard(page, 'Vesuv');
     const card = preview(page, 'Vesuv');
@@ -64,9 +64,17 @@ test.describe('Inhalt der Vorschau-Karte', () => {
       await expect(card.getByText(text)).toBeVisible();
     }
     await expect(card.locator('svg circle').first()).toBeVisible();
+    // Der Vesuv gehört zur Startauswahl, seine Detailseite ist aber noch nicht fertig.
+    await expect(card.getByRole('link', { name: /^Mehr erfahren/ })).toHaveCount(0);
+  });
 
-    await card.getByRole('link', { name: /^Mehr erfahren/ }).click();
-    await expect(page).toHaveURL(/\/volcano\/vesuvius$/);
+  test('Zur Detailseite', async ({ page }) => {
+    // Bekannteste Vulkane: Santorin liegt als einzelner Marker auf der Karte.
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
+    await openByKeyboard(page, 'Santorin');
+    await preview(page, 'Santorin').getByRole('link', { name: /^Mehr erfahren/ }).click();
+    await expect(page).toHaveURL(/\/volcano\/santorini$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santorin');
   });
 
   test('Vulkan ohne Detailseite; Unterseevulkan', async ({ page }) => {
@@ -102,7 +110,6 @@ test.describe('Inhalt der Vorschau-Karte', () => {
     for (const text of ['Italy', 'Stratovolcano', '1,281 m', 'Dozing']) {
       await expect(card.getByText(text)).toBeVisible();
     }
-    await expect(card.getByRole('link', { name: /^Learn more/ })).toBeVisible();
     await expect(card.getByRole('button', { name: 'Close preview' })).toBeVisible();
   });
 });

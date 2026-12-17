@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, input, output, viewChild } fro
 import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { hasDetailPage } from '../../core/volcanoes/detail-pages';
 import { localize, Volcano } from '../../core/volcanoes/volcano';
 import {
   formatElevation,
@@ -44,7 +45,7 @@ import { VolcanoSymbol } from '../../shared/volcano-symbol';
         <dt class="text-ink-subtle">{{ 'preview.lastEruption' | t }}</dt>
         <dd class="m-0">{{ lastEruption() }}</dd>
       </dl>
-      @if (volcano().hasDetailPage) {
+      @if (detail()) {
         <a
           [routerLink]="['/volcano', volcano().id]"
           (click)="opened.emit()"
@@ -86,6 +87,7 @@ export class VolcanoPreview {
   readonly opened = output<void>();
 
   protected readonly name = computed(() => localize(this.volcano().name, this.i18n.language()));
+  protected readonly detail = computed(() => hasDetailPage(this.volcano().id));
   protected readonly country = computed(() => localize(this.volcano().country, this.i18n.language()));
   protected readonly typeKey = computed(() => TYPE_KEYS[this.volcano().type]);
   protected readonly statusKey = computed(() => STATUS_KEYS[this.volcano().status]);

@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { hasDetailPage } from '../../core/volcanoes/detail-pages';
 import { localize, Volcano } from '../../core/volcanoes/volcano';
 import { STATUS_KEYS, TYPE_KEYS } from '../../core/volcanoes/volcano-format';
 import { VolcanoSymbol } from '../../shared/volcano-symbol';
@@ -18,7 +19,7 @@ import { VolcanoSymbol } from '../../shared/volcano-symbol';
     <button
       type="button"
       class="marker"
-      [class.detail]="volcano().hasDetailPage"
+      [class.detail]="detail()"
       [attr.aria-label]="label()"
       [attr.data-volcano]="volcano().id"
       (click)="selected.emit($event.detail === 0)"
@@ -27,8 +28,8 @@ import { VolcanoSymbol } from '../../shared/volcano-symbol';
       <app-volcano-symbol
         [status]="volcano().status"
         [type]="volcano().type"
-        [detail]="volcano().hasDetailPage"
-        [size]="volcano().hasDetailPage ? 28 : 22"
+        [detail]="detail()"
+        [size]="detail() ? 28 : 22"
       />
     </button>
     <span class="name" aria-hidden="true">{{ name() }}</span>
@@ -81,6 +82,7 @@ export class VolcanoMarker {
   readonly focused = output<void>();
 
   protected readonly name = computed(() => localize(this.volcano().name, this.i18n.language()));
+  protected readonly detail = computed(() => hasDetailPage(this.volcano().id));
 
   protected readonly label = computed(() => {
     const v = this.volcano();

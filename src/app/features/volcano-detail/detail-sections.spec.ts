@@ -121,6 +121,15 @@ describe('detail page sections', () => {
       expect(el.querySelector('li')?.textContent?.trim()).toBe('Subduction zone');
     });
 
+    it('leaves out subduction zone and arc, with their legend entries, when the region has none', async () => {
+      const map = SANTORINI.formation.map;
+      const geo = { ...map.geo, subduction: undefined, arc: undefined };
+      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-teeth]')).toBeNull();
+      expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan', 'weitere Plattengrenze']);
+    });
+
     it('gives each map its own IDs', async () => {
       const first = await render(PlateMiniMap, { map: SANTORINI.formation.map });
       const second = await render(PlateMiniMap, { map: SANTORINI.formation.map });
@@ -137,6 +146,7 @@ describe('detail page sections', () => {
       const buttons = [...el.querySelectorAll('button')];
       expect(buttons.map((b) => b.textContent?.replace(/\d/g, '').trim())).toEqual([
         'Magmakammer',
+        'Schlot',
         'Caldera',
         'Calderawand',
         'Kameni-Inseln',
@@ -147,13 +157,14 @@ describe('detail page sections', () => {
       expect(el.querySelector('[data-highlight]')?.getAttribute('d')).toBe(SANTORINI.structure.parts[0].shape.d);
       expect(el.querySelector('svg')?.getAttribute('aria-label')).toBe('Querschnitt durch Santorin von West nach Ost');
       expect(el.querySelector('line')?.getAttribute('y1')).toBe('170');
-      // Gezeichnet nach Material: Magma, Wasser, Gesteinsschichten, Lava.
+      // Gezeichnet nach Material: Magma, Wasser, Gesteinsschichten, Lava, Schlot.
       expect([...el.querySelectorAll('svg path[data-part]')].map((p) => p.getAttribute('data-part'))).toEqual([
         'magma',
         'caldera',
         'sea',
         'wall',
         'kameni',
+        'conduit',
       ]);
     });
 

@@ -117,12 +117,15 @@ test.describe('Entstehung mit Mini-Karte', () => {
 });
 
 test.describe('Beschrifteter Querschnitt', () => {
-  test('Teil per Tastatur wählen', async ({ page }) => {
+  test('Querschnitt aus Vorlage; Teil per Tastatur wählen', async ({ page }) => {
     await openSantorini(page);
-    const parts = section(page, 'Aufbau').getByRole('group', { name: 'Teil des Querschnitts wählen' });
-    for (const name of ['Magmakammer', 'Caldera', 'Calderawand', 'Kameni-Inseln', 'Meer']) {
-      await expect(parts.getByRole('button', { name, exact: true })).toBeVisible();
-    }
+    const structure = section(page, 'Aufbau');
+    const parts = structure.getByRole('group', { name: 'Teil des Querschnitts wählen' });
+    // Teile der Caldera-Vorlage, ergänzt um die Kameni-Inseln, in fester Reihenfolge.
+    const names = ['Magmakammer', 'Schlot', 'Caldera', 'Calderawand', 'Kameni-Inseln', 'Meer'];
+    await expect(parts.getByRole('button')).toHaveCount(names.length);
+    for (const [i, name] of names.entries()) await expect(parts.getByRole('button').nth(i)).toHaveAccessibleName(name);
+    await expect(structure.getByText('Höhen stark überhöht, nicht maßstabsgetreu')).toBeVisible();
     // Ohne Wahl ist der erste Teil gewählt.
     await expect(parts.getByRole('button', { pressed: true })).toHaveCount(1);
 

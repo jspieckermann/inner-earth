@@ -369,7 +369,9 @@ describe('WorldMap', () => {
 
     it('shows a larger marker for volcanoes with a detail page and names only on the near level', async () => {
       const { fixture, el } = await render();
-      expect(markerButton(el, 'fuji').classList).toContain('detail');
+      expect(markerButton(el, 'santorini').classList).toContain('detail');
+      // Startauswahl ohne fertige Detailseite: nicht hervorgehoben.
+      expect(markerButton(el, 'fuji').classList).not.toContain('detail');
       fake.zoomEnd!(8);
       await fixture.whenStable();
       expect(el.getAttribute('data-zoom-level')).toBe('near');
@@ -435,7 +437,7 @@ describe('WorldMap', () => {
 
     it('closes when the detail page is opened, so it is gone on the way back', async () => {
       const { fixture, el } = await render();
-      markerButton(el, 'vesuvius').click();
+      markerButton(el, 'santorini').click();
       await fixture.whenStable();
       // Mittelklick: löst das Ereignis aus, ohne dass der Router navigiert (im Test gibt es keine Detailseiten-Route).
       el.querySelector('app-volcano-preview a')?.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 1 }));

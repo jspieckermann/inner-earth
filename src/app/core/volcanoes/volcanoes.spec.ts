@@ -51,11 +51,10 @@ describe('volcano start selection', () => {
     });
   });
 
-  it('has unique GVP numbers and marks every volcano as having a detail page', () => {
+  it('has unique GVP numbers', () => {
     const numbers = VOLCANOES.map((v) => v.gvpNumber);
     expect(new Set(numbers).size).toBe(numbers.length);
     numbers.forEach((n) => expect(Number.isInteger(n) && n > 0).toBe(true));
-    VOLCANOES.forEach((v) => expect(v.hasDetailPage).toBe(true));
   });
 
   it('ranks every volcano of the start selection exactly once by fame', () => {

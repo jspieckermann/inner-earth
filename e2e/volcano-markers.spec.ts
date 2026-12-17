@@ -33,9 +33,7 @@ test.describe('Startauswahl der Vulkane', () => {
 });
 
 test.describe('Vulkan-Marker', () => {
-  test('Marker an der richtigen Stelle; Status nicht nur über Farbe; Vulkan mit Detailseite hervorgehoben', async ({
-    page,
-  }) => {
+  test('Marker an der richtigen Stelle; Status nicht nur über Farbe', async ({ page }) => {
     await openMap(page, { reduceMotion: true });
     await zoomToVolcano(page, 'Vesuv');
     const vesuvius = marker(page, 'Vesuv');
@@ -60,12 +58,18 @@ test.describe('Vulkan-Marker', () => {
     const sleeping = await symbolLook(ischia);
     expect(active.shape).not.toBe(sleeping.shape);
     expect(active.colors).not.toBe(sleeping.colors);
+  });
 
-    // Der Vesuv (mit Detailseite) ist größer und kräftiger umrandet als die Campi Flegrei.
-    const detail = await symbolEmphasis(vesuvius);
-    const plain = await symbolEmphasis(flegrei);
-    expect(detail.size).toBeGreaterThan(plain.size);
-    expect(detail.stroke).toBeGreaterThan(plain.stroke);
+  test('Vulkan mit Detailseite hervorgehoben', async ({ page }) => {
+    // Bekannteste Vulkane: Santorin, Vesuv und Ätna liegen in der Weltansicht als einzelne Marker auf der Karte.
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
+    const santorini = await symbolEmphasis(marker(page, 'Santorin'));
+    const vesuvius = await symbolEmphasis(marker(page, 'Vesuv'));
+    const etna = await symbolEmphasis(marker(page, 'Ätna'));
+    // Santorin (Detailseite fertig) ist größer und kräftiger umrandet; der Vesuv (Startauswahl) bleibt gewöhnlich.
+    expect(santorini.size).toBeGreaterThan(vesuvius.size);
+    expect(santorini.stroke).toBeGreaterThan(vesuvius.stroke);
+    expect(vesuvius).toEqual(etna);
   });
 
   test('Rückseite des Globus', async ({ page }) => {

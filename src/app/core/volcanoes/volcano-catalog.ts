@@ -56,7 +56,6 @@ function toVolcano(record: VolcanoRecord, countries: VolcanoDataFile['countries'
     type: record.type,
     status: record.status,
     lastEruption,
-    hasDetailPage: false,
   };
 }
 
