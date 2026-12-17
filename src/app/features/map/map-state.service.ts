@@ -9,7 +9,7 @@ export interface MapView {
 
 /**
  * Zustand der Weltkarte für die laufende Sitzung (nicht gespeichert): Kartenausschnitt, ob der Willkommenstext
- * geschlossen wurde, der ausgewählte Vulkan (offene Vorschau-Karte) und die eingeschalteten Kartenebenen.
+ * geschlossen wurde, der ausgewählte Vulkan (offene Vorschau-Karte), die eingeschalteten Kartenebenen und der Anzeigemodus.
  */
 @Service()
 export class MapStateService {
@@ -18,6 +18,8 @@ export class MapStateService {
   readonly selectedVolcanoId = signal<string | null>(null);
   /** Eingeschaltete Kartenebenen; beim ersten Öffnen der Karte keine. */
   readonly layers = signal<ReadonlySet<LayerId>>(new Set());
+  /** Anzeigemodus: `false` = die 50 bekanntesten Vulkane ohne Gruppen (Start jeder Sitzung), `true` = alle Vulkane. */
+  readonly showAll = signal(false);
 
   dismissWelcome(): void {
     this.welcomeDismissed.set(true);

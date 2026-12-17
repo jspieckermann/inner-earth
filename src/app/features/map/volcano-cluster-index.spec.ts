@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Volcano } from '../../core/volcanoes/volcano';
 import { mergeVolcanoes, VolcanoDataFile } from '../../core/volcanoes/volcano-catalog';
+import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
 import { VOLCANOES } from '../../core/volcanoes/volcanoes';
 import { ClusterItem, MapItem, clusterLevel, VolcanoClusterIndex } from './volcano-cluster-index';
 import { MAX_ZOOM, NEAR_ZOOM } from './map-style';
@@ -108,5 +109,35 @@ describe('VolcanoClusterIndex', () => {
     expect(clusterLevel(2.99)).toBe(2);
     expect(clusterLevel(-1)).toBe(0);
     expect(clusterLevel(14)).toBe(MAX_ZOOM);
+  });
+});
+
+describe('VolcanoClusterIndex without groups', () => {
+  const index = new VolcanoClusterIndex(TOP_VOLCANOES, { cluster: false });
+
+  it('shows the 50 most famous volcanoes one by one on every zoom level, from west to east', () => {
+    for (let zoom = 0; zoom <= MAX_ZOOM; zoom++) {
+      const items = index.items(zoom, null);
+      expect(items.every((i) => i.kind === 'volcano'), `zoom ${zoom}`).toBe(true);
+      expect(items).toHaveLength(50);
+      const longitudes = items.map((i) => i.coordinates[0]);
+      expect(longitudes).toEqual([...longitudes].sort((a, b) => a - b));
+    }
+  });
+
+  it('keeps volcanoes with the same position apart', () => {
+    const items = new VolcanoClusterIndex([volcano('a', [5, 5]), volcano('b', [5, 5])], { cluster: false }).items(MAX_ZOOM, null);
+    expect(items.map((i) => i.key)).toEqual(['v:a', 'v:b']);
+  });
+
+  it('returns only volcanoes in the visible area, also across the date line', () => {
+    const italy = index.items(6, { west: 13.6, south: 37, east: 15.6, north: 41.1 });
+    expect(italy.map((i) => (i.kind === 'volcano' ? i.volcano.id : ''))).toEqual(
+      expect.arrayContaining(['vesuvius', 'campi-flegrei', 'etna', 'stromboli']),
+    );
+    expect(italy.length).toBeLessThan(10);
+    const pacific = index.items(4, { west: 170, south: -45, east: 190, north: -15 });
+    const ids = pacific.map((i) => (i.kind === 'volcano' ? i.volcano.id : ''));
+    expect(ids).toEqual(expect.arrayContaining(['taupo', 'ruapehu', 'hunga-tonga-hunga-ha-apai']));
   });
 });

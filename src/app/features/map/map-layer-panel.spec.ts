@@ -29,10 +29,9 @@ describe('MapLayerPanel', () => {
   const names = (el: HTMLElement) => switches(el).map((s) => s.closest('label')?.textContent?.replace(/\s+/g, ' ').trim());
   const info = (el: HTMLElement, id: string) => el.querySelector<HTMLButtonElement>(`button[data-info="${id}"]`)!;
 
-  it('offers two labelled switches with swatches in a collapsed panel, in both languages', async () => {
+  it('offers two labelled switches with swatches as a section without its own panel, in both languages', async () => {
     const { fixture, el } = await render();
-    expect(el.querySelector('details')?.open).toBe(false);
-    expect(el.querySelector('summary')?.textContent?.trim()).toBe('Ebenen');
+    expect(el.querySelector('details')).toBeNull();
     expect(names(el)).toEqual(['Tektonische Platten', 'Pazifischer Feuerring']);
     switches(el).forEach((s) => {
       expect(s.type).toBe('checkbox');
@@ -43,7 +42,6 @@ describe('MapLayerPanel', () => {
 
     TestBed.inject(I18nService).setLanguage('en');
     await fixture.whenStable();
-    expect(el.querySelector('summary')?.textContent?.trim()).toBe('Layers');
     expect(names(el)).toEqual(['Tectonic plates', 'Pacific Ring of Fire']);
     expect(info(el, 'plates').getAttribute('aria-label')).toBe('Explanation: Tectonic plates');
   });

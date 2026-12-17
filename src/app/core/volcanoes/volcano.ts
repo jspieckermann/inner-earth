@@ -51,6 +51,14 @@ export interface Volcano {
   readonly summary?: Localized;
 }
 
+/** Weiterer bekannter Vulkan (ohne Detailseite und Kurztext); gehört zu den 50 bekanntesten Vulkanen. */
+export interface FamousVolcano extends Volcano {
+  /** Kontinent nach geografischer Lage (z. B. Réunion → Afrika, Montserrat → Nordamerika). */
+  readonly continent: Continent;
+  readonly elevation: number;
+  readonly hasDetailPage: false;
+}
+
 /** Vulkan der Startauswahl: redaktionell gepflegt, mit Kurztext, Kontinent und Detailseite. */
 export interface CuratedVolcano extends Volcano {
   /** Kontinent nach geografischer Lage (z. B. Hawaii → Ozeanien, Kanaren → Afrika). */

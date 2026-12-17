@@ -5,7 +5,7 @@
 
 Die Weltkarte ist die Startseite und das Herzstück. Sie soll sofort beeindrucken und zum Erkunden einladen.
 
-**Grundsatz:** Die Karte zeigt **alle Vulkane der Erde**, nicht nur eine Auswahl. Damit sie trotzdem übersichtlich bleibt, hängt die Darstellung von der Zoomstufe ab (siehe [3](#3-zoomabhängige-darstellung-cluster)).
+**Grundsatz:** Die Karte zeigt zum Einstieg die **50 bekanntesten Vulkane** der Erde, jeden einzeln. So finden Laien sofort Bekanntes wie Vesuv, Fuji oder Kilimandscharo. Auf Wunsch zeigt sie **alle Vulkane der Erde**. Damit sie dann übersichtlich bleibt, hängt die Darstellung von der Zoomstufe ab (siehe [3](#3-zoomabhängige-darstellung-cluster)).
 
 ---
 
@@ -16,6 +16,7 @@ Die Weltkarte ist die Startseite und das Herzstück. Sie soll sofort beeindrucke
 - Beim ersten Start eine kurze Kamerafahrt um den Globus, die den **Pazifischen Feuerring** aufleuchten lässt (entfällt, wenn auf dem Gerät „Bewegung reduzieren“ eingestellt ist)
 - Kurzer Willkommenstext: *„Auf der Erde gibt es weit über tausend Vulkane, die in den letzten rund 10.000 Jahren aktiv waren. Finde sie!“*
 - Unaufdringlicher Hinweis: „Tippe auf einen Vulkan“
+- **Kartenoptionen:** Oben links sitzt nur ein runder Button mit einem Regler-Symbol. Er öffnet die Abschnitte **Ansicht** (Schalter „Alle Vulkane“), **Ebenen** und **Legende**. So bleibt die Karte frei, auch auf dem Smartphone. Ein kleiner Punkt am Button zeigt, dass „Alle Vulkane“ oder eine Ebene eingeschaltet ist.
 - Wechselnder **„Vulkan des Tages“** (siehe [Entdecken & Spielen](04-entdecken-und-spielen.md))
 
 ---
@@ -27,7 +28,7 @@ Die Weltkarte ist die Startseite und das Herzstück. Sie soll sofort beeindrucke
 | **Aktivität** | Farbe und Form: Rot mit Ring = **Aktiv** (bricht aus oder brach in den letzten 10 Jahren aus) · Orange = **Schlummernd** (letzter Ausbruch vor weniger als 500 Jahren, kann jederzeit erwachen) · Grau, hohl = **Schlafend** (seit über 500 Jahren kein Ausbruch) |
 | **Vollständige Detailseite vorhanden** | Etwas größerer Marker mit hellem Rand |
 | **Vulkantyp** | kleines Symbol (Schichtvulkan, Schildvulkan, Caldera …) |
-| **Viele Vulkane auf engem Raum** | Gruppe (Cluster) mit Anzahl statt einzelner Marker (siehe [3](#3-zoomabhängige-darstellung-cluster)) |
+| **Viele Vulkane auf engem Raum** | Bei „Alle Vulkane“: Gruppe (Cluster) mit Anzahl statt einzelner Marker (siehe [3](#3-zoomabhängige-darstellung-cluster)) |
 
 Farbe ist nie das einzige Unterscheidungsmerkmal; Marker tragen zusätzlich Symbole (siehe [Gestaltung](Inside-Earth-Konzept.md#6-gestaltung)).
 
@@ -35,7 +36,9 @@ Farbe ist nie das einzige Unterscheidungsmerkmal; Marker tragen zusätzlich Symb
 
 ## 3. Zoomabhängige Darstellung (Cluster)
 
-Die Karte zeigt alle Vulkane, aber nie alle gleichzeitig als einzelne Punkte. Was man sieht, richtet sich nach der Zoomstufe.
+**Zwei Ansichten:** Zum Einstieg zeigt die Karte die **50 bekanntesten Vulkane** einzeln, ohne Gruppen, auf jeder Zoomstufe. Der Schalter **„Alle Vulkane“** in den Kartenoptionen zeigt alle Vulkane der Erde mit Gruppen. Der Kartenausschnitt bleibt beim Umschalten gleich. Jeder Besuch beginnt mit den bekanntesten Vulkanen; innerhalb eines Besuchs bleibt die gewählte Ansicht erhalten. Zu den 50 gehören die Vulkane mit Detailseite und weitere bekannte Vulkane auf allen Kontinenten (z. B. Kamerunberg, La Palma, Sakurajima).
+
+Bei „Alle Vulkane“ zeigt die Karte alle Vulkane, aber nie alle gleichzeitig als einzelne Punkte. Was man sieht, richtet sich nach der Zoomstufe.
 
 **Wie es funktioniert:**
 
@@ -66,7 +69,6 @@ Die Karte zeigt alle Vulkane, aber nie alle gleichzeitig als einzelne Punkte. Wa
 
 **Ausnahmen für die Orientierung:**
 
-- **Berühmte Vulkane** (z. B. Vesuv, Fuji, Kilimandscharo) können als „Leuchttürme“ auch bei weitem Herauszoomen einzeln sichtbar bleiben, damit Laien sofort Bekanntes finden. Ob das hilft oder die Karte überlädt, wird im Nutzertest geprüft.
 - Bei Suchtreffern und „Überrasch mich“ fliegt die Karte direkt zum einzelnen Vulkan; Gruppen lösen sich dabei automatisch auf.
 
 **Umfang „alle Vulkane“:**
@@ -85,7 +87,7 @@ Die Ebenen machen sichtbar, **warum** Vulkane dort liegen, wo sie liegen – der
 - **Pazifischer Feuerring** (hervorgehoben)
 - **Satellit / Gelände** (realistische Ansicht mit Relief)
 
-Jede Ebene hat ein kleines Info-Symbol, das zur passenden Wissensseite führt (siehe [Vulkanwissen](03-vulkanwissen.md)). Die Ebenen-Auswahl ist gleich breit wie die Legende.
+Jede Ebene hat ein kleines Info-Symbol, das zur passenden Wissensseite führt (siehe [Vulkanwissen](03-vulkanwissen.md)). Ebenen-Auswahl und Legende sind Abschnitte der Kartenoptionen hinter dem runden Button. Die Legende erklärt sofort die Aktivitätsstufen und die Vulkane mit Detailseite; die Symbole der Vulkantypen klappen bei Bedarf auf.
 
 ---
 
@@ -134,5 +136,4 @@ Ein Klick auf einen Vulkan öffnet eine kompakte Karte am Rand bzw. unten (mobil
 
 ## 8. Offene Fragen
 
-- [ ] Sollen berühmte Vulkane auch herausgezoomt einzeln sichtbar bleiben („Leuchttürme“)?
 - [ ] Nur Vulkane der letzten 10.000 Jahre oder auch ältere (Pleistozän) zeigen?

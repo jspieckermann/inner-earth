@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { VOLCANO_DATA_LOADER, VolcanoDataFile, VolcanoRecord } from '../../core/volcanoes/volcano-catalog';
-import { VOLCANOES } from '../../core/volcanoes/volcanoes';
+import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
 import {
   LngLat,
   MAP_FACTORY,
@@ -35,7 +35,7 @@ class FakeMap implements WorldMapInstance {
   zoomCalls: string[] = [];
   label = '';
   removed = false;
-  /** Zoom 12: Die 25 Vulkane der Startauswahl liegen alle einzeln. */
+  /** Zoom 12: Alle Vulkane liegen einzeln (bis auf solche an derselben Stelle). */
   view = { center: [138.7, 35.4] as [number, number], zoom: 12 };
   bounds: MapBounds = WORLD_BOUNDS;
   markers: FakeMarker[] = [];
@@ -170,7 +170,7 @@ describe('WorldMap', () => {
     created = undefined;
     webgl = true;
     reduceMotion = signal(false);
-    // Standard: Die Datei mit allen Vulkanen lädt noch, die Karte zeigt die Startauswahl.
+    // Standard: Die Datei mit allen Vulkanen lädt, sobald angefordert, nie fertig.
     loadData = () => new Promise(() => undefined);
     loadLayers = () => Promise.resolve(LAYER_DATA);
     factory = (o) => {
@@ -195,6 +195,15 @@ describe('WorldMap', () => {
     await fixture.whenStable();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
+
+  /** Schaltet „Alle Vulkane“ in den Kartenoptionen um. */
+  async function toggleShowAll(fixture: { whenStable(): Promise<unknown> }, el: HTMLElement) {
+    el.querySelector<HTMLInputElement>('input[data-show-all]')!.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+  }
+  const optionsButton = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('app-map-options > button')!;
+  const optionsPanel = (el: HTMLElement) => el.querySelector<HTMLElement>('#map-options-panel')!;
 
   const markerButton = (el: HTMLElement, id: string) =>
     el.querySelector<HTMLButtonElement>(`button[data-volcano="${id}"]`) as HTMLButtonElement;
@@ -346,8 +355,8 @@ describe('WorldMap', () => {
   describe('volcano markers', () => {
     it('places one labelled marker per volcano and removes them with the map', async () => {
       const { fixture, el } = await render();
-      expect(fake.live().length).toBe(VOLCANOES.length);
-      expect(fake.markers.map((m) => m.lngLat)).toContainEqual(VOLCANOES[0].coordinates);
+      expect(fake.live().length).toBe(TOP_VOLCANOES.length);
+      expect(fake.markers.map((m) => m.lngLat)).toContainEqual(TOP_VOLCANOES[0].coordinates);
       expect(markerButton(el, 'fuji').getAttribute('aria-label')).toBe('Fuji, Japan, Schichtvulkan, Schlummernd');
 
       TestBed.inject(I18nService).setLanguage('en');
@@ -479,7 +488,7 @@ describe('WorldMap', () => {
       const loader = vi.fn(() => Promise.resolve(LAYER_DATA));
       loadLayers = loader;
       const { el } = await render();
-      expect(el.querySelectorAll('input[role="switch"]').length).toBe(2);
+      expect(el.querySelectorAll('input[data-layer]').length).toBe(2);
       expect(Array.from(el.querySelectorAll<HTMLInputElement>('input[role="switch"]')).every((s) => !s.checked)).toBe(true);
       expect(loader).not.toHaveBeenCalled();
       expect(fake.overlays.length).toBe(0);
@@ -585,34 +594,104 @@ describe('WorldMap', () => {
     };
     const spreadGroup = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('button.cluster[aria-label*="Auffächern"]')!;
 
-    it('shows a loading hint with the start selection until all volcanoes have loaded', async () => {
+    it('starts with the 50 most famous volcanoes, without groups and without loading all volcanoes', async () => {
+      const loader = vi.fn(() => Promise.resolve(DATA));
+      loadData = loader;
+      const { el } = await render();
+      expect(fake.live().length).toBe(TOP_VOLCANOES.length);
+      expect(markerButton(el, 'cameroon')).not.toBeNull();
+      fake.moveTo(0.5);
+      await new Promise((r) => requestAnimationFrame(r));
+      expect(el.querySelector('button.cluster')).toBeNull();
+      expect(loader).not.toHaveBeenCalled();
+      expect(el.querySelector(':scope > [role="status"]')?.textContent?.trim()).toBe('');
+      expect(el.querySelector<HTMLInputElement>('input[data-show-all]')!.checked).toBe(false);
+    });
+
+    it('loads all volcanoes when switched on, keeping the famous ones and the view until they are there', async () => {
       let resolve!: (data: VolcanoDataFile) => void;
-      loadData = () => new Promise((r) => (resolve = r));
+      const loader = vi.fn(() => new Promise<VolcanoDataFile>((r) => (resolve = r)));
+      loadData = loader;
       const { fixture, el } = await render();
+      const view = fake.getView();
+      await toggleShowAll(fixture, el);
       expect(el.querySelector(':scope > [role="status"]')?.textContent).toContain('Vulkane werden geladen');
-      expect(fake.live().length).toBe(VOLCANOES.length);
+      expect(el.querySelector('input[data-show-all]')!.getAttribute('aria-busy')).toBe('true');
+      expect(fake.live().length).toBe(TOP_VOLCANOES.length);
 
       resolve(DATA);
       await fixture.whenStable();
       await fixture.whenStable();
-      expect(el.textContent).not.toContain('Vulkane werden geladen');
+      expect(el.querySelector(':scope > [role="status"]')?.textContent?.trim()).toBe('');
       // Die beiden Vulkane an derselben Stelle bilden auch auf der größten Zoomstufe eine Gruppe.
-      expect(fake.live().length).toBe(VOLCANOES.length + 1);
+      expect(spreadGroup(el)).not.toBeNull();
+      expect(fake.live().length).toBe(TOP_VOLCANOES.length + 1);
+      expect(fake.getView()).toEqual(view);
+      expect(fake.eases).toEqual([]);
+      expect(el.querySelector('app-volcano-mode-switch')?.textContent).toContain('52');
+
+      // Zurück zu den bekanntesten und wieder an: sofort, ohne neues Laden.
+      await toggleShowAll(fixture, el);
+      expect(spreadGroup(el)).toBeNull();
+      expect(fake.live().length).toBe(TOP_VOLCANOES.length);
+      expect(el.querySelector('app-volcano-mode-switch')?.textContent).toContain('50 bekannteste');
+      await toggleShowAll(fixture, el);
+      expect(spreadGroup(el)).not.toBeNull();
+      expect(loader).toHaveBeenCalledTimes(1);
+    });
+
+    it('switches back to off and says so when the volcanoes cannot be loaded, and tries again later', async () => {
+      const loader = vi.fn<() => Promise<VolcanoDataFile>>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(DATA);
+      loadData = loader;
+      const { fixture, el } = await render();
+      await toggleShowAll(fixture, el);
+      await fixture.whenStable();
+      expect(el.querySelector(':scope > [role="status"]')?.textContent).toContain('bekanntesten Vulkane');
+      expect(el.querySelector<HTMLInputElement>('input[data-show-all]')!.checked).toBe(false);
+      expect(TestBed.inject(MapStateService).showAll()).toBe(false);
+      expect(fake.live().length).toBe(TOP_VOLCANOES.length);
+
+      await toggleShowAll(fixture, el);
+      expect(loader).toHaveBeenCalledTimes(2);
+      expect(el.querySelector(':scope > [role="status"]')?.textContent?.trim()).toBe('');
       expect(spreadGroup(el)).not.toBeNull();
     });
 
-    it('keeps the start selection and says so when the volcanoes cannot be loaded', async () => {
-      loadData = () => Promise.reject(new Error('offline'));
+    it('keeps the mode when the user leaves the map and comes back in the session', async () => {
+      loadData = () => Promise.resolve(DATA);
+      const first = await render();
+      await toggleShowAll(first.fixture, first.el);
+      first.fixture.destroy();
+
+      fake = new FakeMap(() => created?.container);
+      const second = await render();
+      await second.fixture.whenStable();
+      expect(second.el.querySelector<HTMLInputElement>('input[data-show-all]')!.checked).toBe(true);
+      expect(spreadGroup(second.el)).not.toBeNull();
+    });
+
+    it('closes the preview of a volcano that is not among the famous ones when switching back', async () => {
+      loadData = () => Promise.resolve(DATA);
       const { fixture, el } = await render();
+      await toggleShowAll(fixture, el);
+      spreadGroup(el).click();
+      markerButton(el, 'twin-1').click();
       await fixture.whenStable();
-      expect(el.querySelector(':scope > [role="status"]')?.textContent).toContain('nicht alle Vulkane');
-      expect(fake.live().length).toBe(VOLCANOES.length);
+      expect(el.querySelector('app-volcano-preview')).not.toBeNull();
+      await toggleShowAll(fixture, el);
+      expect(el.querySelector('app-volcano-preview')).toBeNull();
+
+      markerButton(el, 'fuji').click();
+      await fixture.whenStable();
+      await toggleShowAll(fixture, el);
+      await toggleShowAll(fixture, el);
+      expect(el.querySelector('app-volcano-preview')).not.toBeNull();
     });
 
     it('closes a spread group with Escape, a map click or a new zoom, returning focus with Escape', async () => {
       loadData = () => Promise.resolve(DATA);
       const { fixture, el } = await render();
-      await fixture.whenStable();
+      await toggleShowAll(fixture, el);
       const open = () => {
         spreadGroup(el).focus();
         spreadGroup(el).click();
@@ -637,7 +716,7 @@ describe('WorldMap', () => {
     it('opens the preview from a spread marker and keeps the preview when Escape closes it first', async () => {
       loadData = () => Promise.resolve(DATA);
       const { fixture, el } = await render();
-      await fixture.whenStable();
+      await toggleShowAll(fixture, el);
       spreadGroup(el).click();
       markerButton(el, 'twin-2').click();
       await fixture.whenStable();
@@ -649,27 +728,114 @@ describe('WorldMap', () => {
     });
 
     it('updates groups while zooming as soon as the whole zoom level changes', async () => {
-      const { el } = await render();
-      expect(el.querySelector('button.cluster')).toBeNull();
+      loadData = () => Promise.resolve(DATA);
+      const { fixture, el } = await render();
+      await toggleShowAll(fixture, el);
+      const before = el.querySelectorAll('button.cluster').length;
       fake.view = { ...fake.view, zoom: 0.5 };
       fake.move!();
       await new Promise((r) => requestAnimationFrame(r));
-      expect(el.querySelector('button.cluster')).not.toBeNull();
+      expect(el.querySelectorAll('button.cluster').length).toBeGreaterThan(before);
     });
 
     it('zooms into a group in one step, without animation when the system reduces motion', async () => {
       reduceMotion.set(true);
+      loadData = () => Promise.resolve(DATA);
       const { fixture, el } = await render();
+      await toggleShowAll(fixture, el);
       fake.moveTo(0);
       await fixture.whenStable();
-      const group = el.querySelector<HTMLButtonElement>('button.cluster')!;
+      const group = el.querySelector<HTMLButtonElement>('button.cluster:not([aria-label*="Auffächern"])')!;
       group.click();
       const ease = fake.eases.at(-1)!;
       expect(ease.animate).toBe(false);
       expect(ease.zoom).toBeGreaterThan(0);
     });
   });
+
+  describe('map options', () => {
+    it('hides legend, layers and the mode switch behind one closed round button', async () => {
+      const { el } = await render();
+      const button = optionsButton(el);
+      expect(button.getAttribute('aria-label')).toBe('Kartenoptionen');
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(button.getAttribute('aria-controls')).toBe('map-options-panel');
+      expect(optionsPanel(el).hidden).toBe(true);
+      expect(el.querySelectorAll('app-map-legend, app-map-layer-panel, app-volcano-mode-switch').length).toBe(3);
+      expect(Array.from(optionsPanel(el).querySelectorAll('h2')).map((h) => h.textContent?.trim())).toEqual([
+        'Ansicht',
+        'Ebenen',
+        'Legende',
+      ]);
+    });
+
+    it('opens and closes with the button, Escape (focus back on the button) and a click on the map', async () => {
+      const { fixture, el } = await render();
+      optionsButton(el).click();
+      await fixture.whenStable();
+      expect(optionsPanel(el).hidden).toBe(false);
+      expect(optionsButton(el).getAttribute('aria-expanded')).toBe('true');
+
+      el.querySelector<HTMLInputElement>('input[data-show-all]')!.focus();
+      optionsPanel(el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await fixture.whenStable();
+      expect(optionsPanel(el).hidden).toBe(true);
+      expect(document.activeElement).toBe(optionsButton(el));
+
+      optionsButton(el).click();
+      await fixture.whenStable();
+      fake.click!();
+      await fixture.whenStable();
+      expect(optionsPanel(el).hidden).toBe(true);
+      expect(document.activeElement).toBe(optionsButton(el));
+
+      optionsButton(el).click();
+      optionsButton(el).click();
+      await fixture.whenStable();
+      expect(optionsPanel(el).hidden).toBe(true);
+    });
+
+    it('keeps an open preview when Escape closes the options first', async () => {
+      const { fixture, el } = await render();
+      markerButton(el, 'fuji').click();
+      await fixture.whenStable();
+      optionsButton(el).click();
+      await fixture.whenStable();
+      optionsButton(el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await fixture.whenStable();
+      expect(optionsPanel(el).hidden).toBe(true);
+      expect(el.querySelector('app-volcano-preview')).not.toBeNull();
+    });
+
+    it('marks the button while all volcanoes or a layer are switched on', async () => {
+      const { fixture, el } = await render();
+      expect(el.querySelector('[data-adjusted]')).toBeNull();
+      el.querySelector<HTMLInputElement>('input[data-layer="plates"]')!.click();
+      await fixture.whenStable();
+      expect(el.querySelector('[data-adjusted]')).not.toBeNull();
+      expect(optionsButton(el).getAttribute('aria-label')).toBe('Kartenoptionen, Anpassungen aktiv');
+      el.querySelector<HTMLInputElement>('input[data-layer="plates"]')!.click();
+      await fixture.whenStable();
+      expect(el.querySelector('[data-adjusted]')).toBeNull();
+      await toggleShowAll(fixture, el);
+      expect(el.querySelector('[data-adjusted]')).not.toBeNull();
+
+      TestBed.inject(I18nService).setLanguage('en');
+      await fixture.whenStable();
+      expect(optionsButton(el).getAttribute('aria-label')).toBe('Map options, adjustments active');
+    });
+
+    it('explains groups in the legend only while the map shows them', async () => {
+      loadData = () => Promise.resolve(DATA_FOR_LEGEND);
+      const { fixture, el } = await render();
+      expect(el.querySelector('[data-legend-group]')).toBeNull();
+      await toggleShowAll(fixture, el);
+      expect(el.querySelector('[data-legend-group]')).not.toBeNull();
+    });
+  });
 });
+
+const DATA_FOR_LEGEND: VolcanoDataFile = { countries: {}, volcanoes: [] };
 
 describe('projection thresholds', () => {
   it('blends from globe to flat between continent and country zoom', () => {

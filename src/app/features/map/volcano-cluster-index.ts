@@ -74,12 +74,22 @@ export function clusterLevel(zoom: number): number {
   return Math.max(0, Math.min(MAX_ZOOM, Math.floor(zoom + ZOOM_EPSILON)));
 }
 
+export interface ClusterIndexOptions {
+  /** Abstand in Pixeln, unter dem Vulkane zu einer Gruppe werden. */
+  readonly radius?: number;
+  /** `false`: keine Gruppen, jeder Vulkan einzeln (Modus „Bekannteste Vulkane“). */
+  readonly cluster?: boolean;
+}
+
 export class VolcanoClusterIndex {
   private readonly index: Supercluster<PointProps, ClusterProps>;
   private readonly byId: Map<string, Volcano>;
+  /** Alle Vulkane von West nach Ost, wenn nicht gruppiert wird; sonst `null`. */
+  private readonly singles: readonly Volcano[] | null;
 
-  constructor(volcanoes: readonly Volcano[], radius = CLUSTER_RADIUS_PX) {
+  constructor(volcanoes: readonly Volcano[], { radius = CLUSTER_RADIUS_PX, cluster = true }: ClusterIndexOptions = {}) {
     this.byId = new Map(volcanoes.map((v) => [v.id, v]));
+    this.singles = cluster ? null : [...volcanoes].sort((a, b) => a.coordinates[0] - b.coordinates[0]);
     const rank = new Map(FAME_ORDER.map((id, i) => [id, i]));
     this.index = new Supercluster<PointProps, ClusterProps>({
       radius,
@@ -104,6 +114,7 @@ export class VolcanoClusterIndex {
 
   /** Gruppen und einzelne Vulkane für eine Zoomstufe und einen Ausschnitt (`null` = ganze Erde), von West nach Ost. */
   items(zoom: number, bounds: MapBounds | null): MapItem[] {
+    if (this.singles) return this.singlesIn(queryBox(bounds));
     const level = clusterLevel(zoom);
     return this.toItems(this.index.getClusters(queryBox(bounds), level), level);
   }
@@ -126,6 +137,14 @@ export class VolcanoClusterIndex {
       .map((f) => this.byId.get(f.properties.id))
       .filter((v): v is Volcano => v !== undefined)
       .sort((a, b) => a.coordinates[0] - b.coordinates[0]);
+  }
+
+  /** Ohne Gruppen: alle Vulkane im Abfragefenster (das über die Datumsgrenze reichen kann). */
+  private singlesIn([west, south, east, north]: [number, number, number, number]): MapItem[] {
+    const inLongitude = west <= east ? (lng: number) => lng >= west && lng <= east : (lng: number) => lng >= west || lng <= east;
+    return this.singles!.filter(({ coordinates: [lng, lat] }) => lat >= south && lat <= north && inLongitude(lng)).map(
+      (volcano) => ({ kind: 'volcano', key: `v:${volcano.id}`, coordinates: volcano.coordinates, volcano }),
+    );
   }
 
   private toItems(features: (ClusterFeature<ClusterProps> | PointFeature<PointProps>)[], level: number): MapItem[] {

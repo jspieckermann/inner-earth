@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { mergeVolcanoes, VOLCANO_DATA_LOADER, VolcanoCatalog, VolcanoDataFile, VolcanoRecord } from './volcano-catalog';
+import { FAMOUS_VOLCANOES, TOP_VOLCANOES } from './famous-volcanoes';
 import { VOLCANOES } from './volcanoes';
 
 const record = (overrides: Partial<VolcanoRecord>): VolcanoRecord => ({
@@ -36,7 +37,7 @@ describe('mergeVolcanoes', () => {
   });
 
   it('converts GVP records into short profiles in both languages', () => {
-    const merged = mergeVolcanoes(DATA);
+    const merged = mergeVolcanoes(DATA, VOLCANOES);
     const campi = merged.find((v) => v.id === 'campi-flegrei')!;
     expect(campi.country).toEqual({ de: 'Italien', en: 'Italy' });
     expect(campi.name).toEqual({ de: 'Campi Flegrei', en: 'Campi Flegrei' });
@@ -46,8 +47,16 @@ describe('mergeVolcanoes', () => {
     expect(merged.find((v) => v.id === 'deep-one')!.lastEruption).toEqual({ kind: 'unknown' });
   });
 
-  it('keeps curated volcanoes missing from the data and sorts from west to east', () => {
+  it('gives the further famous volcanoes their usual names and keeps their ids', () => {
     const merged = mergeVolcanoes(DATA);
+    const campi = merged.filter((v) => v.gvpNumber === 211010);
+    expect(campi).toHaveLength(1);
+    expect(campi[0]).toBe(FAMOUS_VOLCANOES.find((v) => v.id === 'campi-flegrei'));
+    expect(campi[0].hasDetailPage).toBe(false);
+  });
+
+  it('keeps curated volcanoes missing from the data and sorts from west to east', () => {
+    const merged = mergeVolcanoes(DATA, VOLCANOES);
     expect(merged).toHaveLength(2 + VOLCANOES.length);
     VOLCANOES.forEach((v) => expect(merged.some((m) => m.id === v.id)).toBe(true));
     const longitudes = merged.map((v) => v.coordinates[0]);
@@ -55,7 +64,7 @@ describe('mergeVolcanoes', () => {
   });
 
   it('rejects records with an unknown country', () => {
-    expect(() => mergeVolcanoes({ ...DATA, volcanoes: [record({ country: 'Atlantis' })] })).toThrow(/Atlantis/);
+    expect(() => mergeVolcanoes({ ...DATA, volcanoes: [record({ gvp: 999998, country: 'Atlantis' })] })).toThrow(/Atlantis/);
   });
 });
 
@@ -65,26 +74,40 @@ describe('VolcanoCatalog', () => {
     return TestBed.inject(VolcanoCatalog);
   }
 
-  it('offers the start selection while loading and all volcanoes afterwards, loading only once', async () => {
+  it('offers the 50 most famous volcanoes and loads nothing until asked', () => {
     const loader = vi.fn(() => Promise.resolve(DATA));
     const catalog = setup(loader);
-    expect(catalog.status()).toBe('loading');
-    expect(catalog.volcanoes()).toBe(VOLCANOES);
+    expect(catalog.status()).toBe('idle');
+    expect(catalog.volcanoes()).toBe(TOP_VOLCANOES);
+    expect(catalog.byId('cameroon')?.name.en).toBe('Mount Cameroon');
+    expect(loader).not.toHaveBeenCalled();
+  });
+
+  it('loads all volcanoes on request, only once', async () => {
+    const loader = vi.fn(() => Promise.resolve(DATA));
+    const catalog = setup(loader);
     catalog.load();
+    expect(catalog.status()).toBe('loading');
     catalog.load();
     await vi.waitFor(() => expect(catalog.status()).toBe('ready'));
+    catalog.load();
     expect(loader).toHaveBeenCalledTimes(1);
-    expect(catalog.volcanoes()).toHaveLength(2 + VOLCANOES.length);
+    // 3 Datensätze, davon Vesuv und Campi Flegrei ersetzt, plus die übrigen kuratierten Vulkane.
+    expect(catalog.volcanoes()).toHaveLength(1 + VOLCANOES.length + FAMOUS_VOLCANOES.length);
     expect(catalog.byId('campi-flegrei')?.name.de).toBe('Campi Flegrei');
     expect(catalog.byId('gibt-es-nicht')).toBeNull();
   });
 
-  it('falls back to the start selection when loading fails', async () => {
-    const catalog = setup(() => Promise.reject(new Error('offline')));
+  it('keeps the 50 most famous volcanoes when loading fails and tries again on the next request', async () => {
+    const loader = vi.fn<() => Promise<VolcanoDataFile>>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(DATA);
+    const catalog = setup(loader);
     catalog.load();
     await vi.waitFor(() => expect(catalog.status()).toBe('error'));
-    expect(catalog.volcanoes()).toBe(VOLCANOES);
+    expect(catalog.volcanoes()).toBe(TOP_VOLCANOES);
     expect(catalog.byId('vesuvius')?.hasDetailPage).toBe(true);
+    catalog.load();
+    await vi.waitFor(() => expect(catalog.status()).toBe('ready'));
+    expect(loader).toHaveBeenCalledTimes(2);
   });
 
   it('loads the data file relative to the document base by default', async () => {

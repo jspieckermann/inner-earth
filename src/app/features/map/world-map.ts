@@ -13,16 +13,17 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { TranslationKey } from '../../core/i18n/de';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { Volcano } from '../../core/volcanoes/volcano';
+import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
 import { VolcanoCatalog } from '../../core/volcanoes/volcano-catalog';
 import { LngLat, MAP_FACTORY, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance, zoomForVisibleGlobe } from './map-factory';
 import { MapLabelLayer } from './map-label-layer';
 import { LAYER_IDS, MapLayerCatalog } from './map-layer-catalog';
-import { MapLayerPanel } from './map-layer-panel';
-import { MapLegend } from './map-legend';
+import { MapOptions } from './map-options';
 import { MapStateService, MapView } from './map-state.service';
 import { buildLayerOverlays, buildMapStyle, INITIAL_VIEW, zoomLevel } from './map-style';
 import { clusterLevel, VolcanoClusterIndex } from './volcano-cluster-index';
@@ -43,7 +44,7 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
 /** Startseite: Weltkarte als 3D-Globus mit allen Vulkanen (als Gruppen oder Marker) und Vorschau-Karte. */
 @Component({
   selector: 'app-world-map',
-  imports: [TranslatePipe, MapLegend, MapLayerPanel, VolcanoPreview],
+  imports: [TranslatePipe, MapOptions, VolcanoPreview],
   host: {
     class: 'relative block h-full w-full overflow-hidden bg-basalt-950',
     '[attr.data-status]': 'status()',
@@ -69,10 +70,9 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
       }
 
       <!-- Bedienelemente stehen im DOM vor der Karte, damit sie per Tab vor den Markern erreichbar sind. -->
-      <!-- Legende und Ebenen-Auswahl sind gleich breit: Beide füllen die Breite der Spalte, die sich nach dem breiteren richtet. -->
-      <div class="absolute top-3 left-3 z-10 flex max-h-[calc(100%-1.5rem)] flex-col items-stretch gap-2 overflow-y-auto md:top-5 md:left-5">
-        <app-map-legend />
-        <app-map-layer-panel />
+      <!-- Kartenoptionen (Ansicht, Ebenen, Legende) hinter einem runden Button; das Panel scrollt bei wenig Höhe in sich und liegt über Willkommenstext und Vorschau-Karte. -->
+      <div class="absolute top-3 left-3 z-20 flex max-h-[calc(100%-1.5rem)] flex-col md:top-5 md:left-5">
+        <app-map-options [showClusters]="display().cluster" />
       </div>
 
       <div class="panel absolute top-3 right-3 z-10 flex flex-col overflow-hidden md:top-5 md:right-5">
@@ -112,14 +112,15 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
         </section>
       }
 
-      @if (status() === 'ready' && catalog.status() !== 'ready') {
-        <p
-          class="panel absolute top-3 left-1/2 z-10 m-0 max-w-[calc(100%-8rem)] -translate-x-1/2 px-3 py-1.5 text-center text-xs text-ink-muted md:top-5 md:text-sm"
-          role="status"
-        >
-          {{ (catalog.status() === 'loading' ? 'map.volcanoesLoading' : 'map.volcanoesError') | t }}
-        </p>
-      }
+      <!-- Immer im DOM, nur der Text wechselt: So sagen Screenreader den Hinweis zuverlässig an. -->
+      <p
+        class="panel absolute top-3 left-1/2 z-10 m-0 max-w-[calc(100%-8rem)] -translate-x-1/2 px-3 py-1.5 text-center text-xs text-ink-muted empty:hidden md:top-5 md:text-sm"
+        role="status"
+      >
+        @if (status() === 'ready' && volcanoStatusKey(); as key) {
+          {{ key | t }}
+        }
+      </p>
 
       @if (selectedVolcano(); as volcano) {
         <app-volcano-preview
@@ -169,12 +170,28 @@ export class WorldMap {
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
   private readonly preview = viewChild(VolcanoPreview);
+  private readonly options = viewChild(MapOptions);
   protected readonly catalog = inject(VolcanoCatalog);
   private readonly layerCatalog = inject(MapLayerCatalog);
 
   protected readonly status = signal<MapStatus>('loading');
   protected readonly zoom = signal(this.state.view().zoom);
   protected readonly zoomLevel = computed(() => zoomLevel(this.zoom()));
+  /**
+   * Was die Karte zeigt: die 50 bekanntesten Vulkane ohne Gruppen, oder – sobald „Alle Vulkane“ an ist und die Daten
+   * geladen sind – alle Vulkane mit Gruppen. Während des Ladens bleiben die bekanntesten Vulkane stehen.
+   */
+  protected readonly display = computed(() =>
+    this.state.showAll() && this.catalog.status() === 'ready'
+      ? { volcanoes: this.catalog.volcanoes(), cluster: true }
+      : { volcanoes: TOP_VOLCANOES, cluster: false },
+  );
+  /** Das letzte Laden aller Vulkane ist gescheitert; der Hinweis bleibt, bis „Alle Vulkane“ wieder eingeschaltet wird. */
+  private readonly volcanoesFailed = signal(false);
+  protected readonly volcanoStatusKey = computed<TranslationKey | null>(() => {
+    if (this.volcanoesFailed()) return 'map.volcanoesError';
+    return this.state.showAll() && this.catalog.status() === 'loading' ? 'map.volcanoesLoading' : null;
+  });
   protected readonly selectedVolcano = computed(() => {
     const id = this.state.selectedVolcanoId();
     return id === null ? null : this.catalog.byId(id);
@@ -184,8 +201,8 @@ export class WorldMap {
   private markers: VolcanoMarkerLayer | null = null;
   /** Plattennamen; vorhanden, sobald die Ebenen einmal zur Karte hinzugefügt wurden. */
   private labels: MapLabelLayer | null = null;
-  /** Die Vulkanliste, aus der der aktuelle Gruppenindex gebaut ist. */
-  private indexedVolcanoes: readonly Volcano[] | null = null;
+  /** Die Anzeige (Vulkanliste und ob gruppiert wird), aus der der aktuelle Index gebaut ist. */
+  private indexed: { volcanoes: readonly Volcano[]; cluster: boolean } | null = null;
   /** Ganzzahlige Zoomstufe der letzten Aktualisierung; ändert sie sich während einer Bewegung, wird neu gruppiert. */
   private updatedLevel = -1;
   private updateScheduled = false;
@@ -195,12 +212,39 @@ export class WorldMap {
 
   constructor() {
     afterNextRender(() => void this.initMap());
-    this.catalog.load();
 
-    // Sind alle Vulkane geladen, ersetzt ihr Index den der Startauswahl.
+    // Wechselt die Anzeige (Modus oder geladene Daten), ersetzt ein neuer Index den bisherigen; die Kamera bleibt.
     effect(() => {
-      const volcanoes = this.catalog.volcanoes();
-      if (this.map() && volcanoes !== this.indexedVolcanoes) this.applyVolcanoes(volcanoes);
+      const display = this.display();
+      if (this.map() && display !== this.indexed) untracked(() => this.applyVolcanoes(display));
+    });
+
+    // „Alle Vulkane“ an: Daten laden (einmal pro Sitzung; nach einem Fehler erneut). Aus: Eine Vorschau zu einem
+    // Vulkan, der nicht zu den bekanntesten gehört, schließt, weil sein Marker verschwindet.
+    effect(() => {
+      const showAll = this.state.showAll();
+      untracked(() => {
+        if (showAll) {
+          this.volcanoesFailed.set(false);
+          this.catalog.load();
+        } else if (!TOP_VOLCANOES.some((v) => v.id === this.state.selectedVolcanoId())) {
+          this.state.selectVolcano(null);
+        }
+      });
+    });
+
+    // Scheitert das Laden, geht der Schalter zurück auf „aus“, und ein Hinweis erscheint.
+    let previousCatalogStatus = this.catalog.status();
+    effect(() => {
+      const status = this.catalog.status();
+      if (status === previousCatalogStatus) return;
+      previousCatalogStatus = status;
+      if (status === 'error') {
+        untracked(() => {
+          this.state.showAll.set(false);
+          this.volcanoesFailed.set(true);
+        });
+      }
     });
 
     // Sobald die Karte steht und die Ebenendaten geladen sind: Ebenen einmal hinzufügen, dann nur noch ein- und ausblenden.
@@ -285,9 +329,9 @@ export class WorldMap {
     this.container().nativeElement.querySelector<HTMLElement>('canvas')?.focus();
   }
 
-  private applyVolcanoes(volcanoes: readonly Volcano[]): void {
-    this.indexedVolcanoes = volcanoes;
-    this.markers?.setIndex(new VolcanoClusterIndex(volcanoes));
+  private applyVolcanoes(display: { volcanoes: readonly Volcano[]; cluster: boolean }): void {
+    this.indexed = display;
+    this.markers?.setIndex(new VolcanoClusterIndex(display.volcanoes, { cluster: display.cluster }));
     this.updatedLevel = clusterLevel(this.map()?.getView().zoom ?? 0);
   }
 
@@ -385,6 +429,7 @@ export class WorldMap {
         if (this.status() === 'loading') this.status.set('ready');
       });
       map.onMapClick(() => {
+        this.options()?.close();
         this.markers?.closeSpread();
         this.closePreview();
       });
@@ -398,7 +443,7 @@ export class WorldMap {
         focusMap: () => this.focusMap(),
       });
       this.map.set(map);
-      this.applyVolcanoes(this.catalog.volcanoes());
+      this.applyVolcanoes(this.display());
     } catch {
       // Die Karte sofort abbauen: Der Destroy-Hook kennt sie noch nicht.
       this.markers?.destroy();

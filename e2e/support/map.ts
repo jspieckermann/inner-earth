@@ -24,8 +24,36 @@ export const mapItem = (page: Page, key: string) => worldMap(page).locator(`[dat
 export const loadingHint = (page: Page) =>
   page.getByRole('status').filter({ hasText: /Vulkane werden geladen|Loading volcanoes/ });
 
+/** Runder Button „Kartenoptionen“ (auch „…, Anpassungen aktiv“ bzw. „Map options“). */
+export const optionsButton = (page: Page) =>
+  page.locator('app-map-options').getByRole('button', { name: /^(Kartenoptionen|Map options)/ });
+
+/** Panel der Kartenoptionen mit den Abschnitten „Ansicht“, „Ebenen“ und „Legende“. */
+export const optionsPanel = (page: Page) => page.locator('#map-options-panel');
+
+/** Schalter „Alle Vulkane“ (der zugängliche Name nennt zusätzlich die Anzahl). */
+export const showAllSwitch = (page: Page) =>
+  optionsPanel(page).getByRole('switch', { name: /^(Alle Vulkane|All volcanoes)/ });
+
+/** Öffnet das Panel der Kartenoptionen (falls es nicht schon offen ist). */
+export async function openOptions(page: Page): Promise<void> {
+  if ((await optionsButton(page).getAttribute('aria-expanded')) !== 'true') await optionsButton(page).click();
+  await expect(optionsPanel(page)).toBeVisible();
+}
+
+/** Schaltet „Alle Vulkane“ ein, wartet auf die Gruppen und schließt das Panel wieder (Escape). */
+export async function showAllVolcanoes(page: Page): Promise<void> {
+  await openOptions(page);
+  await showAllSwitch(page).check();
+  await expect(loadingHint(page)).toHaveCount(0, { timeout: 15_000 });
+  await expect(clusters(page).first()).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(optionsPanel(page)).toBeHidden();
+}
+
 /**
- * Öffnet die Weltkarte und wartet, bis sie fertig geladen ist und (mit `allVolcanoes`) alle Vulkane zeigt.
+ * Öffnet die Weltkarte und wartet, bis sie fertig geladen ist. Mit `allVolcanoes` schaltet sie über die Kartenoptionen
+ * „Alle Vulkane“ ein und wartet auf die Gruppen; sonst bleibt sie im Startmodus „Bekannteste Vulkane“.
  * Mit `reduceMotion` richtet sich die Karte ohne Animation aus.
  */
 export async function openMap(page: Page, { reduceMotion = false, allVolcanoes = true } = {}): Promise<void> {
@@ -33,7 +61,7 @@ export async function openMap(page: Page, { reduceMotion = false, allVolcanoes =
   await page.goto('/map');
   // WebGL läuft in Software; bei paralleler Last braucht der erste Aufbau mitunter deutlich länger als 5 s.
   await expect(worldMap(page)).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
-  if (allVolcanoes) await expect(loadingHint(page)).toHaveCount(0, { timeout: 15_000 });
+  if (allVolcanoes) await showAllVolcanoes(page);
 }
 
 export async function currentZoom(page: Page): Promise<number> {

@@ -20,7 +20,7 @@ const ENTRIES: Record<LayerId, Omit<LayerEntry, 'id'>> = {
 };
 
 /**
- * Auf- und zuklappbare Ebenen-Auswahl: je Ebene ein Schalter (`role="switch"`, Leertaste ohne eigenen Code) mit
+ * Ebenen-Auswahl als Abschnitt der Kartenoptionen: je Ebene ein Schalter (`role="switch"`, Leertaste ohne eigenen Code) mit
  * Musterbild und ein Info-Symbol, das eine kurze Erklärung aufklappt. Schaltet die Ebenen im Sitzungszustand und
  * stößt das Laden der Ebenendaten an; lassen sie sich nicht laden, stehen alle Schalter wieder auf „aus“.
  */
@@ -29,124 +29,66 @@ const ENTRIES: Record<LayerId, Omit<LayerEntry, 'id'>> = {
   imports: [TranslatePipe, RouterLink],
   host: { '(keydown.escape)': 'closeInfo($event)' },
   template: `
-    <details class="panel">
-      <summary class="flex min-h-11 cursor-pointer items-center gap-2 px-3.5 text-sm font-semibold">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-          <path d="m12 3 9 5-9 5-9-5Z" />
-          <path d="m3 13 9 5 9-5" />
-        </svg>
-        {{ 'map.layers' | t }}
-      </summary>
-      <ul class="m-0 flex w-full min-w-72 max-w-[calc(100vw-1.5rem)] list-none flex-col gap-0.5 px-2 pt-0 pb-2 text-sm">
-        @for (layer of layers; track layer.id) {
-          <li>
-            <div class="flex items-center gap-1">
-              <label class="flex min-h-11 flex-1 cursor-pointer items-center gap-2.5 px-1.5">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  [checked]="active().has(layer.id)"
-                  [attr.aria-busy]="loading(layer.id)"
-                  [attr.data-layer]="layer.id"
-                  (change)="toggle(layer.id, $any($event.target).checked)"
-                />
-                <svg class="swatch" width="28" height="16" viewBox="0 0 28 16" aria-hidden="true">
-                  @switch (layer.id) {
-                    @case ('plates') {
-                      <path d="M1 12 9 6l6 4 12-7" stroke="#fff4dc" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="4.2 2.8" stroke-linecap="butt" />
-                    }
-                    @case ('ringOfFire') {
-                      <path d="M2 13C8 3 20 3 26 13" stroke="#ff6fb5" stroke-opacity="0.45" stroke-width="7" />
-                      <path d="M2 13C8 3 20 3 26 13" stroke="#ffb3d9" stroke-width="1.2" />
-                    }
+    <ul class="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
+      @for (layer of layers; track layer.id) {
+        <li>
+          <div class="flex items-center gap-1">
+            <label class="flex min-h-11 flex-1 cursor-pointer items-center gap-2.5 px-1.5">
+              <input
+                type="checkbox"
+                role="switch"
+                [checked]="active().has(layer.id)"
+                [attr.aria-busy]="loading(layer.id)"
+                [attr.data-layer]="layer.id"
+                (change)="toggle(layer.id, $any($event.target).checked)"
+              />
+              <svg class="swatch" width="28" height="16" viewBox="0 0 28 16" aria-hidden="true">
+                @switch (layer.id) {
+                  @case ('plates') {
+                    <path d="M1 12 9 6l6 4 12-7" stroke="#fff4dc" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="4.2 2.8" stroke-linecap="butt" />
                   }
-                </svg>
-                <span class="flex-1">
-                  {{ layer.nameKey | t }}
-                  @if (loading(layer.id)) {
-                    <span class="block text-xs text-ink-subtle">{{ 'map.layerLoading' | t }}</span>
+                  @case ('ringOfFire') {
+                    <path d="M2 13C8 3 20 3 26 13" stroke="#ff6fb5" stroke-opacity="0.45" stroke-width="7" />
+                    <path d="M2 13C8 3 20 3 26 13" stroke="#ffb3d9" stroke-width="1.2" />
                   }
-                </span>
-              </label>
-              <button
-                type="button"
-                class="info"
-                [attr.aria-label]="infoLabel(layer.nameKey)"
-                [attr.aria-expanded]="openInfo() === layer.id"
-                [attr.aria-controls]="'layer-info-' + layer.id"
-                [attr.data-info]="layer.id"
-                (click)="toggleInfo(layer.id)"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 11v6M12 7.5v.01" />
-                </svg>
-              </button>
-            </div>
-            <div [id]="'layer-info-' + layer.id" class="mx-1.5 mb-2 rounded-lg bg-basalt-800 p-3" [hidden]="openInfo() !== layer.id">
-              <p class="m-0 mb-2 leading-snug">{{ layer.textKey | t }}</p>
-              <a routerLink="/knowledge" [fragment]="layer.fragment">{{ 'map.layerMore' | t }}</a>
-            </div>
-          </li>
-        }
-      </ul>
-      <p class="m-0 px-3.5 text-xs text-ink-muted empty:hidden" [class.pb-3]="statusKey()" role="status">
-        @if (statusKey(); as key) {
-          {{ key | t }}
-        }
-      </p>
-    </details>
+                }
+              </svg>
+              <span class="flex-1">
+                {{ layer.nameKey | t }}
+                @if (loading(layer.id)) {
+                  <span class="block text-xs text-ink-subtle">{{ 'map.layerLoading' | t }}</span>
+                }
+              </span>
+            </label>
+            <button
+              type="button"
+              class="info"
+              [attr.aria-label]="infoLabel(layer.nameKey)"
+              [attr.aria-expanded]="openInfo() === layer.id"
+              [attr.aria-controls]="'layer-info-' + layer.id"
+              [attr.data-info]="layer.id"
+              (click)="toggleInfo(layer.id)"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v6M12 7.5v.01" />
+              </svg>
+            </button>
+          </div>
+          <div [id]="'layer-info-' + layer.id" class="mx-1.5 mb-2 rounded-lg bg-basalt-800 p-3" [hidden]="openInfo() !== layer.id">
+            <p class="m-0 mb-2 leading-snug">{{ layer.textKey | t }}</p>
+            <a routerLink="/knowledge" [fragment]="layer.fragment">{{ 'map.layerMore' | t }}</a>
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="m-0 px-1.5 text-xs text-ink-muted empty:hidden" [class.pb-2]="statusKey()" role="status">
+      @if (statusKey(); as key) {
+        {{ key | t }}
+      }
+    </p>
   `,
   styles: `
-    .panel {
-      background: rgb(28 26 23 / 0.94);
-      border: 1px solid var(--color-basalt-700);
-      border-radius: 0.75rem;
-      color: var(--color-ink);
-    }
-    summary {
-      list-style: none;
-    }
-    summary::-webkit-details-marker {
-      display: none;
-    }
-    /* Schalter: Rand ink-subtle gegen das Panel ≈ 10:1; eingeschaltet Lava mit dunklem Knopf. */
-    input[role='switch'] {
-      appearance: none;
-      position: relative;
-      flex: none;
-      width: 2.25rem;
-      height: 1.375rem;
-      margin: 0;
-      border: 1.5px solid var(--color-ink-subtle);
-      border-radius: 9999px;
-      background: var(--color-basalt-800);
-      cursor: pointer;
-    }
-    input[role='switch']::before {
-      content: '';
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 0.875rem;
-      height: 0.875rem;
-      border-radius: 9999px;
-      background: var(--color-ink-subtle);
-      transition: transform 150ms;
-    }
-    input[role='switch']:checked {
-      border-color: var(--color-lava-500);
-      background: var(--color-lava-500);
-    }
-    input[role='switch']:checked::before {
-      transform: translateX(0.875rem);
-      background: var(--color-basalt-950);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      input[role='switch']::before {
-        transition: none;
-      }
-    }
     .swatch {
       flex: none;
       fill: none;

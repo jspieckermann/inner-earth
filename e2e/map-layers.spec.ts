@@ -1,24 +1,32 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
-import { dragMap, findCluster, mainNav, mapItem, openMap, currentZoom, worldMap } from './support/map';
+import {
+  dragMap,
+  findCluster,
+  mainNav,
+  mapItem,
+  openMap,
+  openOptions,
+  optionsButton,
+  optionsPanel,
+  currentZoom,
+  worldMap,
+} from './support/map';
 
 const LAYER_DATA = '**/data/plates.json';
 
-/** Die Ebenen-Auswahl (zugeklappt beim Start) und ihre Bestandteile. */
+/** Die Ebenen-Auswahl (Abschnitt „Ebenen“ der Kartenoptionen) und ihre Bestandteile. */
 const panel = (page: Page) => page.locator('app-map-layer-panel');
-const panelToggle = (page: Page, name = 'Ebenen') => panel(page).getByText(name, { exact: true });
 const layerSwitch = (page: Page, name: string) => panel(page).getByRole('switch', { name });
 const layerStatus = (page: Page) => panel(page).getByRole('status');
 const plateLabel = (page: Page, id: string) => worldMap(page).locator(`.map-label-plates[data-label="${id}"]`);
 const attribution = (page: Page) => page.locator('.maplibregl-ctrl-attrib');
-const legendBox = (page: Page) => page.locator('app-map-legend details');
-const panelBox = (page: Page) => page.locator('app-map-layer-panel details');
 
 const LAYERS_DE = ['Tektonische Platten', 'Pazifischer Feuerring'];
 const LAYERS_EN = ['Tectonic plates', 'Pacific Ring of Fire'];
 
-async function openPanel(page: Page, name = 'Ebenen'): Promise<void> {
-  await panelToggle(page, name).click();
+async function openPanel(page: Page): Promise<void> {
+  await openOptions(page);
   await expect(layerSwitch(page, LAYERS_DE[0]).or(layerSwitch(page, LAYERS_EN[0]))).toBeVisible();
 }
 
@@ -26,23 +34,13 @@ async function expectAllOff(page: Page, names = LAYERS_DE): Promise<void> {
   for (const name of names) await expect(layerSwitch(page, name)).not.toBeChecked();
 }
 
-/** Legende und Ebenen-Auswahl teilen sich eine Spalte und sind gleich breit (±1 px). */
-async function expectSameWidth(page: Page): Promise<void> {
-  await expect
-    .poll(async () => {
-      const [legend, layers] = await Promise.all([legendBox(page).boundingBox(), panelBox(page).boundingBox()]);
-      return Math.abs(legend!.width - layers!.width);
-    })
-    .toBeLessThanOrEqual(1);
-}
-
 test.describe('Ebenen-Auswahl', () => {
-  test('Start ohne Ebenen; Ebene zuschalten; Mehrere Ebenen zugleich', async ({ page }) => {
+  test('Start ohne Ebenen; Ebene zuschalten; Mehrere Ebenen zugleich; Ebene bleibt nach dem Schließen', async ({ page }) => {
     let requests = 0;
     page.on('request', (r) => r.url().includes('/data/plates.json') && requests++);
     await openMap(page, { allVolcanoes: false });
 
-    // Zugeklappt: keine Schalter sichtbar, keine Ebenendaten geladen.
+    // Panel geschlossen: keine Schalter sichtbar, keine Ebenendaten geladen.
     await expect(layerSwitch(page, 'Tektonische Platten')).toBeHidden();
     await openPanel(page);
     await expect(panel(page).getByRole('switch')).toHaveCount(2);
@@ -63,6 +61,12 @@ test.describe('Ebenen-Auswahl', () => {
     await expect(worldMap(page).locator('.map-label')).toHaveCount(0);
     await expect(layerSwitch(page, 'Pazifischer Feuerring')).toBeChecked();
     expect(requests).toBe(1);
+
+    // Panel schließen: die Ebene bleibt auf der Karte.
+    await layerSwitch(page, 'Tektonische Platten').check();
+    await optionsButton(page).click();
+    await expect(optionsPanel(page)).toBeHidden();
+    await expect(plateLabel(page, 'pacific')).toBeVisible();
   });
 
   test('Auswahl bleibt in der Sitzung; Plattennamen in der eingestellten Sprache', async ({ page }) => {
@@ -76,7 +80,7 @@ test.describe('Ebenen-Auswahl', () => {
     await mainNav(page, 'Main navigation').getByRole('link', { name: 'World map' }).click();
     await expect(worldMap(page)).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
 
-    await openPanel(page, 'Layers');
+    await openPanel(page);
     for (const name of LAYERS_EN) await expect(layerSwitch(page, name)).toBeVisible();
     await expect(layerSwitch(page, 'Tectonic plates')).toBeChecked();
     await expect(plateLabel(page, 'pacific').locator('.map-label-text')).toHaveText('Pacific Plate');
@@ -84,32 +88,24 @@ test.describe('Ebenen-Auswahl', () => {
     // „Start ohne Ebenen“ bei neuer Sitzung prüft der erste Test (jeder Test hat einen frischen Browser-Kontext).
   });
 
-  test('verdeckt zugeklappt kaum die Karte, ist so breit wie die Legende und besteht axe mit offener Erklärung', { tag: '@layout' }, async ({ page }) => {
-    // Mehrere Auf-/Zuklapp-Schritte plus axe: unter paralleler WebGL-Last knapp an 30 s.
-    test.setTimeout(60_000);
+  test('Gleich breit wie die Legende; axe mit offener Erklärung', { tag: '@layout' }, async ({ page }) => {
     await openMap(page, { allVolcanoes: false });
-    const collapsed = (await panel(page).boundingBox())!;
-    const legend = (await page.getByText('Legende', { exact: true }).boundingBox())!;
-    const viewport = page.viewportSize()!;
-    // Unter der Legende, oben links, klein.
-    expect(collapsed.y).toBeGreaterThanOrEqual(legend.y + legend.height);
-    expect(collapsed.x).toBeLessThan(viewport.width / 2);
-    expect(collapsed.width * collapsed.height).toBeLessThan(viewport.width * viewport.height * 0.05);
-
-    // Gleich breit: beide zugeklappt, Legende offen, Ebenen offen.
-    await expectSameWidth(page);
-    await page.getByText('Legende', { exact: true }).click();
-    await expect(page.getByText('Schildvulkan', { exact: true })).toBeVisible();
-    await expectSameWidth(page);
-    await page.getByText('Legende', { exact: true }).click();
-    await expect(page.getByText('Schildvulkan', { exact: true })).toBeHidden();
-
     await openPanel(page);
-    await expectSameWidth(page);
+    // Ebenen-Auswahl und Legende stehen im selben Panel untereinander und sind gleich breit (±1 px).
+    const layers = panel(page).locator('ul').first();
+    const legend = page.locator('app-map-legend');
+    await expect(optionsPanel(page).locator('app-map-layer-panel')).toHaveCount(1);
+    await expect(optionsPanel(page).locator('app-map-legend')).toHaveCount(1);
+    const [l, g] = [(await layers.boundingBox())!, (await legend.boundingBox())!];
+    expect(g.y).toBeGreaterThanOrEqual(l.y + l.height);
+    expect(Math.abs(l.width - g.width)).toBeLessThanOrEqual(1);
+
     await layerSwitch(page, 'Tektonische Platten').check();
     await expect(plateLabel(page, 'pacific')).toBeAttached();
     await panel(page).getByRole('button', { name: 'Erklärung: Pazifischer Feuerring' }).click();
-    await expect(panel(page).getByRole('link', { name: 'Mehr im Bereich Vulkanwissen' })).toBeInViewport();
+    const more = panel(page).getByRole('link', { name: 'Mehr im Bereich Vulkanwissen' });
+    await more.scrollIntoViewIfNeeded();
+    await expect(more).toBeInViewport();
 
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
@@ -126,7 +122,8 @@ test.describe('Pazifischer Feuerring', () => {
     await layerSwitch(page, 'Pazifischer Feuerring').check();
     await layerSwitch(page, 'Tektonische Platten').check();
     await expect(plateLabel(page, 'pacific')).toBeAttached();
-    await panelToggle(page).click();
+    await optionsButton(page).click();
+    await expect(optionsPanel(page)).toBeHidden();
 
     // Globus nach Osten drehen, bis Indonesien (im Band) vorne liegt; Klick muss die Gruppe erreichen.
     await dragMap(page, 0.85, 0.15);
@@ -177,9 +174,10 @@ test.describe('Erklärung je Ebene', () => {
 test.describe('Ebenen barrierefrei bedienbar', () => {
   test('Ebene per Tastatur schalten', async ({ page }) => {
     await openMap(page, { allVolcanoes: false });
-    const summary = panelToggle(page);
-    await summary.focus();
+    // Button „Kartenoptionen“ → Schalter „Alle Vulkane“ → erste Ebene.
+    await optionsButton(page).focus();
     await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     const plates = layerSwitch(page, 'Tektonische Platten');
     await expect(plates).toBeFocused();

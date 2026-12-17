@@ -99,7 +99,7 @@ Die Detailseite ist kein eigener Navigations-Tab, sondern wird aus den anderen B
 ## 4. Nutzerreise (Beispiel)
 
 1. **Start:** Anna öffnet Inside Earth. Der Globus dreht sich, der Feuerring leuchtet auf.
-2. **Neugier:** Über Europa sieht sie eine Gruppe mit einer Zahl. Sie zoomt hinein, die Gruppe zerfällt, und in Süditalien erscheinen einzelne Vulkane. Sie tippt auf den Vesuv.
+2. **Neugier:** Die Karte zeigt die bekanntesten Vulkane. In Süditalien entdeckt sie den Vesuv und tippt darauf. (Später schaltet sie „Alle Vulkane“ ein: Über Europa erscheinen Gruppen mit Zahlen, die beim Hineinzoomen zerfallen.)
 3. **Vorschau:** „Vesuv – begrub Pompeji“. Sie tippt auf „Mehr erfahren“.
 4. **Detail:** Sie scrollt durch Steckbrief und Story über das Jahr 79 n. Chr.
 5. **Verstehen:** Ein Kasten fragt: „Warum war der Ausbruch so explosiv?“ – sie springt in das Kapitel *Vulkantypen*.

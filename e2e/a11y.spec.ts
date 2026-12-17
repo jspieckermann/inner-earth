@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { marker, openMap, zoomToVolcano } from './support/map';
+import { marker, openMap, openOptions, showAllSwitch } from './support/map';
 
 const PAGES = ['/map', '/knowledge', '/discover', '/settings', '/volcano/vesuvius', '/gibt-es-nicht'];
 
@@ -20,15 +20,19 @@ test.describe('Barrierefreiheit (axe, WCAG 2.1 A/AA)', () => {
     });
   }
 
-  test('/map mit offener Legende und Vorschau-Karte hat keine Verstöße', { tag: '@layout' }, async ({ page }) => {
-    await openMap(page, { reduceMotion: true });
-    // In der Weltansicht liegt der Vesuv in einer Gruppe: erst bis zu seinem Marker hineinzoomen.
-    await zoomToVolcano(page, 'Vesuv');
-    await page.getByText('Legende', { exact: true }).click();
-    await expect(page.getByText('Schildvulkan', { exact: true })).toBeVisible();
+  test('/map mit offenen Kartenoptionen und Vorschau-Karte hat keine Verstöße', { tag: '@layout' }, async ({ page }) => {
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
+    // Bekannteste Vulkane: der Vesuv liegt als einzelner Marker auf der Karte.
     await marker(page, 'Vesuv').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('region', { name: 'Vesuv' })).toBeVisible();
+
+    // Kartenoptionen offen, „Alle Vulkane“ an (Legende mit Gruppe), alle Symbole aufgeklappt.
+    await openOptions(page);
+    await showAllSwitch(page).check();
+    await expect(page.locator('[data-legend-group]')).toBeVisible();
+    await page.getByText('Alle Symbole', { exact: true }).click();
+    await expect(page.getByText('Schildvulkan', { exact: true })).toBeVisible();
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

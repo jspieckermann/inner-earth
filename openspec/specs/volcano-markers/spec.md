@@ -37,11 +37,15 @@ Die Weltkarte SHALL jeden Vulkan, der gerade nicht Teil einer Gruppe ist (siehe 
 - **THEN** ist sein Marker nicht zu sehen
 
 ### Requirement: Legende
-Die Weltkarte SHALL eine Legende anbieten, die die drei Aktivitätsstufen, die Symbole aller Vulkantypen, die Hervorhebung der Vulkane mit vollständiger Detailseite und die Darstellung einer Gruppe (Kreis mit Anzahl, roter Ring bei mindestens einem aktiven Vulkan) erklärt. Zu jeder Aktivitätsstufe SHALL die Legende in einem kurzen Satz nennen, wann ein Vulkan sie erhält. Die Legende SHALL sich auf- und zuklappen lassen und die Karte im zugeklappten Zustand kaum verdecken.
+Die Weltkarte SHALL eine Legende als Abschnitt „Legende“ der Kartenoptionen anbieten (siehe `map-options`). Sie SHALL sofort die drei Aktivitätsstufen mit Farbe und Markerform und die Hervorhebung der Vulkane mit vollständiger Detailseite erklären. Zu jeder Aktivitätsstufe SHALL sie in einem kurzen Satz nennen, wann ein Vulkan sie erhält. Die Symbole aller Vulkantypen SHALL sich über „Alle Symbole“ (englisch: „All symbols“) an derselben Stelle auf- und wieder zuklappen lassen. Im Modus „Alle Vulkane“ (siehe `volcano-display-mode`) SHALL die Legende zusätzlich die Darstellung einer Gruppe (Kreis mit Anzahl, roter Ring bei mindestens einem aktiven Vulkan) erklären; im Modus „Bekannteste Vulkane“ SHALL dieser Eintrag fehlen.
 
 #### Scenario: Legende öffnen
-- **WHEN** der Nutzer die Legende aufklappt
+- **WHEN** der Nutzer im Modus „Alle Vulkane“ die Kartenoptionen öffnet und „Alle Symbole“ aufklappt
 - **THEN** sieht er die Bedeutung von Rot, Orange und Grau mit der jeweiligen Markerform, die Symbole für Schichtvulkan, Schildvulkan, Caldera, Lavadom, „Vulkanfeld, Kegel oder Spalte“, Unterseevulkan und Vulkankomplex, den hervorgehobenen Marker für „Mit Detailseite“ und eine Beispielgruppe mit Erklärung
+
+#### Scenario: Legende bei den bekanntesten Vulkanen
+- **WHEN** der Nutzer im Modus „Bekannteste Vulkane“ die Kartenoptionen öffnet
+- **THEN** sieht er die Aktivitätsstufen und „Mit Detailseite“, aber keine Beispielgruppe, und die Typsymbole sind zugeklappt
 
 ### Requirement: Marker barrierefrei bedienbar
 Jeder Marker SHALL per Tastatur erreichbar und per Enter oder Leertaste auslösbar sein. Er SHALL einen sprachabhängigen zugänglichen Namen tragen, der Name, Land, Typ und Status nennt (z. B. „Vesuv, Italien, Schichtvulkan, Schlummernd“). Die Zielfläche eines Markers SHALL mindestens 24 × 24 CSS-Pixel groß sein. Erhält ein Marker auf der abgewandten Seite des Globus den Tastaturfokus, SHALL sich die Karte so ausrichten, dass der Marker sichtbar wird.

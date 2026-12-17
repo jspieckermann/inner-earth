@@ -123,6 +123,13 @@ describe('MapStateService', () => {
     state.clearLayers();
     expect(state.layers()).toBe(empty);
   });
+
+  it('starts every session with the most famous volcanoes and keeps the chosen mode in the service', () => {
+    const state = TestBed.inject(MapStateService);
+    expect(state.showAll()).toBe(false);
+    state.showAll.set(true);
+    expect(TestBed.inject(MapStateService).showAll()).toBe(true);
+  });
 });
 
 describe('isWebGLSupported', () => {

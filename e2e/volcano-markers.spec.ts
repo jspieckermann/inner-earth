@@ -1,5 +1,5 @@
 import { expect, Locator, test } from '@playwright/test';
-import { marker,openMap, singleMarkers, worldMap, zoomInAt, zoomToVolcano } from './support/map';
+import { marker, openMap, openOptions, optionsPanel, showAllSwitch, singleMarkers, worldMap, zoomInAt, zoomToVolcano } from './support/map';
 
 /** Form und Farben des Marker-Symbols, um zwei Marker ohne Bezug auf konkrete Farbwerte zu vergleichen. */
 function symbolLook(target: Locator) {
@@ -25,7 +25,7 @@ test.describe('Startauswahl der Vulkane', () => {
   test('Steckbrief in beiden Sprachen', async ({ page }) => {
     await page.goto('/settings');
     await page.getByLabel('English').check();
-    await openMap(page, { reduceMotion: true });
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
     await zoomToVolcano(page, 'Vesuvius', 'best known: Vesuvius');
     await expect(marker(page, 'Vesuvius')).toHaveAccessibleName('Vesuvius, Italy, Stratovolcano, Dozing');
     await expect(marker(page, 'Etna')).toHaveAccessibleName('Etna, Italy (Sicily), Stratovolcano, Active');
@@ -69,7 +69,7 @@ test.describe('Vulkan-Marker', () => {
   });
 
   test('Rückseite des Globus', async ({ page }) => {
-    await openMap(page, { reduceMotion: true });
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
     // Beim Start (Mitte 12° O) liegt der Pazifik auf der abgewandten Seite: Marker und Gruppen dort sind unsichtbar.
     const opacities = await worldMap(page)
       .locator('[data-key]')
@@ -101,15 +101,24 @@ test.describe('Namen auf der Zoomstufe „Nah“', () => {
 });
 
 test.describe('Legende', () => {
-  test('Legende öffnen', async ({ page }) => {
-    await page.goto('/map');
-    const legend = page.locator('details').filter({ hasText: 'Legende' });
-    const summary = legend.getByText('Legende');
-    await expect(summary).toBeVisible();
-    const closed = (await legend.boundingBox())!;
-    expect(closed.height).toBeLessThanOrEqual(64);
-    expect(closed.width).toBeLessThanOrEqual(200);
+  test('Legende bei den bekanntesten Vulkanen; Legende öffnen', async ({ page }) => {
+    await openMap(page, { allVolcanoes: false });
+    const legend = page.locator('app-map-legend');
+    await expect(legend).toBeHidden();
+    await openOptions(page);
+    await expect(optionsPanel(page).getByRole('heading', { name: 'Legende' })).toBeVisible();
 
+    // Bekannteste Vulkane: Aktivitätsstufen und „Mit Detailseite“ sofort, keine Gruppe, Typsymbole zugeklappt.
+    for (const text of ['Aktiv', 'Schlummernd', 'Schlafend', 'Mit Detailseite']) {
+      await expect(legend.getByText(text, { exact: true })).toBeVisible();
+    }
+    await expect(legend.getByText('Gruppe', { exact: true })).toHaveCount(0);
+    await expect(legend.getByText('Schildvulkan', { exact: true })).toBeHidden();
+
+    // Alle Vulkane: zusätzlich die Beispielgruppe; „Alle Symbole“ klappt die Typsymbole auf.
+    await showAllSwitch(page).check();
+    await expect(legend.getByText('Gruppe', { exact: true })).toBeVisible();
+    const summary = legend.getByText('Alle Symbole', { exact: true });
     await summary.click();
     const entries = [
       'Aktiv',
@@ -139,7 +148,7 @@ test.describe('Legende', () => {
 
 test.describe('Marker barrierefrei bedienbar', () => {
   test('Screenreader-Name; Marker per Tastatur öffnen', async ({ page }) => {
-    await openMap(page, { reduceMotion: true });
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
     await zoomToVolcano(page, 'Vesuv');
 
     const vesuvius = marker(page, 'Vesuv');

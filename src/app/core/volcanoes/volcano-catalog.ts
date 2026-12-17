@@ -1,5 +1,6 @@
 import { computed, DOCUMENT, inject, InjectionToken, Service, signal } from '@angular/core';
 import { LastEruption, Localized, Volcano, VolcanoStatus, VolcanoType } from './volcano';
+import { FAMOUS_VOLCANOES, TOP_VOLCANOES } from './famous-volcanoes';
 import { VOLCANOES } from './volcanoes';
 
 /** Ein Datensatz in `public/data/volcanoes.json` (erzeugt von `scripts/prepare-volcano-data.mjs`). */
@@ -22,7 +23,10 @@ export interface VolcanoDataFile {
   readonly volcanoes: readonly VolcanoRecord[];
 }
 
-export type CatalogStatus = 'loading' | 'ready' | 'error';
+export type CatalogStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+/** Redaktionell gepflegte Datensätze, die die GVP-Datensätze mit derselben Volcano Number ersetzen. */
+const CURATED: readonly Volcano[] = [...VOLCANOES, ...FAMOUS_VOLCANOES];
 
 /** Lädt die Datei mit allen Vulkanen; in Tests austauschbar. */
 export const VOLCANO_DATA_LOADER = new InjectionToken<() => Promise<VolcanoDataFile>>('VOLCANO_DATA_LOADER', {
@@ -57,11 +61,12 @@ function toVolcano(record: VolcanoRecord, countries: VolcanoDataFile['countries'
 }
 
 /**
- * Führt die GVP-Daten mit der Startauswahl zusammen: Ein kuratierter Datensatz ersetzt den GVP-Datensatz mit derselben
- * Volcano Number (geprüfte Fakten, deutscher Name, Kurztext, Detailseite). Kuratierte Vulkane, die das GVP nicht zum
- * Holozän zählt, werden angehängt. Ergebnis sortiert von West nach Ost.
+ * Führt die GVP-Daten mit den kuratierten Vulkanen (Startauswahl und weitere bekannte Vulkane) zusammen: Ein kuratierter
+ * Datensatz ersetzt den GVP-Datensatz mit derselben Volcano Number (deutscher Name; bei der Startauswahl geprüfte Fakten,
+ * Kurztext, Detailseite). Kuratierte Vulkane, die das GVP nicht zum Holozän zählt, werden angehängt. Ergebnis sortiert
+ * von West nach Ost.
  */
-export function mergeVolcanoes(data: VolcanoDataFile, curated: readonly Volcano[] = VOLCANOES): Volcano[] {
+export function mergeVolcanoes(data: VolcanoDataFile, curated: readonly Volcano[] = CURATED): Volcano[] {
   const byNumber = new Map(curated.map((v) => [v.gvpNumber, v]));
   const merged = data.volcanoes.map((record) => {
     const replacement = byNumber.get(record.gvp);
@@ -73,16 +78,15 @@ export function mergeVolcanoes(data: VolcanoDataFile, curated: readonly Volcano[
 }
 
 /**
- * Alle Vulkane der Karte. Bis die Daten geladen sind und falls sie sich nicht laden lassen, enthält der Katalog die
- * Startauswahl. Geladen wird einmal pro Sitzung.
+ * Alle Vulkane der Karte. Bis die Daten geladen sind und falls sie sich nicht laden lassen, enthält der Katalog die 50
+ * bekanntesten Vulkane. Geladen wird erst auf Anforderung und höchstens einmal pro Sitzung; nach einem Fehler startet
+ * der nächste Aufruf von `load()` einen neuen Versuch.
  */
 @Service()
 export class VolcanoCatalog {
   private readonly loadData = inject(VOLCANO_DATA_LOADER);
-  private started = false;
-
-  private readonly statusState = signal<CatalogStatus>('loading');
-  private readonly all = signal<readonly Volcano[]>(VOLCANOES);
+  private readonly statusState = signal<CatalogStatus>('idle');
+  private readonly all = signal<readonly Volcano[]>(TOP_VOLCANOES);
   private readonly index = computed(() => new Map(this.all().map((v) => [v.id, v])));
 
   readonly status = this.statusState.asReadonly();
@@ -92,10 +96,11 @@ export class VolcanoCatalog {
     return this.index().get(id) ?? null;
   }
 
-  /** Startet das Laden (nur beim ersten Aufruf). */
+  /** Startet das Laden, sofern die Daten weder laden noch schon geladen sind. */
   load(): void {
-    if (this.started) return;
-    this.started = true;
+    const status = this.statusState();
+    if (status === 'loading' || status === 'ready') return;
+    this.statusState.set('loading');
     this.loadData()
       .then((data) => {
         this.all.set(mergeVolcanoes(data));
