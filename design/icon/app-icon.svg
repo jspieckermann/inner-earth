@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Kugel: Licht von links oben -->
+    <radialGradient id="ocean" cx="0.32" cy="0.25" r="0.9">
+      <stop offset="0" stop-color="#4fa3e6"/>
+      <stop offset="0.45" stop-color="#1f6bb8"/>
+      <stop offset="1" stop-color="#0b2f5c"/>
+    </radialGradient>
+    <radialGradient id="land" cx="0.32" cy="0.25" r="0.9">
+      <stop offset="0" stop-color="#a9cf5a"/>
+      <stop offset="0.5" stop-color="#6f9a30"/>
+      <stop offset="1" stop-color="#34501a"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="0.3" cy="0.2" r="0.85">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+    </radialGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#9cc552"/>
+      <stop offset="1" stop-color="#55802a"/>
+    </linearGradient>
+    <linearGradient id="crust" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a5a32"/>
+      <stop offset="1" stop-color="#5a3518"/>
+    </linearGradient>
+    <!-- Vulkan: linke Flanke hell, rechte dunkel -->
+    <linearGradient id="cone" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a08a72"/>
+      <stop offset="0.48" stop-color="#7a6653"/>
+      <stop offset="0.52" stop-color="#5c4b3c"/>
+      <stop offset="1" stop-color="#3a2e25"/>
+    </linearGradient>
+    <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff176"/>
+      <stop offset="0.25" stop-color="#fdb022"/>
+      <stop offset="0.7" stop-color="#f4511e"/>
+      <stop offset="1" stop-color="#b71c1c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffb74d" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ff7043" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="puff" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#d9d3ca"/>
+      <stop offset="1" stop-color="#8f877d"/>
+    </radialGradient>
+    <clipPath id="lower"><rect x="0" y="300" width="512" height="212"/></clipPath>
+    <clipPath id="sphere"><circle cx="256" cy="300" r="190"/></clipPath>
+  </defs>
+
+  <!-- Rauch: einzeln schattierte Wolken -->
+  <g fill="url(#puff)">
+    <circle cx="300" cy="132" r="20"/>
+    <circle cx="266" cy="120" r="28"/>
+    <circle cx="296" cy="96" r="32"/>
+    <circle cx="332" cy="72" r="28"/>
+    <circle cx="358" cy="48" r="20"/>
+    <circle cx="318" cy="110" r="22"/>
+  </g>
+
+  <!-- Halbkugel -->
+  <g clip-path="url(#lower)">
+    <circle cx="256" cy="300" r="190" fill="url(#ocean)"/>
+    <g clip-path="url(#sphere)" fill="url(#land)">
+      <!-- Amerika-artig links, gebogen der Kugel folgend -->
+      <path d="M70 300 Q104 318 132 312 Q160 330 154 362 Q140 392 156 424 Q170 452 150 490 L40 490 L40 300 Z"/>
+      <!-- Afrika-artig in der Mitte -->
+      <path d="M232 312 Q276 300 314 318 Q344 334 340 368 Q332 398 304 418 Q290 446 276 476 Q262 440 264 404 Q244 380 234 350 Q224 326 232 312 Z"/>
+      <!-- Inseln -->
+      <path d="M380 336 Q404 330 414 350 Q404 370 386 362 Q374 350 380 336 Z"/>
+      <path d="M376 404 Q394 398 404 412 Q394 428 380 420 Z"/>
+      <path d="M196 432 Q212 428 216 442 Q206 452 196 446 Z"/>
+    </g>
+    <!-- Breitenkreise für Rundung -->
+    <g clip-path="url(#sphere)" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2">
+      <ellipse cx="256" cy="360" rx="180" ry="30"/>
+      <ellipse cx="256" cy="420" rx="140" ry="22"/>
+      <ellipse cx="256" cy="300" rx="80" ry="190"/>
+    </g>
+    <!-- Kugelschatten + Glanzlicht -->
+    <circle cx="256" cy="300" r="190" fill="url(#shade)"/>
+    <path d="M110 360 Q130 430 190 466" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Schnittfläche: Erdkruste als Rand, Wiese oben -->
+  <ellipse cx="256" cy="306" rx="190" ry="44" fill="url(#crust)"/>
+  <ellipse cx="256" cy="298" rx="190" ry="44" fill="url(#ground)"/>
+  <ellipse cx="256" cy="298" rx="190" ry="44" fill="none" stroke="#2f4a17" stroke-opacity="0.35" stroke-width="3"/>
+
+  <!-- Lavaglut hinter dem Krater -->
+  <circle cx="256" cy="150" r="70" fill="url(#glow)"/>
+
+  <!-- Vulkan -->
+  <path d="M120 306 Q150 290 170 250 L224 152 Q256 138 288 152 L342 250 Q362 290 392 306 Q256 340 120 306 Z" fill="url(#cone)"/>
+  <!-- Erosionsrinnen -->
+  <g fill="none" stroke="#2e241c" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round">
+    <path d="M236 172 Q214 232 196 300"/>
+    <path d="M276 172 Q300 236 322 302"/>
+    <path d="M292 190 Q328 250 360 298"/>
+  </g>
+  <g fill="none" stroke="#d8c4a8" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round">
+    <path d="M226 168 Q196 226 166 286"/>
+    <path d="M246 178 Q236 236 232 312"/>
+  </g>
+  <!-- Krater -->
+  <ellipse cx="256" cy="152" rx="32" ry="9" fill="#2a1f18"/>
+  <ellipse cx="256" cy="154" rx="24" ry="6" fill="url(#lava)"/>
+
+  <!-- Lavaströme -->
+  <path d="M232 154 Q240 170 232 196 Q226 220 214 236 Q210 246 218 244 Q232 226 240 204 Q246 184 248 160 Z" fill="url(#lava)"/>
+  <path d="M262 156 Q266 186 262 214 Q258 240 262 266 Q266 272 270 264 Q274 236 274 208 Q276 180 272 156 Z" fill="url(#lava)"/>
+  <path d="M278 154 Q290 172 300 196 Q308 214 302 228 Q308 232 312 222 Q318 200 304 176 Q294 160 286 152 Z" fill="url(#lava)"/>
+  <!-- Funken -->
+  <g fill="#ffd54f">
+    <circle cx="234" cy="128" r="4"/>
+    <circle cx="278" cy="122" r="3.5"/>
+    <circle cx="250" cy="112" r="3"/>
+    <circle cx="222" cy="140" r="2.5"/>
+  </g>
+
+  <!-- Palmen auf der Wiese -->
+  <g id="palm" stroke-linecap="round">
+    <path d="M110 300 Q104 270 114 244" fill="none" stroke="#6b4423" stroke-width="7"/>
+    <path d="M110 300 Q104 270 114 244" fill="none" stroke="#9c6a3c" stroke-width="2.5" stroke-dasharray="3 5"/>
+    <g fill="#2f7d32">
+      <path d="M114 244 Q90 228 72 244 Q92 236 114 248 Z"/>
+      <path d="M114 244 Q100 222 84 222 Q102 230 112 248 Z"/>
+      <path d="M114 244 Q130 220 150 228 Q130 232 116 248 Z"/>
+      <path d="M114 244 Q138 238 152 256 Q132 246 114 250 Z"/>
+    </g>
+    <g fill="#5fb85f">
+      <path d="M114 244 Q100 222 84 222 Q98 228 112 246 Z"/>
+      <path d="M114 244 Q130 220 150 228 Q132 228 116 246 Z"/>
+    </g>
+  </g>
+  <use href="#palm" transform="translate(481 62) scale(-0.78 0.78)"/>
+  <!-- Büsche -->
+  <g fill="#3f7d2a">
+    <ellipse cx="150" cy="316" rx="16" ry="8"/>
+    <ellipse cx="360" cy="320" rx="14" ry="7"/>
+    <ellipse cx="300" cy="330" rx="10" ry="5"/>
+  </g>
+</svg>
