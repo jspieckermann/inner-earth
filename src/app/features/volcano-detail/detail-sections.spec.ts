@@ -277,5 +277,24 @@ describe('detail page sections', () => {
         expect(text(fixture)).toContain(expected);
       }
     });
+
+    it('links the license text when the source names one', async () => {
+      const sources = [
+        {
+          title: { de: 'Kopfbild: X', en: 'Header image: X' },
+          publisher: { de: 'Jane Doe', en: 'Jane Doe' },
+          url: 'https://commons.wikimedia.org/wiki/File:X.jpg',
+          license: { de: 'CC BY-SA 4.0 – zugeschnitten', en: 'CC BY-SA 4.0 – cropped' },
+          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          role: 'image' as const,
+        },
+      ];
+      const fixture = await render(DetailSources, { ...inputs, sources });
+      const link = (fixture.nativeElement as HTMLElement).querySelector('a[href*="creativecommons.org"]')!;
+      expect(link.textContent).toContain('CC BY-SA 4.0 – zugeschnitten');
+      expect(link.textContent).toContain('öffnet in neuem Tab');
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer license');
+    });
   });
 });

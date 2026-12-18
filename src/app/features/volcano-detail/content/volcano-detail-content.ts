@@ -170,6 +170,8 @@ export interface DetailSource {
   readonly publisher: Localized;
   readonly url?: string;
   readonly license?: Localized;
+  /** Link zum Lizenztext, z. B. bei CC-Lizenzen (Pflicht der Namensnennung). */
+  readonly licenseUrl?: string;
   readonly role?: DetailSourceRole;
 }
 

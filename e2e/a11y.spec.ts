@@ -7,8 +7,8 @@ const PAGES = [
   '/knowledge',
   '/discover',
   '/settings',
-  '/volcano/vesuvius',
-  '/volcano/santorini',
+  // Fertige Detailseiten prüft der datengetriebene Test in volcano-detail.spec.ts.
+  '/volcano/fuji',
   '/gibt-es-nicht',
 ];
 

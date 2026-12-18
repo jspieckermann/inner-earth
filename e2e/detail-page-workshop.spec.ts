@@ -18,25 +18,21 @@ async function previewLink(page: Page, name: string): Promise<Locator> {
   return card.getByRole('link', { name: /^Mehr erfahren/ });
 }
 
-// Mit nur einer fertigen Seite (Santorin) lässt sich „Neue Seite wird sichtbar“ am Ergebnis prüfen: Hervorhebung,
-// „Mehr erfahren“ und Detailseite folgen gemeinsam der Liste; der Vesuv (Startauswahl) steht nicht darauf.
+// Hervorhebung, „Mehr erfahren“ und Detailseite folgen gemeinsam der Liste fertiger Seiten: Der Vesuv steht darauf,
+// der Fuji (Startauswahl) nicht. Dass jede Seite der Liste lädt, prüft der datengetriebene Test in volcano-detail.spec.ts.
 test.describe('Fertige Detailseite', () => {
   test('Neue Seite wird sichtbar; Startauswahl ohne fertige Seite', async ({ page }) => {
-    // Bekannteste Vulkane: Santorin und Vesuv liegen als einzelne Marker auf der Karte.
+    // Bekannteste Vulkane: Vesuv und Fuji liegen als einzelne Marker auf der Karte.
     await openMap(page, { reduceMotion: true, allVolcanoes: false });
-    const santorini = await symbolEmphasis(marker(page, 'Santorin'));
     const vesuvius = await symbolEmphasis(marker(page, 'Vesuv'));
-    expect(santorini.size).toBeGreaterThan(vesuvius.size);
-    expect(santorini.stroke).toBeGreaterThan(vesuvius.stroke);
+    const fuji = await symbolEmphasis(marker(page, 'Fuji'));
+    expect(vesuvius.size).toBeGreaterThan(fuji.size);
+    expect(vesuvius.stroke).toBeGreaterThan(fuji.stroke);
 
-    await expect(await previewLink(page, 'Vesuv')).toHaveCount(0);
-    await expect(await previewLink(page, 'Santorin')).toHaveAttribute('href', /\/volcano\/santorini$/);
+    await expect(await previewLink(page, 'Vesuv')).toHaveAttribute('href', /\/volcano\/vesuvius$/);
+    await expect(await previewLink(page, 'Fuji')).toHaveCount(0);
 
-    await page.goto('/volcano/santorini');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santorin');
-    await expect(page.getByText('Dieser Bereich entsteht gerade.')).toHaveCount(0);
-
-    await page.goto('/volcano/vesuvius');
+    await page.goto('/volcano/fuji');
     await expect(page.getByText('Dieser Bereich entsteht gerade.')).toBeVisible();
   });
 });

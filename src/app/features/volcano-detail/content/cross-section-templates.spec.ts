@@ -58,7 +58,10 @@ describe('crossSectionFromTemplate', () => {
     expect(coastal.parts.find((p) => p.id === 'sea')?.shape.d).toBe(
       'M0 170L0 250L60 232L120 200L150 170Z M912 170L940 196L960 210L960 170Z',
     );
-    expect(coastal.labels.map((l) => l.text.de)).toContain('Meeresspiegel');
+    expect(coastal.labels.find((l) => l.text.de === 'Meeresspiegel')?.x).toBe(20);
+    // Liegt das Wasser nur in der Caldera, steht die Beschriftung über ihr statt auf der Calderawand.
+    const inland = crossSectionFromTemplate('caldera', { title, seaLevel: 290 / 440 });
+    expect(inland.labels.find((l) => l.text.de === 'Meeresspiegel')?.x).toBeGreaterThan(300);
 
     const dry = crossSectionFromTemplate('caldera', { title });
     expect(dry.seaLevelY).toBeUndefined();

@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { checkLicense, cropBox, imageMeta, imageModule, parseFocus, plainText } from './commons-image.mjs';
+import { checkLicense, cropBox, imageMeta, imageModule, licenseTexts, parseFocus, plainText } from './commons-image.mjs';
 
 describe('checkLicense', () => {
   it('accepts public domain, CC0, CC BY and CC BY-SA', () => {
     assert.deepEqual(checkLicense('Public domain'), { de: 'gemeinfrei', en: 'public domain' });
     assert.deepEqual(checkLicense('PD-USGov-NASA'), { de: 'gemeinfrei', en: 'public domain' });
-    assert.deepEqual(checkLicense('CC0'), { de: 'CC0 1.0', en: 'CC0 1.0' });
-    assert.deepEqual(checkLicense('CC BY 2.0'), { de: 'CC BY 2.0', en: 'CC BY 2.0' });
-    assert.deepEqual(checkLicense('CC BY-SA 4.0'), { de: 'CC BY-SA 4.0', en: 'CC BY-SA 4.0' });
-    assert.deepEqual(checkLicense('CC BY-SA 3.0 de'), { de: 'CC BY-SA 3.0', en: 'CC BY-SA 3.0' });
+    assert.deepEqual(checkLicense('CC0'), { de: 'CC0 1.0', en: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' });
+    const by = { url: 'https://creativecommons.org/licenses/by/2.0/', attribution: true, shareAlike: false };
+    assert.deepEqual(checkLicense('CC BY 2.0'), { de: 'CC BY 2.0', en: 'CC BY 2.0', ...by });
+    const bySa = { url: 'https://creativecommons.org/licenses/by-sa/4.0/', attribution: true, shareAlike: true };
+    assert.deepEqual(checkLicense('CC BY-SA 4.0'), { de: 'CC BY-SA 4.0', en: 'CC BY-SA 4.0', ...bySa });
+    assert.equal(checkLicense('CC BY-SA 3.0 de').url, 'https://creativecommons.org/licenses/by-sa/3.0/');
   });
 
   it('rejects every other or unknown licence', () => {
@@ -55,7 +57,7 @@ describe('imageMeta', () => {
   it('prepares author, licence and title', () => {
     const meta = imageMeta(info, 'File:X.jpg');
     assert.equal(meta.artist, 'Jane Doe');
-    assert.deepEqual(meta.license, { de: 'CC BY-SA 4.0', en: 'CC BY-SA 4.0' });
+    assert.equal(meta.license.en, 'CC BY-SA 4.0');
     assert.equal(meta.title, 'Mount X at dawn');
     assert.equal(meta.pageUrl, info.descriptionurl);
   });
@@ -68,6 +70,24 @@ describe('imageMeta', () => {
     const pd = imageMeta(with_({ Artist: undefined, LicenseShortName: { value: 'Public domain' }, ObjectName: undefined }), 'File:Mount_X.jpg');
     assert.equal(pd.artist, 'unbekannt');
     assert.equal(pd.title, 'Mount_X');
+  });
+});
+
+describe('licenseTexts', () => {
+  it('notes the crop for CC BY and the share-alike licence of the adaptation for CC BY-SA', () => {
+    assert.deepEqual(licenseTexts(checkLicense('CC BY-SA 4.0')), {
+      credit: { de: 'CC BY-SA 4.0, zugeschnitten', en: 'CC BY-SA 4.0, cropped' },
+      source: {
+        de: 'CC BY-SA 4.0 – Ausschnitt und Größe von Inside Earth angepasst; Bearbeitung ebenfalls unter CC BY-SA 4.0',
+        en: 'CC BY-SA 4.0 – cropped and resized by Inside Earth; adaptation also under CC BY-SA 4.0',
+      },
+    });
+    assert.equal(licenseTexts(checkLicense('CC BY 2.0')).source.en, 'CC BY 2.0 – cropped and resized by Inside Earth');
+  });
+
+  it('adds nothing for public domain and CC0', () => {
+    assert.deepEqual(licenseTexts(checkLicense('Public domain')).credit, { de: 'gemeinfrei', en: 'public domain' });
+    assert.deepEqual(licenseTexts(checkLicense('CC0')).source, { de: 'CC0 1.0', en: 'CC0 1.0' });
   });
 });
 
@@ -86,7 +106,8 @@ describe('imageModule', () => {
     const module = imageModule('la-palma', meta, { width: 1600, height: 1067 });
     assert.match(module, /export const LA_PALMA_IMAGE: Omit<DetailImage, 'alt'> = \{/);
     assert.match(module, /basePath: 'images\/volcanoes\/la-palma\/header'/);
-    assert.match(module, /credit: \{ de: 'O\\'Neil, CC BY 4.0', en: 'O\\'Neil, CC BY 4.0' \}/);
-    assert.match(module, /license: \{ de: 'CC BY 4.0', en: 'CC BY 4.0' \},\n {2}role: 'image',/);
+    assert.match(module, /credit: \{ de: 'O\\'Neil, CC BY 4.0, zugeschnitten', en: 'O\\'Neil, CC BY 4.0, cropped' \}/);
+    assert.match(module, /license: \{ de: 'CC BY 4.0 – Ausschnitt [^']*', en: 'CC BY 4.0 – cropped and resized by Inside Earth' \},/);
+    assert.match(module, /licenseUrl: 'https:\/\/creativecommons.org\/licenses\/by\/4.0\/',\n {2}role: 'image',/);
   });
 });

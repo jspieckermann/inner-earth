@@ -130,6 +130,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'caldera',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 1538 },
+    summary: {
+      de: 'Riesiger Vulkankessel am Golf von Neapel, teils unter Häusern, teils unter dem Meer. Sein Boden hebt und senkt sich spürbar.',
+      en: 'A huge volcanic basin on the Gulf of Naples, partly beneath houses, partly beneath the sea. Its ground noticeably rises and falls.',
+    },
   },
   {
     id: 'reykjanes',

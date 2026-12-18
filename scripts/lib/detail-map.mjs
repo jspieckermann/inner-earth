@@ -97,7 +97,10 @@ export function boundaryLines(plates, map, project) {
     .filter(({ points }) => points.some(inView));
 }
 
-/** Dreiecke entlang der Linie, Spitze zur oberen Platte. */
+/**
+ * Dreiecke entlang der Linie, Spitze zur oberen Platte. `side` ist 'north' oder 'south' oder ein Punkt [x, y] auf der
+ * oberen Platte; mit einem Punkt zeigt jeder Abschnitt zu ihm hin, auch wo die Linie nach Norden oder Süden dreht.
+ */
 export function teeth(points, side) {
   let d = '';
   let carry = 0;
@@ -106,7 +109,10 @@ export function teeth(points, side) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const [ux, uy] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
     let [nx, ny] = [uy, -ux];
-    if ((side === 'north' && ny > 0) || (side === 'south' && ny < 0)) [nx, ny] = [-nx, -ny];
+    const away = Array.isArray(side)
+      ? nx * (side[0] - (a[0] + b[0]) / 2) + ny * (side[1] - (a[1] + b[1]) / 2) < 0
+      : (side === 'north' && ny > 0) || (side === 'south' && ny < 0);
+    if (away) [nx, ny] = [-nx, -ny];
     for (let t = TOOTH_SPACING - carry; t < length; t += TOOTH_SPACING) {
       const [cx, cy] = [a[0] + ux * t, a[1] + uy * t];
       const half = TOOTH_SIZE * 0.6;
@@ -156,7 +162,11 @@ export function mapVolcanoIds(map, knownIds) {
   for (const key of ['id', 'west', 'east', 'north', 'width', 'height', 'refLat']) {
     if (map[key] === undefined) throw new Error(`Karte ${map.id ?? '?'}: ${key} fehlt`);
   }
-  if (map.subduction && !map.subduction.near) throw new Error(`Karte ${map.id}: subduction.near fehlt`);
+  const s = map.subduction;
+  if (s && !s.near) throw new Error(`Karte ${map.id}: subduction.near fehlt`);
+  if (s && !s.upperPlate && !['north', 'south'].includes(s.teethSide)) {
+    throw new Error(`Karte ${map.id}: subduction.teethSide ('north' | 'south') oder upperPlate fehlt`);
+  }
   const ids = [...new Set([...(map.arc ?? []), ...(map.volcanoes ?? []), map.id])];
   const unknown = ids.filter((id) => !knownIds.has(id));
   if (unknown.length > 0) throw new Error(`Karte ${map.id}: unbekannte Vulkan-Kennung ${unknown.join(', ')}`);
@@ -176,7 +186,7 @@ export function buildMapGeo(map, { land, plates, volcanoData }) {
     land: landPath(land, map, project),
     graticule: graticule(map, project),
     ...(subduction && {
-      subduction: { line: line(subduction.points), teeth: teeth(subduction.points, map.subduction.teethSide) },
+      subduction: { line: line(subduction.points), teeth: teeth(subduction.points, map.subduction.upperPlate ? project(map.subduction.upperPlate) : map.subduction.teethSide) },
     }),
     boundaries: boundaries.filter((b) => b !== subduction).map((b) => line(b.points)).join(''),
     ...(map.arc?.length > 1 && { arc: arcPath(map.arc.map((id) => volcanoes[id])) }),

@@ -613,11 +613,10 @@ export function crossSectionFromTemplate(
   checkOptions(template, options, [...templateParts.map((p) => p.id), ...(options.extraParts ?? []).map((e) => e.part.id)]);
 
   const water = new Map<string, string[]>();
-  if (seaY !== undefined) {
-    for (const run of submerged(geometry.surface, seaY)) {
-      const id = waterOf(run);
-      if (id) water.set(id, [...(water.get(id) ?? []), path(run)]);
-    }
+  const runs = seaY === undefined ? [] : submerged(geometry.surface, seaY);
+  for (const run of runs) {
+    const id = waterOf(run);
+    if (id) water.set(id, [...(water.get(id) ?? []), path(run)]);
   }
 
   const omit = new Set(options.omit ?? []);
@@ -639,13 +638,11 @@ export function crossSectionFromTemplate(
     labels.push({ x: 20, y: 34, text: options.sides.west, tone: 'land' });
     labels.push({ x: 940, y: 34, text: options.sides.east, tone: 'land', anchor: 'end' });
   }
-  if (seaY !== undefined)
-    labels.push({
-      x: 20,
-      y: seaY - 10,
-      text: { de: 'Meeresspiegel', en: 'Sea level' },
-      tone: 'muted',
-    });
+  // Beschriftung über der ersten Wasserfläche, damit sie nicht auf Gestein liegt (z. B. Caldera im Landesinneren).
+  if (seaY !== undefined) {
+    const seaLabelX = runs.length > 0 && runs[0][0][0] > 20 ? r(runs[0][0][0] + 8) : 20;
+    labels.push({ x: seaLabelX, y: seaY - 10, text: { de: 'Meeresspiegel', en: 'Sea level' }, tone: 'muted' });
+  }
   labels.push(NOTE);
 
   return {

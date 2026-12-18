@@ -55,7 +55,7 @@ test.describe('Vorschau-Karte öffnen', () => {
 });
 
 test.describe('Inhalt der Vorschau-Karte', () => {
-  test('Steckbrief des Vesuv; Startauswahl ohne fertige Seite', async ({ page }) => {
+  test('Steckbrief des Vesuv; Zur Detailseite des Vesuv', async ({ page }) => {
     await openAtVesuvius(page);
     await openByKeyboard(page, 'Vesuv');
     const card = preview(page, 'Vesuv');
@@ -64,8 +64,24 @@ test.describe('Inhalt der Vorschau-Karte', () => {
       await expect(card.getByText(text)).toBeVisible();
     }
     await expect(card.locator('svg circle').first()).toBeVisible();
-    // Der Vesuv gehört zur Startauswahl, seine Detailseite ist aber noch nicht fertig.
-    await expect(card.getByRole('link', { name: /^Mehr erfahren/ })).toHaveCount(0);
+
+    await card.getByRole('link', { name: /^Mehr erfahren/ }).click();
+    await expect(page).toHaveURL(/\/volcano\/vesuvius$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vesuv');
+  });
+
+  test('Vulkan ohne Detailseite; Startauswahl ohne fertige Seite', async ({ page }) => {
+    // Bekannteste Vulkane: Ararat (Top 50) und Fuji (Startauswahl) liegen als einzelne Marker auf der Karte.
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
+    for (const { name, facts } of [
+      { name: 'Ararat', facts: ['Türkei', 'Schichtvulkan', '5.165 m', 'Schlummernd', '1840'] },
+      { name: 'Fuji', facts: ['Japan', 'Schichtvulkan', '3.776 m', 'Schlummernd', '1707'] },
+    ]) {
+      await openByKeyboard(page, name);
+      const card = preview(page, name);
+      for (const text of facts) await expect(card.getByText(text)).toBeVisible();
+      await expect(card.getByRole('link', { name: /^Mehr erfahren/ })).toHaveCount(0);
+    }
   });
 
   test('Zur Detailseite', async ({ page }) => {
@@ -77,17 +93,9 @@ test.describe('Inhalt der Vorschau-Karte', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santorin');
   });
 
-  test('Vulkan ohne Detailseite; Unterseevulkan', async ({ page }) => {
+  test('Unterseevulkan', async ({ page }) => {
     await openAtVesuvius(page);
     await zoomInAt(page, marker(page, 'Vesuv'), 7);
-
-    // Campi Flegrei: Kurz-Steckbrief eines Vulkans außerhalb der Startauswahl, ohne „Mehr erfahren“.
-    await openByKeyboard(page, 'Campi Flegrei');
-    const flegrei = preview(page, 'Campi Flegrei');
-    for (const text of ['Italien', 'Caldera', '458 m', 'Schlummernd', '1538']) {
-      await expect(flegrei.getByText(text)).toBeVisible();
-    }
-    await expect(flegrei.getByRole('link', { name: /^Mehr erfahren/ })).toHaveCount(0);
 
     // Marsili: Unterseevulkan im Tyrrhenischen Meer, Gipfel 779 m unter dem Meeresspiegel.
     await openByKeyboard(page, 'Marsili');

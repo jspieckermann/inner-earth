@@ -7,6 +7,7 @@ import { VOLCANOES } from '../../core/volcanoes/volcanoes';
 import { VolcanoPreview } from './volcano-preview';
 
 const vesuvius = VOLCANOES.find((v) => v.id === 'vesuvius')!;
+const fuji = VOLCANOES.find((v) => v.id === 'fuji')!;
 const santorini = TOP_VOLCANOES.find((v) => v.id === 'santorini')!;
 const kolumbo: Volcano = {
   id: 'kolumbo',
@@ -33,7 +34,7 @@ describe('VolcanoPreview', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('shows the short profile as a named region, without a link while the detail page is not finished', async () => {
+  it('shows the short profile as a named region', async () => {
     const { el } = await render();
     const section = el.querySelector('section');
     expect(section?.getAttribute('aria-labelledby')).toBe('volcano-preview-title');
@@ -42,8 +43,18 @@ describe('VolcanoPreview', () => {
     for (const part of ['Italien', 'Schichtvulkan', '1.281 m', 'Schlummernd', 'kann jederzeit erwachen', '1944']) {
       expect(text).toContain(part);
     }
-    expect(el.querySelector('a')).toBeNull();
     expect(el.querySelector('app-volcano-symbol svg')?.getAttribute('class')).toBe('status-dozing');
+  });
+
+  it('links to the finished detail page of Vesuvius', async () => {
+    const { el } = await render(vesuvius);
+    expect(el.querySelector('a')?.getAttribute('href')).toBe('/volcano/vesuvius');
+  });
+
+  it('has no link while the detail page is not finished', async () => {
+    const { el } = await render(fuji);
+    expect(el.querySelector('#volcano-preview-title')?.textContent?.trim()).toBe('Fuji');
+    expect(el.querySelector('a')).toBeNull();
   });
 
   it('links to a finished detail page', async () => {

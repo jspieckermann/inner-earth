@@ -8,16 +8,20 @@ export const WIDTHS = [800, 1600];
 
 /**
  * Prüft die Lizenz (Commons `LicenseShortName`) gegen die zugelassenen freien Lizenzen und liefert ihre Bezeichnung
- * auf Deutsch und Englisch. Wirft bei jeder anderen oder unbekannten Lizenz.
+ * auf Deutsch und Englisch, bei CC-Lizenzen dazu den Link zum Lizenztext (`url`) und ob Namensnennung (`attribution`)
+ * und Weitergabe unter gleichen Bedingungen (`shareAlike`) verlangt sind. Wirft bei jeder anderen oder unbekannten
+ * Lizenz.
  */
 export function checkLicense(shortName) {
   const name = (shortName ?? '').trim();
   if (/^(public domain|pd\b|pd-)/i.test(name)) return { de: 'gemeinfrei', en: 'public domain' };
-  if (/^cc0\b/i.test(name)) return { de: 'CC0 1.0', en: 'CC0 1.0' };
+  if (/^cc0\b/i.test(name)) return { de: 'CC0 1.0', en: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' };
   const cc = name.match(/^cc[ -]by(-sa)?[ -](\d\.\d)(?:\s+\w+)?$/i);
   if (cc) {
-    const label = `CC BY${cc[1] ? '-SA' : ''} ${cc[2]}`;
-    return { de: label, en: label };
+    const shareAlike = Boolean(cc[1]);
+    const label = `CC BY${shareAlike ? '-SA' : ''} ${cc[2]}`;
+    const url = `https://creativecommons.org/licenses/by${shareAlike ? '-sa' : ''}/${cc[2]}/`;
+    return { de: label, en: label, url, attribution: true, shareAlike };
   }
   throw new Error(`Lizenz nicht zugelassen: ${name || 'unbekannt'} (erlaubt: gemeinfrei, CC0, CC BY, CC BY-SA)`);
 }
@@ -65,7 +69,7 @@ export function imageMeta(info, fileTitle) {
   const meta = info.extmetadata ?? {};
   const license = checkLicense(meta.LicenseShortName?.value);
   const artist = plainText(meta.Artist?.value);
-  if (!artist && license.en.startsWith('CC BY')) throw new Error(`Urheber fehlt bei ${license.en}`);
+  if (!artist && license.attribution) throw new Error(`Urheber fehlt bei ${license.en}`);
   if (info.width < WIDTHS.at(-1)) throw new Error(`Bild zu klein: ${info.width} px breit, mindestens ${WIDTHS.at(-1)} px`);
   return {
     title: plainText(meta.ObjectName?.value) || fileTitle.replace(/^File:/, '').replace(/\.\w+$/, ''),
@@ -81,10 +85,31 @@ export function imageMeta(info, fileTitle) {
 const quote = (text) => `'${String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const localized = ({ de, en }) => `{ de: ${quote(de)}, en: ${quote(en)} }`;
 
+/**
+ * Lizenzangaben für Bildnachweis und Quelleneintrag. Verlangt die Lizenz Namensnennung (CC BY, CC BY-SA), nennen
+ * beide den Zuschnitt (CC 4.0 Abschnitt 3(a)(1)(B)); bei CC BY-SA steht dazu, dass die Bearbeitung unter derselben
+ * Lizenz steht (Abschnitt 3(b)).
+ */
+export function licenseTexts(license) {
+  if (!license.attribution) return { credit: { de: license.de, en: license.en }, source: { de: license.de, en: license.en } };
+  const shareAlike = license.shareAlike
+    ? { de: `; Bearbeitung ebenfalls unter ${license.de}`, en: `; adaptation also under ${license.en}` }
+    : { de: '', en: '' };
+  return {
+    credit: { de: `${license.de}, zugeschnitten`, en: `${license.en}, cropped` },
+    source: {
+      de: `${license.de} – Ausschnitt und Größe von Inside Earth angepasst${shareAlike.de}`,
+      en: `${license.en} – cropped and resized by Inside Earth${shareAlike.en}`,
+    },
+  };
+}
+
 /** Inhalt der erzeugten TypeScript-Datei: Bilddaten ohne Alternativtext und fertiger Quelleneintrag. */
 export function imageModule(id, meta, size) {
   const name = id.toUpperCase().replace(/-/g, '_');
-  const credit = { de: `${meta.artist}, ${meta.license.de}`, en: `${meta.artist}, ${meta.license.en}` };
+  const texts = licenseTexts(meta.license);
+  const credit = { de: `${meta.artist}, ${texts.credit.de}`, en: `${meta.artist}, ${texts.credit.en}` };
+  const licenseUrl = meta.license.url ? `\n  licenseUrl: ${quote(meta.license.url)},` : '';
   return `// Erzeugt von scripts/prepare-detail-image.mjs – nicht von Hand ändern. Den Alternativtext schreibt die Redaktion
 // in der Detailseite (image: { ...${name}_IMAGE, alt: { de: …, en: … } }).
 import type { DetailImage, DetailSource } from './volcano-detail-content';
@@ -100,7 +125,7 @@ export const ${name}_IMAGE_SOURCE: DetailSource = {
   title: ${localized({ de: `Kopfbild: ${meta.title}`, en: `Header image: ${meta.title}` })},
   publisher: ${localized({ de: meta.artist, en: meta.artist })},
   url: ${quote(meta.pageUrl)},
-  license: ${localized(meta.license)},
+  license: ${localized(texts.source)},${licenseUrl}
   role: 'image',
 };
 `;

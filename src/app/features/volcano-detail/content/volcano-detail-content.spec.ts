@@ -9,9 +9,9 @@ const findVolcano = (id: string) => TOP_VOLCANOES.find((v) => v.id === id);
 describe('detail page content', () => {
   const entries = Object.entries(DETAIL_CONTENT);
 
-  it('lists Santorini as the first finished detail page and nothing for other volcanoes yet', () => {
-    expect(entries.map(([id]) => id)).toEqual(['santorini']);
-    expect(hasDetailContent('vesuvius')).toBe(false);
+  it('lists Santorini among the finished detail pages and nothing for volcanoes without one', () => {
+    expect(entries.map(([id]) => id)).toContain('santorini');
+    expect(hasDetailContent('fuji')).toBe(false);
     expect(hasDetailContent('toString')).toBe(false);
   });
 

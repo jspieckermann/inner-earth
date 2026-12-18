@@ -61,15 +61,15 @@ test.describe('Vulkan-Marker', () => {
   });
 
   test('Vulkan mit Detailseite hervorgehoben', async ({ page }) => {
-    // Bekannteste Vulkane: Santorin, Vesuv und Ätna liegen in der Weltansicht als einzelne Marker auf der Karte.
+    // Bekannteste Vulkane: Santorin, Vesuv und Fuji liegen als einzelne Marker auf der Karte.
     await openMap(page, { reduceMotion: true, allVolcanoes: false });
-    const santorini = await symbolEmphasis(marker(page, 'Santorin'));
     const vesuvius = await symbolEmphasis(marker(page, 'Vesuv'));
-    const etna = await symbolEmphasis(marker(page, 'Ätna'));
-    // Santorin (Detailseite fertig) ist größer und kräftiger umrandet; der Vesuv (Startauswahl) bleibt gewöhnlich.
-    expect(santorini.size).toBeGreaterThan(vesuvius.size);
-    expect(santorini.stroke).toBeGreaterThan(vesuvius.stroke);
-    expect(vesuvius).toEqual(etna);
+    const fuji = await symbolEmphasis(marker(page, 'Fuji'));
+    // Der Vesuv (Detailseite fertig) ist größer und kräftiger umrandet; der Fuji (Startauswahl) bleibt gewöhnlich.
+    expect(vesuvius.size).toBeGreaterThan(fuji.size);
+    expect(vesuvius.stroke).toBeGreaterThan(fuji.stroke);
+    // Santorin (ebenfalls fertig, gleicher Status) ist genauso hervorgehoben.
+    expect(await symbolEmphasis(marker(page, 'Santorin'))).toEqual(vesuvius);
   });
 
   test('Rückseite des Globus', async ({ page }) => {

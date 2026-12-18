@@ -6,6 +6,10 @@ import type { VolcanoDetailContent } from './volcano-detail-content';
  */
 export const DETAIL_CONTENT: Readonly<Record<string, () => Promise<VolcanoDetailContent>>> = {
   santorini: () => import('./santorini').then((m) => m.SANTORINI),
+  vesuvius: () => import('./vesuvius').then((m) => m.VESUVIUS),
+  'campi-flegrei': () => import('./campi-flegrei').then((m) => m.CAMPI_FLEGREI),
+  etna: () => import('./etna').then((m) => m.ETNA),
+  stromboli: () => import('./stromboli').then((m) => m.STROMBOLI),
 };
 
 export function hasDetailContent(id: string): boolean {

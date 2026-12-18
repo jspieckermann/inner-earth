@@ -228,8 +228,8 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
     status: 'active',
     lastEruption: { kind: 'ongoing' },
     summary: {
-      de: 'Der „Leuchtturm des Mittelmeers“ wirft seit weit über tausend Jahren alle paar Minuten glühende Lavafetzen aus.',
-      en: 'The “Lighthouse of the Mediterranean” has been tossing out glowing lava every few minutes for well over a thousand years.',
+      de: 'Der „Leuchtturm des Mittelmeers“ wirft seit weit über tausend Jahren mehrmals pro Stunde glühende Lavafetzen aus.',
+      en: 'The “Lighthouse of the Mediterranean” has been tossing out glowing lava several times an hour for well over a thousand years.',
     },
   },
   {

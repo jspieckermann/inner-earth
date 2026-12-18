@@ -231,7 +231,9 @@ test.describe('Laden der Ebenendaten', () => {
     await page.route(LAYER_DATA, (route) => route.fulfill({ status: 503, body: '' }));
     await openMap(page, { allVolcanoes: false });
     await openPanel(page);
-    await layerSwitch(page, 'Tektonische Platten').check();
+    // click statt check: Der Schalter springt nach dem Fehler sofort zurück,
+    // check() würde das als „Zustand nicht geändert“ melden.
+    await layerSwitch(page, 'Tektonische Platten').click();
     await expect(layerStatus(page)).toHaveText('Die Ebene kann im Moment nicht angezeigt werden.');
     await expectAllOff(page);
     await expect(worldMap(page).locator('.map-label')).toHaveCount(0);

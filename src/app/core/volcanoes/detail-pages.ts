@@ -3,7 +3,13 @@
  * Vorschau-Karte und die Detailseite selbst; ein Test sichert ab, dass jede Kennung hier genau einen Inhalt in
  * `features/volcano-detail/content` hat und umgekehrt.
  */
-export const DETAIL_PAGE_IDS: ReadonlySet<string> = new Set(['santorini']);
+export const DETAIL_PAGE_IDS: ReadonlySet<string> = new Set([
+  'santorini',
+  'vesuvius',
+  'campi-flegrei',
+  'etna',
+  'stromboli',
+]);
 
 export function hasDetailPage(id: string): boolean {
   return DETAIL_PAGE_IDS.has(id);

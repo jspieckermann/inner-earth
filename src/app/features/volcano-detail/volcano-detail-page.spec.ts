@@ -70,7 +70,7 @@ describe('VolcanoDetailPage', () => {
 
   it('shows the placeholder for volcanoes without a finished page', async () => {
     const pageName = TestBed.inject(PageNameService);
-    const { el } = await open('vesuvius');
+    const { el } = await open('fuji');
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Vulkan-Detailseite');
     expect(el.textContent).toContain('Dieser Bereich entsteht gerade.');
     expect(el.querySelector('a[href="/map"]')?.textContent?.trim()).toBe('Zurück zur Weltkarte');
@@ -89,7 +89,7 @@ describe('VolcanoDetailPage', () => {
   it('switches to the placeholder when the address changes to another volcano', async () => {
     const pageName = TestBed.inject(PageNameService);
     const { fixture, el } = await open('santorini');
-    fixture.componentRef.setInput('id', 'etna');
+    fixture.componentRef.setInput('id', 'fuji');
     await fixture.whenStable();
     expect(el.textContent).toContain('Dieser Bereich entsteht gerade.');
     expect(pageName.name()).toBeUndefined();

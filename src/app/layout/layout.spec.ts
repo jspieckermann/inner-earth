@@ -59,7 +59,7 @@ describe('MainNav', () => {
 
   it('marks no entry on the volcano detail page', async () => {
     const fixture = TestBed.createComponent(NavHost);
-    await TestBed.inject(Router).navigateByUrl('/volcano/vesuvius');
+    await TestBed.inject(Router).navigateByUrl('/volcano/fuji');
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).querySelector('[aria-current]')).toBeNull();
   });

@@ -137,7 +137,7 @@ describe('Routes', () => {
     ['/knowledge', 'Vulkanwissen'],
     ['/discover', 'Entdecken & Spielen'],
     ['/settings', 'Einstellungen'],
-    ['/volcano/vesuvius', 'Vulkan-Detailseite'],
+    ['/volcano/fuji', 'Vulkan-Detailseite'],
     ['/gibt-es-nicht', 'Seite nicht gefunden'],
   ])('loads %s lazily with the heading "%s"', async (url, heading) => {
     const harness = await RouterTestingHarness.create(url);

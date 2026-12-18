@@ -1,4 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
+import { DETAIL_PAGE_IDS } from '../src/app/core/volcanoes/detail-pages';
 import { mainNav, marker, openMap, openOptions, optionsPanel, showAllSwitch } from './support/map';
 
 const SECTIONS_DE = [
@@ -156,7 +158,7 @@ test.describe('Wissens-Brücken, Heute und Quellen', () => {
 
     // Wissens-Brücken: mindestens zwei, die zur Caldera nennt „Vulkantypen“ ohne Link.
     const bridges = page.getByText(/^Mehr verstehen: /);
-    expect(await bridges.count()).toBeGreaterThanOrEqual(2);
+    await expect.poll(() => bridges.count()).toBeGreaterThanOrEqual(2);
     const topic = page.getByText('Thema: Vulkantypen (Artikel folgt)');
     await expect(topic).toBeVisible();
     await expect(topic.getByRole('link')).toHaveCount(0);
@@ -221,15 +223,75 @@ test.describe('Zweisprachiger Inhalt', () => {
 });
 
 test.describe('Detailseite barrierefrei und responsiv', () => {
-  test('Smartphone: kein waagrechtes Scrollen', { tag: '@layout' }, async ({ page }) => {
-    await openSantorini(page);
-    await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
-    await expect(page.getByRole('img', { name: /^Santorin aus der Raumstation/ })).toBeVisible();
-    const overflow = await page.evaluate(() => {
-      const main = document.querySelector('main')!;
-      const doc = document.documentElement;
-      return { doc: doc.scrollWidth - doc.clientWidth, main: main.scrollWidth - main.clientWidth };
-    });
-    expect(overflow).toEqual({ doc: 0, main: 0 });
+  // Datengetrieben über die Liste fertiger Seiten: Jede neue Seite ist ohne neuen Testcode abgedeckt.
+  // Inhaltliche Details prüft die Qualitätsprüfung der Werkstatt (Unit-Tests).
+  // Ein Test je Seite: Seiten laufen parallel, und ein Fehler verdeckt die übrigen Seiten nicht.
+  for (const id of DETAIL_PAGE_IDS) {
+    test(
+      `/volcano/${id}: Direktaufruf, Überschrift, keine Konsolenfehler, axe, kein waagrechtes Scrollen`,
+      { tag: '@layout' },
+      async ({ page }) => {
+        const errors: string[] = [];
+        page.on('console', (msg) => {
+          if (msg.type() === 'error') errors.push(msg.text());
+        });
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.goto(`/volcano/${id}`);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.getByText('Dieser Bereich entsteht gerade.')).toHaveCount(0);
+        await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
+        await expect(page.getByRole('img').first()).toBeVisible();
+
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+
+        const overflow = await page.evaluate(() => {
+          const main = document.querySelector('main')!;
+          const doc = document.documentElement;
+          return { doc: doc.scrollWidth - doc.clientWidth, main: main.scrollWidth - main.clientWidth };
+        });
+        expect(overflow).toEqual({ doc: 0, main: 0 });
+        expect(errors).toEqual([]);
+      },
+    );
+  }
+});
+
+/** Auswahlschaltflächen der Teile des Querschnitts im Abschnitt „Aufbau“. */
+const crossSectionParts = (page: Page) =>
+  section(page, 'Aufbau').getByRole('group', { name: 'Teil des Querschnitts wählen' }).getByRole('button');
+
+test.describe('Detailseiten Süditalien', () => {
+  // Nur das neue Verhalten gegenüber Santorin: eigene Teile aus `extraParts` und der Meeresspiegel im Querschnitt.
+  const PAGES = [
+    { id: 'vesuvius', title: 'Vesuv', parts: ['Magmakammer', 'Schlot', 'Monte Somma'], seaLevel: false },
+    { id: 'campi-flegrei', title: 'Campi Flegrei', parts: ['Solfatara'], seaLevel: true },
+    { id: 'stromboli', title: 'Stromboli', parts: ['Tyrrhenisches Meer', 'Sciara del Fuoco'], seaLevel: true },
+  ];
+
+  test('Vesuv mit Monte Somma; Campi Flegrei als Caldera; Stromboli als Inselvulkan', async ({ page }) => {
+    for (const { id, title, parts, seaLevel } of PAGES) {
+      await page.goto(`/volcano/${id}`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+      await expect(sectionHeadings(page)).toHaveText(SECTIONS_DE);
+      for (const name of parts) await expect(crossSectionParts(page).filter({ hasText: name })).toHaveCount(1);
+      // Meeresspiegel: gestrichelte Linie im Querschnitt.
+      await expect(section(page, 'Aufbau').locator('svg line')).toHaveCount(seaLevel ? 1 : 0);
+    }
+  });
+
+  test('Ätna; Englisch', async ({ page }) => {
+    await page.goto('/volcano/etna');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ätna');
+
+    await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
+    await page.getByLabel('English').check();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/volcano\/etna$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Etna');
+    await expect(sectionHeadings(page)).toHaveText(SECTIONS_EN);
   });
 });

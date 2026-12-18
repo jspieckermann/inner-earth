@@ -62,6 +62,19 @@ describe('teeth', () => {
     );
     assert.match(south, /L[\d.]+ 109Z/);
   });
+
+  it('points each segment towards a point on the upper plate, also where the line turns', () => {
+    const bent = teeth(
+      [
+        [0, 100],
+        [50, 100],
+        [50, 200],
+      ],
+      [0, 200],
+    );
+    assert.match(bent, /L26 109Z/);
+    assert.match(bent, /L41 180Z/);
+  });
 });
 
 describe('arcPath', () => {
@@ -133,6 +146,13 @@ describe('mapVolcanoIds', () => {
       () => mapVolcanoIds({ ...MAP, subduction: { teethSide: 'north' } }, new Set(['alpha'])),
       /subduction.near fehlt/,
     );
+  });
+
+  it('stops when the direction of the teeth is missing or misspelled', () => {
+    for (const subduction of [{ near: [11, 39.4] }, { near: [11, 39.4], teethSide: 'nord' }]) {
+      assert.throws(() => mapVolcanoIds({ ...MAP, subduction }, new Set(['alpha'])), /teethSide .* oder upperPlate fehlt/);
+    }
+    assert.doesNotThrow(() => mapVolcanoIds({ ...MAP, subduction: { near: [11, 39.4], upperPlate: [11, 40] } }, new Set(['alpha'])));
   });
 });
 

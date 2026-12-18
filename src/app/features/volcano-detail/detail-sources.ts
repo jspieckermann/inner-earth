@@ -46,7 +46,17 @@ import { DetailSource } from './content/volcano-detail-content';
             }
             – {{ source.publisher | loc }}
             @if (source.license; as license) {
-              <span class="block text-[13px] text-ink-subtle">{{ 'detail.license' | t }}: {{ license | loc }}</span>
+              <span class="block text-[13px] text-ink-subtle"
+                >{{ 'detail.license' | t }}:
+                @if (source.licenseUrl; as licenseUrl) {
+                  <a [href]="licenseUrl" target="_blank" rel="noopener noreferrer license"
+                    >{{ license | loc }}<span aria-hidden="true"> ↗</span
+                    ><span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+                  >
+                } @else {
+                  {{ license | loc }}
+                }
+              </span>
             }
           </li>
         }

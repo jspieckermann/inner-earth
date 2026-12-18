@@ -28,12 +28,16 @@ Die Vorschau-Karte SHALL Name, Land bzw. Region, Vulkantyp, Höhe, Aktivitätsst
 - **WHEN** der Nutzer in der Vorschau-Karte von Santorin „Mehr erfahren“ wählt
 - **THEN** öffnet sich die Detailseite von Santorin unter `/volcano/` mit seiner Kennung
 
+#### Scenario: Zur Detailseite des Vesuv
+- **WHEN** der Nutzer in der Vorschau-Karte des Vesuv „Mehr erfahren“ wählt
+- **THEN** öffnet sich `/volcano/vesuvius` mit der Hauptüberschrift „Vesuv“
+
 #### Scenario: Vulkan ohne Detailseite
-- **WHEN** die Vorschau-Karte eines Vulkans außerhalb der Startauswahl offen ist, z. B. der Campi Flegrei
+- **WHEN** die Vorschau-Karte eines Vulkans außerhalb der Startauswahl ohne fertige Detailseite offen ist, z. B. des Ararat
 - **THEN** zeigt sie den Kurz-Steckbrief, aber keinen Link „Mehr erfahren“
 
 #### Scenario: Startauswahl ohne fertige Seite
-- **WHEN** die Vorschau-Karte des Vesuv offen ist, dessen Detailseite noch nicht fertig ist
+- **WHEN** die Vorschau-Karte des Fuji offen ist, dessen Detailseite noch nicht fertig ist
 - **THEN** zeigt sie den Kurz-Steckbrief, aber keinen Link „Mehr erfahren“
 
 #### Scenario: Unterseevulkan
