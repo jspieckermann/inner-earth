@@ -75,7 +75,7 @@ import { PlateMiniMap } from './plate-mini-map';
                         <app-detail-profile [volcano]="v" [plateSetting]="c.plateSetting" />
                       }
                       @case ('essentials') {
-                        <ul class="m-0 flex flex-col gap-1 pl-5">
+                        <ul class="m-0 flex list-inside flex-col gap-1 p-0">
                           @for (point of c.essentials; track $index) {
                             <li>{{ point | loc }}</li>
                           }
