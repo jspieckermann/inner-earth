@@ -222,42 +222,99 @@ test.describe('Zweisprachiger Inhalt', () => {
   });
 });
 
-test.describe('Detailseite barrierefrei und responsiv', () => {
+/**
+ * Stichprobe für die vollständige Prüfung (mit axe) auf Tablet und Smartphone.
+ * Jede genutzte Querschnitt-Vorlage und jedes Material kommt mindestens einmal vor:
+ * - santorini: Vorlage caldera; Meer im Kessel, Meeresspiegel (deckt auch Wasser als See ab)
+ * - eyjafjallajokull: Vorlage stratovolcano; Eis, längster Name
+ * - reykjanes: Vorlage volcanic-field; gestrichelte Grenze ohne Pfeile, viele Teile
+ * Pflege: Nutzt eine neue Seite eine Vorlage oder ein Material, das hier noch fehlt,
+ * kommt sie beim E2E-Schritt ihres Pakets in die Stichprobe.
+ */
+const LAYOUT_SAMPLES = ['santorini', 'eyjafjallajokull', 'reykjanes'];
+
+/** Sammelt Konsolenfehler und nicht abgefangene Fehler der Seite. */
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+  return errors;
+}
+
+/** Direktaufruf: Hauptüberschrift und fertiger Inhalt. */
+async function openDetailPage(page: Page, id: string): Promise<void> {
+  await page.goto(`/volcano/${id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText('Dieser Bereich entsteht gerade.')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
+  await expect(page.getByRole('img').first()).toBeVisible();
+}
+
+async function expectNoAxeViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+}
+
+async function expectNoHorizontalScroll(page: Page, id: string): Promise<void> {
+  const overflow = await page.evaluate(() => {
+    const main = document.querySelector('main')!;
+    const doc = document.documentElement;
+    return { doc: doc.scrollWidth - doc.clientWidth, main: main.scrollWidth - main.clientWidth };
+  });
+  expect(overflow, `/volcano/${id} scrollt waagrecht`).toEqual({ doc: 0, main: 0 });
+}
+
+test.describe('Browserprüfung jeder Detailseite', () => {
   // Datengetrieben über die Liste fertiger Seiten: Jede neue Seite ist ohne neuen Testcode abgedeckt.
   // Inhaltliche Details prüft die Qualitätsprüfung der Werkstatt (Unit-Tests).
   // Ein Test je Seite: Seiten laufen parallel, und ein Fehler verdeckt die übrigen Seiten nicht.
   for (const id of DETAIL_PAGE_IDS) {
+    test(`Desktop /volcano/${id}: Direktaufruf, Überschrift, keine Konsolenfehler, axe, kein waagrechtes Scrollen`, async ({
+      page,
+    }) => {
+      const errors = collectErrors(page);
+      await openDetailPage(page, id);
+      await expectNoAxeViolations(page);
+      await expectNoHorizontalScroll(page, id);
+      expect(errors).toEqual([]);
+    });
+
+    // Seiten der Stichprobe prüft der vollständige Lauf unten auch auf dem Smartphone.
+    if (LAYOUT_SAMPLES.includes(id)) continue;
     test(
-      `/volcano/${id}: Direktaufruf, Überschrift, keine Konsolenfehler, axe, kein waagrechtes Scrollen`,
+      `Waagrechtes Scrollen auf dem Smartphone: /volcano/${id} ohne axe`,
       { tag: '@layout' },
-      async ({ page }) => {
-        const errors: string[] = [];
-        page.on('console', (msg) => {
-          if (msg.type() === 'error') errors.push(msg.text());
-        });
-        page.on('pageerror', (err) => errors.push(err.message));
-
-        await page.goto(`/volcano/${id}`);
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        await expect(page.getByText('Dieser Bereich entsteht gerade.')).toHaveCount(0);
-        await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
-        await expect(page.getByRole('img').first()).toBeVisible();
-
-        const results = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-          .analyze();
-        expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-
-        const overflow = await page.evaluate(() => {
-          const main = document.querySelector('main')!;
-          const doc = document.documentElement;
-          return { doc: doc.scrollWidth - doc.clientWidth, main: main.scrollWidth - main.clientWidth };
-        });
-        expect(overflow).toEqual({ doc: 0, main: 0 });
+      async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'mobile', 'Leichte Prüfung nur auf dem Smartphone');
+        const errors = collectErrors(page);
+        await openDetailPage(page, id);
+        await expectNoHorizontalScroll(page, id);
         expect(errors).toEqual([]);
       },
     );
   }
+
+  for (const id of LAYOUT_SAMPLES) {
+    test(
+      `Stichprobe auf Tablet und Smartphone: /volcano/${id} mit axe, kein waagrechtes Scrollen`,
+      { tag: '@layout' },
+      async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name === 'desktop', 'Desktop prüft jede Seite oben vollständig');
+        const errors = collectErrors(page);
+        await openDetailPage(page, id);
+        await expectNoAxeViolations(page);
+        await expectNoHorizontalScroll(page, id);
+        expect(errors).toEqual([]);
+      },
+    );
+  }
+
+  test('Seite aus der Stichprobe entfernt: jede Kennung ist eine fertige Detailseite', () => {
+    const unknown = LAYOUT_SAMPLES.filter((id) => !DETAIL_PAGE_IDS.has(id));
+    expect(unknown, `Stichprobe nennt keine fertige Detailseite: ${unknown.join(', ')}`).toEqual([]);
+  });
 });
 
 /** Auswahlschaltflächen der Teile des Querschnitts im Abschnitt „Aufbau“. */
