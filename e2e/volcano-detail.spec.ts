@@ -295,3 +295,84 @@ test.describe('Detailseiten Süditalien', () => {
     await expect(sectionHeadings(page)).toHaveText(SECTIONS_EN);
   });
 });
+
+test.describe('Detailseiten Nordatlantik und Mitteleuropa', () => {
+  // Nur das neue Verhalten: Rücken mit Pfeilen auf der Mini-Karte, Gletscher aus Eis, See ohne Meeresspiegel.
+  const legend = (page: Page) => section(page, 'Entstehung').getByRole('listitem');
+  const aufbau = (page: Page) => section(page, 'Aufbau');
+
+  test('Hekla auf dem Rücken', async ({ page }) => {
+    await page.goto('/volcano/hekla');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hekla');
+    // Pfeilpaare am Rücken und Erklärung in der Legende.
+    await expect(section(page, 'Entstehung').locator('path[data-spreading]')).toHaveAttribute('d', /\S/);
+    await expect(legend(page).filter({ hasText: 'Rücken: Platten driften auseinander' })).toHaveCount(1);
+  });
+
+  test('Eyjafjallajökull unter dem Gletscher', async ({ page }) => {
+    await page.goto('/volcano/eyjafjallajokull');
+    const glacier = crossSectionParts(page).filter({ hasText: 'Gletscher' });
+    await expect(glacier).toHaveCount(1);
+    await glacier.click();
+    await expect(glacier).toHaveAttribute('aria-pressed', 'true');
+    await expect(aufbau(page).getByText(/^Eine Eiskappe/)).toBeVisible();
+    // Eis mit eigener Kontur, unterscheidbar von Wasser und Gestein.
+    await expect(aufbau(page).locator('path[data-ice-outline]')).toHaveCount(1);
+  });
+
+  test('Laacher See mit See', async ({ page }) => {
+    await page.goto('/volcano/laacher-see');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Laacher See');
+    await expect(crossSectionParts(page).filter({ hasText: 'Laacher See' })).toHaveCount(1);
+    await expect(crossSectionParts(page).filter({ hasText: 'Caldera' }).first()).toBeVisible();
+    await expect(aufbau(page).getByText('Meeresspiegel', { exact: true })).toHaveCount(0);
+    await expect(aufbau(page).locator('svg line')).toHaveCount(0);
+  });
+
+  test('Teide in der Caldera; Englisch', async ({ page }) => {
+    await page.goto('/volcano/teide');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Teide');
+    await expect(aufbau(page).getByText('Meeresspiegel', { exact: true })).toBeAttached();
+    await expect(crossSectionParts(page).filter({ hasText: 'Caldera Las Cañadas' })).toHaveCount(1);
+    // Ohne weitere Grenzen im Ausschnitt kein Legendeneintrag „weitere Plattengrenze“, keine Pfeile.
+    await expect(legend(page).first()).toBeVisible();
+    await expect(legend(page).filter({ hasText: 'weitere Plattengrenze' })).toHaveCount(0);
+    await expect(section(page, 'Entstehung').locator('path[data-spreading]')).toHaveCount(0);
+
+    await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
+    await page.getByLabel('English').check();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/volcano\/teide$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Teide');
+    await expect(sectionHeadings(page)).toHaveText(SECTIONS_EN);
+  });
+
+  test('Grímsvötn unter dem Vatnajökull', async ({ page }) => {
+    await page.goto('/volcano/grimsvotn');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grímsvötn');
+    await expect(page.getByText(/^Aktivster Vulkan Islands/)).toBeVisible();
+    await expect(crossSectionParts(page).filter({ hasText: 'Calderarand' })).toHaveCount(1);
+    await expect(crossSectionParts(page).filter({ hasText: 'Eis des Vatnajökull' })).toHaveCount(1);
+    await expect(crossSectionParts(page).filter({ hasText: 'See unter dem Eis' })).toHaveCount(1);
+    await expect(aufbau(page).locator('path[data-ice-outline]')).toHaveCount(1);
+  });
+
+  test('Reykjanes bei Grindavík', async ({ page }) => {
+    await page.goto('/volcano/reykjanes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reykjanes');
+    // Nur die gestrichelte Plattengrenze, schlicht „Plattengrenze“ genannt, keine Pfeile senkrecht zur Grenze.
+    await expect(legend(page).filter({ hasText: 'Plattengrenze', hasNotText: 'weitere' })).toHaveCount(1);
+    await expect(section(page, 'Entstehung').locator('path[data-spreading]')).toHaveCount(0);
+    const history = section(page, 'Ausbruchsgeschichte');
+    await expect(history).toContainText('Grindavík');
+    await expect(history).toContainText('2023');
+  });
+
+  test('La Palma 2021', async ({ page }) => {
+    await page.goto('/volcano/la-palma');
+    await expect(aufbau(page).getByText('Meeresspiegel', { exact: true })).toBeAttached();
+    await expect(crossSectionParts(page).filter({ hasText: 'Atlantik' })).toHaveCount(1);
+    await expect(crossSectionParts(page).filter({ hasText: 'Kegel Tajogaite (2021)' })).toHaveCount(1);
+    await expect(section(page, 'Ausbruchsgeschichte')).toContainText('2021');
+  });
+});

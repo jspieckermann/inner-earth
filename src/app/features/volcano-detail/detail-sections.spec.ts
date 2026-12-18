@@ -121,13 +121,50 @@ describe('detail page sections', () => {
       expect(el.querySelector('li')?.textContent?.trim()).toBe('Subduction zone');
     });
 
+    it('calls the only boundary plain "Plattengrenze" when nothing is highlighted', async () => {
+      const map = SANTORINI.formation.map;
+      const geo = { ...map.geo, subduction: undefined, spreading: undefined, arc: undefined, boundaries: 'M0 100L400 100' };
+      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const el = fixture.nativeElement as HTMLElement;
+      expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan', 'Plattengrenze']);
+      english();
+      await fixture.whenStable();
+      expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Volcano', 'Plate boundary']);
+    });
+
     it('leaves out subduction zone and arc, with their legend entries, when the region has none', async () => {
       const map = SANTORINI.formation.map;
       const geo = { ...map.geo, subduction: undefined, arc: undefined };
       const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelector('[data-teeth]')).toBeNull();
-      expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan', 'weitere Plattengrenze']);
+      expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan', 'Plattengrenze']);
+    });
+
+    it('draws a ridge with arrows and its legend entry when plates move apart', async () => {
+      const map = SANTORINI.formation.map;
+      const geo = { ...map.geo, subduction: undefined, spreading: { line: 'M0 100L400 100', arrows: 'M50 96L50 80M50 104L50 120' } };
+      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('path[data-spreading]')?.getAttribute('d')).toBe('M50 96L50 80M50 104L50 120');
+      expect(el.querySelector('[data-teeth]')).toBeNull();
+      expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual([
+        'Rücken: Platten driften auseinander',
+        'Vulkanbogen',
+        'Vulkan',
+        'weitere Plattengrenze',
+      ]);
+      english();
+      await fixture.whenStable();
+      expect(el.querySelector('li')?.textContent?.trim()).toBe('Ridge: plates moving apart');
+    });
+
+    it('leaves out the legend entry for other plate boundaries when the region has none', async () => {
+      const map = SANTORINI.formation.map;
+      const geo = { ...map.geo, subduction: undefined, arc: undefined, boundaries: '' };
+      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const el = fixture.nativeElement as HTMLElement;
+      expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan']);
     });
 
     it('gives each map its own IDs', async () => {
@@ -166,6 +203,31 @@ describe('detail page sections', () => {
         'kameni',
         'conduit',
       ]);
+    });
+
+    it('draws ice with its own pattern and outline above the rock, selectable like every part', async () => {
+      const glacier = {
+        id: 'glacier',
+        label: { de: 'Gletscher', en: 'Glacier' },
+        text: { de: 'Eis über dem Gipfel.', en: 'Ice on the summit.' },
+        shape: { d: 'M400 60L560 60L540 90L420 90Z', material: 'ice' as const },
+        marker: [480, 75] as const,
+      };
+      const data = { ...SANTORINI.structure, parts: [...SANTORINI.structure.parts, glacier] };
+      const fixture = await render(CrossSectionView, { data });
+      const el = fixture.nativeElement as HTMLElement;
+      const ice = el.querySelector('svg path[data-part="glacier"]')!;
+      const patternId = /url\(#(.+)\)/.exec(ice.getAttribute('fill') ?? '')?.[1];
+      expect(patternId).toMatch(/-ice$/);
+      expect(el.querySelector(`pattern[id="${patternId}"] path`)).not.toBeNull();
+      expect(el.querySelector('[data-ice-outline]')?.getAttribute('d')).toBe(glacier.shape.d);
+      const order = [...el.querySelectorAll('svg path[data-part]')].map((p) => p.getAttribute('data-part'));
+      expect(order.indexOf('glacier')).toBeGreaterThan(order.indexOf('wall'));
+      expect(order.indexOf('glacier')).toBeLessThan(order.indexOf('conduit'));
+
+      (el.querySelector('button[data-part="glacier"]') as HTMLButtonElement).click();
+      await fixture.whenStable();
+      expect(el.querySelector('[data-part-text]')?.textContent).toContain('Eis über dem Gipfel.');
     });
 
     it('selects a part by button and by clicking the picture', async () => {

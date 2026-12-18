@@ -6,6 +6,10 @@ export const TOLERANCE = 0.45;
 export const MIN_AREA = 6;
 export const TOOTH_SPACING = 26;
 export const TOOTH_SIZE = 9;
+/** Pfeile an einem Rücken: Abstand von der Grenze, Länge und Größe der Spitze (Bildpunkte). */
+export const ARROW_GAP = 4;
+export const ARROW_LENGTH = 16;
+export const ARROW_HEAD = 5;
 
 export const round = (n) => Math.round(n * 10) / 10;
 export const point = ([x, y]) => `${round(x)} ${round(y)}`;
@@ -123,6 +127,67 @@ export function teeth(points, side) {
   return d;
 }
 
+/**
+ * Pfeilpaare an einem Rücken, an dem Platten auseinanderdriften: an zwei (kurze Linie) oder drei Stellen des sichtbaren
+ * Teils der Grenze je ein Pfeil zu beiden Seiten, senkrecht zur Grenze und von ihr weg. Offene Spitzen (Strich, keine
+ * Fläche).
+ */
+export function spreadingArrows(points, { width, height }) {
+  const inside = ([x, y]) => x >= 0 && x <= width && y >= 0 && y <= height;
+  const segments = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b] = [points[i], points[i + 1]];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length > 0 && inside([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])) segments.push({ a, b, length });
+  }
+  const total = segments.reduce((sum, seg) => sum + seg.length, 0);
+  if (total === 0) return '';
+  const count = total >= 240 ? 3 : 2;
+  let d = '';
+  for (let k = 1; k <= count; k++) {
+    let rest = (total * k) / (count + 1);
+    const seg = segments.find((s) => (rest <= s.length ? true : ((rest -= s.length), false)));
+    const [ux, uy] = [(seg.b[0] - seg.a[0]) / seg.length, (seg.b[1] - seg.a[1]) / seg.length];
+    const c = [seg.a[0] + ux * rest, seg.a[1] + uy * rest];
+    for (const side of [1, -1]) {
+      const [nx, ny] = [uy * side, -ux * side];
+      const at = (distance, along = 0) => [c[0] + nx * distance + ux * along, c[1] + ny * distance + uy * along];
+      const tip = at(ARROW_GAP + ARROW_LENGTH);
+      const back = ARROW_GAP + ARROW_LENGTH - ARROW_HEAD;
+      d += `M${point(at(ARROW_GAP))}L${point(tip)}M${point(at(back, ARROW_HEAD * 0.7))}L${point(tip)}L${point(at(back, -ARROW_HEAD * 0.7))}`;
+    }
+  }
+  return d;
+}
+
+/** Lage des Punkts auf der Linie, der `p` am nächsten liegt: Abschnitt `index` und Anteil `t` (0–1) darin. */
+function nearestOnLine(points, [px, py]) {
+  let best = { index: 0, t: 0, distance: Infinity };
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b] = [points[i], points[i + 1]];
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const length2 = dx * dx + dy * dy;
+    const t = length2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / length2));
+    const distance = Math.hypot(a[0] + dx * t - px, a[1] + dy * t - py);
+    if (distance < best.distance) best = { index: i, t, distance };
+  }
+  return best;
+}
+
+/**
+ * Teil der Linie zwischen den Punkten, die `from` und `to` am nächsten liegen, in Richtung der Linie. Für einen
+ * Rücken, dessen Grenze in PB2002 mit einem anderen Abschnitt (z. B. einer Transformstörung) eine Linie bildet.
+ */
+export function subLine(points, from, to) {
+  let [start, end] = [nearestOnLine(points, from), nearestOnLine(points, to)];
+  if (start.index + start.t > end.index + end.t) [start, end] = [end, start];
+  const at = ({ index, t }) => {
+    const [a, b] = [points[index], points[Math.min(index + 1, points.length - 1)]];
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  };
+  return [at(start), ...points.slice(start.index + 1, end.index + 1), at(end)];
+}
+
 /** Glatte Kurve durch die Vulkane des Bogens, etwas über die äußeren hinaus verlängert. */
 export function arcPath(points) {
   const extend = (from, to) => [to[0] + (to[0] - from[0]) * 0.3, to[1] + (to[1] - from[1]) * 0.3];
@@ -156,7 +221,8 @@ export function toTypeScript(value) {
 
 /**
  * Prüft einen Karteneintrag und liefert die Kennungen aller Vulkane der Karte (Bogen zuerst, dann weitere Nachbarn,
- * ohne Doppelte). Wirft, wenn ein Pflichtwert fehlt oder eine Kennung in den Vulkandaten unbekannt ist.
+ * ohne Doppelte, zuletzt der Hauptvulkan). Wirft, wenn ein Pflichtwert fehlt oder ein Nachbarvulkan in den Vulkandaten
+ * unbekannt ist. Den Hauptvulkan prüft `mainVolcanoCoordinates`.
  */
 export function mapVolcanoIds(map, knownIds) {
   for (const key of ['id', 'west', 'east', 'north', 'width', 'height', 'refLat']) {
@@ -167,20 +233,44 @@ export function mapVolcanoIds(map, knownIds) {
   if (s && !s.upperPlate && !['north', 'south'].includes(s.teethSide)) {
     throw new Error(`Karte ${map.id}: subduction.teethSide ('north' | 'south') oder upperPlate fehlt`);
   }
+  if (map.spreading && !map.spreading.near) throw new Error(`Karte ${map.id}: spreading.near fehlt`);
+  const segment = map.spreading?.segment;
+  if (segment && !(Array.isArray(segment.from) && Array.isArray(segment.to))) {
+    throw new Error(`Karte ${map.id}: spreading.segment braucht from und to`);
+  }
   const ids = [...new Set([...(map.arc ?? []), ...(map.volcanoes ?? []), map.id])];
-  const unknown = ids.filter((id) => !knownIds.has(id));
+  const unknown = ids.filter((id) => id !== map.id && !knownIds.has(id));
   if (unknown.length > 0) throw new Error(`Karte ${map.id}: unbekannte Vulkan-Kennung ${unknown.join(', ')}`);
   return ids;
 }
 
-/** Baut die Geodaten einer Karte (Struktur von `PlateMapGeo`) aus Küsten, Plattengrenzen und Vulkandaten. */
-export function buildMapGeo(map, { land, plates, volcanoData }) {
+/**
+ * Lage des Hauptvulkans: aus den Vulkandaten unter seiner Kennung, sonst unter der GVP-Nummer seines Eintrags in der
+ * Startauswahl (z. B. Teide als „tenerife“), sonst aus der Startauswahl selbst (z. B. Laacher See, den das GVP nicht
+ * zum Holozän zählt). Wirft, wenn er in keiner der Quellen steht.
+ */
+export function mainVolcanoCoordinates(id, records, curated = []) {
+  const own = records.get(id);
+  if (own) return own.coordinates;
+  const entry = curated.find((v) => v.id === id);
+  if (!entry) throw new Error(`Karte ${id}: Hauptvulkan weder in den Vulkandaten noch in der Startauswahl`);
+  const byGvp = [...records.values()].find((r) => r.gvp === entry.gvpNumber);
+  return byGvp ? byGvp.coordinates : entry.coordinates;
+}
+
+/**
+ * Baut die Geodaten einer Karte (Struktur von `PlateMapGeo`) aus Küsten, Plattengrenzen und Vulkandaten. `curated` ist
+ * die Startauswahl (Kennung, GVP-Nummer, Lage), für Hauptvulkane außerhalb der Vulkandaten.
+ */
+export function buildMapGeo(map, { land, plates, volcanoData, curated = [] }) {
   const records = new Map(volcanoData.volcanoes.map((v) => [v.id, v]));
   const ids = mapVolcanoIds(map, new Set(records.keys()));
   const { project, km100 } = projection(map);
   const boundaries = boundaryLines(plates, map, project);
   const subduction = map.subduction ? nearestBoundary(boundaries, project(map.subduction.near)) : undefined;
-  const volcanoes = Object.fromEntries(ids.map((id) => [id, project(records.get(id).coordinates).map(round)]));
+  const spreading = map.spreading ? nearestBoundary(boundaries, project(map.spreading.near)) : undefined;
+  const coordinates = (id) => (id === map.id ? mainVolcanoCoordinates(id, records, curated) : records.get(id).coordinates);
+  const volcanoes = Object.fromEntries(ids.map((id) => [id, project(coordinates(id)).map(round)]));
   return {
     viewBox: `0 0 ${map.width} ${map.height}`,
     land: landPath(land, map, project),
@@ -188,7 +278,18 @@ export function buildMapGeo(map, { land, plates, volcanoData }) {
     ...(subduction && {
       subduction: { line: line(subduction.points), teeth: teeth(subduction.points, map.subduction.upperPlate ? project(map.subduction.upperPlate) : map.subduction.teethSide) },
     }),
-    boundaries: boundaries.filter((b) => b !== subduction).map((b) => line(b.points)).join(''),
+    ...(spreading && {
+      spreading: {
+        line: line(spreading.points),
+        arrows: spreadingArrows(
+          map.spreading.segment
+            ? subLine(spreading.points, project(map.spreading.segment.from), project(map.spreading.segment.to))
+            : spreading.points,
+          map,
+        ),
+      },
+    }),
+    boundaries: boundaries.filter((b) => b !== subduction && b !== spreading).map((b) => line(b.points)).join(''),
     ...(map.arc?.length > 1 && { arc: arcPath(map.arc.map((id) => volcanoes[id])) }),
     volcanoes,
     km100: round(km100),

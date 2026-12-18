@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { arcPath, area, buildMapGeo, clip, mapModule, mapVolcanoIds, simplify, teeth } from './detail-map.mjs';
+import {
+  arcPath,
+  area,
+  buildMapGeo,
+  clip,
+  mainVolcanoCoordinates,
+  mapModule,
+  mapVolcanoIds,
+  projection,
+  simplify,
+  spreadingArrows,
+  subLine,
+  teeth,
+} from './detail-map.mjs';
 
 const square = [
   [0, 0],
@@ -77,6 +90,76 @@ describe('teeth', () => {
   });
 });
 
+describe('spreadingArrows', () => {
+  const view = { width: 400, height: 300 };
+  /** Endpunkte der Pfeilschäfte (jeweils das zweite Koordinatenpaar nach einem M ohne folgendes L…L). */
+  const shafts = (d) => [...d.matchAll(/M([\d.-]+) ([\d.-]+)L([\d.-]+) ([\d.-]+)M/g)].map((m) => m.slice(1).map(Number));
+
+  it('draws pairs of arrows pointing away from a horizontal ridge on both sides', () => {
+    const d = spreadingArrows(
+      [
+        [0, 150],
+        [400, 150],
+      ],
+      view,
+    );
+    const all = shafts(d);
+    assert.equal(all.length, 6);
+    for (const [, y0, , y1] of all) {
+      assert.ok(Math.abs(y1 - 150) > Math.abs(y0 - 150), 'tip is farther from the ridge than the start');
+    }
+    assert.equal(all.filter(([, , , y]) => y < 150).length, 3);
+    assert.equal(all.filter(([, , , y]) => y > 150).length, 3);
+  });
+
+  it('uses two pairs on a short visible stretch and ignores the part outside the view', () => {
+    const d = spreadingArrows(
+      [
+        [-300, 100],
+        [-10, 100],
+        [100, 100],
+      ],
+      view,
+    );
+    const all = shafts(d);
+    assert.equal(all.length, 4);
+    assert.ok(all.every(([x]) => x >= 0));
+  });
+
+  it('draws nothing when the ridge lies outside the view', () => {
+    assert.equal(
+      spreadingArrows(
+        [
+          [-100, -100],
+          [-50, -50],
+        ],
+        view,
+      ),
+      '',
+    );
+  });
+});
+
+describe('subLine', () => {
+  const bend = [
+    [0, 0],
+    [100, 0],
+    [100, 100],
+  ];
+
+  it('cuts the line at the points nearest to from and to, also within a section', () => {
+    assert.deepEqual(subLine(bend, [50, -10], [110, 50]), [
+      [50, 0],
+      [100, 0],
+      [100, 50],
+    ]);
+  });
+
+  it('keeps the direction of the line when from and to are swapped', () => {
+    assert.deepEqual(subLine(bend, [110, 50], [50, -10]), subLine(bend, [50, -10], [110, 50]));
+  });
+});
+
 describe('arcPath', () => {
   it('draws a smooth curve through all volcanoes, extended at both ends', () => {
     const d = arcPath([
@@ -148,11 +231,50 @@ describe('mapVolcanoIds', () => {
     );
   });
 
+  it('stops when a ridge has no point to find it', () => {
+    assert.throws(() => mapVolcanoIds({ ...MAP, spreading: {} }, new Set(['alpha'])), /spreading.near fehlt/);
+    assert.throws(
+      () => mapVolcanoIds({ ...MAP, spreading: { near: [11, 41.4], segment: { from: [9, 41.5] } } }, new Set(['alpha'])),
+      /spreading.segment braucht from und to/,
+    );
+  });
+
+  it('does not require the main volcano in the volcano data', () => {
+    assert.deepEqual(mapVolcanoIds({ ...MAP, id: 'teide', volcanoes: ['alpha'] }, new Set(['alpha'])), ['alpha', 'teide']);
+  });
+
   it('stops when the direction of the teeth is missing or misspelled', () => {
     for (const subduction of [{ near: [11, 39.4] }, { near: [11, 39.4], teethSide: 'nord' }]) {
       assert.throws(() => mapVolcanoIds({ ...MAP, subduction }, new Set(['alpha'])), /teethSide .* oder upperPlate fehlt/);
     }
     assert.doesNotThrow(() => mapVolcanoIds({ ...MAP, subduction: { near: [11, 39.4], upperPlate: [11, 40] } }, new Set(['alpha'])));
+  });
+});
+
+describe('mainVolcanoCoordinates', () => {
+  const records = new Map([
+    ['alpha', { id: 'alpha', gvp: 1, coordinates: [10.5, 40.5] }],
+    ['tenerife', { id: 'tenerife', gvp: 383030, coordinates: [-16.641, 28.271] }],
+  ]);
+  const curated = [
+    { id: 'teide', gvpNumber: 383030, coordinates: [-16.6, 28.3] },
+    { id: 'laacher-see', gvpNumber: 210812, coordinates: [7.27, 50.41] },
+  ];
+
+  it('takes the volcano data under its own id', () => {
+    assert.deepEqual(mainVolcanoCoordinates('alpha', records, curated), [10.5, 40.5]);
+  });
+
+  it('finds it under another id by the GVP number of the start selection', () => {
+    assert.deepEqual(mainVolcanoCoordinates('teide', records, curated), [-16.641, 28.271]);
+  });
+
+  it('falls back to the start selection when the volcano data lack it', () => {
+    assert.deepEqual(mainVolcanoCoordinates('laacher-see', records, curated), [7.27, 50.41]);
+  });
+
+  it('stops when no source knows it', () => {
+    assert.throws(() => mainVolcanoCoordinates('atlantis', records, curated), /Karte atlantis: Hauptvulkan weder/);
   });
 });
 
@@ -179,6 +301,33 @@ describe('buildMapGeo', () => {
     assert.ok(geo.subduction.teeth.length > 0);
     assert.equal(geo.boundaries.match(/M/g).length, 1);
     assert.match(geo.arc, /^M.*C/);
+  });
+
+  it('marks the nearest boundary as ridge with arrows and leaves it out of the other boundaries', () => {
+    const geo = buildMapGeo({ ...MAP, spreading: { near: [11, 41.4] } }, data);
+    assert.match(geo.spreading.line, /^M0 /);
+    assert.ok(geo.spreading.arrows.length > 0);
+    assert.equal(geo.boundaries.match(/M/g).length, 1);
+    assert.equal(geo.subduction, undefined);
+  });
+
+  it('limits the arrows to the segment of the ridge but draws the whole line', () => {
+    const whole = buildMapGeo({ ...MAP, spreading: { near: [11, 41.4] } }, data);
+    const part = buildMapGeo({ ...MAP, spreading: { near: [11, 41.4], segment: { from: [11, 41.5], to: [13, 41.5] } } }, data);
+    assert.equal(part.spreading.line, whole.spreading.line);
+    const xs = (d) => [...d.matchAll(/M([\d.-]+) /g)].map((m) => Number(m[1]));
+    const middle = projection(MAP).project([11, 41.5])[0];
+    assert.ok(xs(part.spreading.arrows).every((x) => x >= middle - 1));
+    assert.ok(xs(whole.spreading.arrows).some((x) => x < middle - 1));
+  });
+
+  it('places a main volcano from the start selection under the id of the page', () => {
+    const geo = buildMapGeo(
+      { ...MAP, id: 'delta', volcanoes: ['alpha'] },
+      { ...data, curated: [{ id: 'delta', gvpNumber: 9, coordinates: [12, 41] }] },
+    );
+    assert.deepEqual(Object.keys(geo.volcanoes), ['alpha', 'delta']);
+    assert.ok(geo.volcanoes.delta[0] > geo.volcanoes.alpha[0]);
   });
 
   it('writes a module named after the volcano', () => {

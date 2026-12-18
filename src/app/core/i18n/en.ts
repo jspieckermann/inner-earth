@@ -143,7 +143,9 @@ export const EN: Dictionary = {
   'detail.lastChecked': 'Last checked: {date}',
   'detail.sourcesCount': '{count} entries',
   'detail.legend.subduction': 'Subduction zone',
+  'detail.legend.spreading': 'Ridge: plates moving apart',
   'detail.legend.arc': 'Volcanic arc',
   'detail.legend.volcano': 'Volcano',
   'detail.legend.boundary': 'Other plate boundary',
+  'detail.legend.plateBoundary': 'Plate boundary',
 };

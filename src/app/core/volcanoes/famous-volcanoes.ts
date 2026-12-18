@@ -75,7 +75,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     id: 'soufriere-hills',
     gvpNumber: 360050,
     name: { de: 'Soufrière Hills', en: 'Soufrière Hills' },
-    country: { de: 'Montserrat (Britisches Überseegebiet)', en: 'Montserrat (British Overseas Territory)' },
+    country: {
+      de: 'Montserrat (Britisches Überseegebiet)',
+      en: 'Montserrat (British Overseas Territory)',
+    },
     continent: 'north-america',
     coordinates: [-62.18, 16.72],
     elevation: 915,
@@ -146,6 +149,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'volcanic-field',
     status: 'active',
     lastEruption: { kind: 'year', year: 2025 },
+    summary: {
+      de: 'Vulkanfeld auf der Halbinsel Reykjanes in Island. Von 2023 bis 2025 brach die Kraterreihe Sundhnúkur neunmal aus; Grindavík wurde geräumt.',
+      en: 'Volcanic field on Iceland’s Reykjanes Peninsula. From 2023 to 2025 the Sundhnúkur crater row erupted nine times, and Grindavík was evacuated.',
+    },
   },
   {
     id: 'grimsvotn',
@@ -158,6 +165,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'caldera',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 2011 },
+    summary: {
+      de: 'Aktivster Vulkan Islands, verborgen unter dem Eis des Vatnajökull. Sein Ausbruch 2011 schleuderte Asche bis 20 km hoch; unter dem Eis liegt ein See.',
+      en: 'Iceland’s most active volcano, hidden beneath the Vatnajökull ice cap. Its 2011 eruption hurled ash up to 20 km high; a lake lies beneath the ice.',
+    },
   },
   {
     id: 'elbrus',
@@ -266,6 +277,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'active',
     lastEruption: { kind: 'year', year: 2021 },
+    summary: {
+      de: 'Vulkanrücken im Süden der Kanareninsel La Palma. 2021 brach hier der Tajogaite 85 Tage lang aus, so lange wie kein bekannter Ausbruch der Insel zuvor.',
+      en: 'Volcanic ridge in the south of La Palma in the Canary Islands. In 2021 Tajogaite erupted here for 85 days, longer than any known earlier eruption there.',
+    },
   },
   {
     id: 'cameroon',

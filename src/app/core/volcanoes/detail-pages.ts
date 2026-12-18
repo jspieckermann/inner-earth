@@ -9,6 +9,13 @@ export const DETAIL_PAGE_IDS: ReadonlySet<string> = new Set([
   'campi-flegrei',
   'etna',
   'stromboli',
+  'hekla',
+  'eyjafjallajokull',
+  'teide',
+  'laacher-see',
+  'grimsvotn',
+  'reykjanes',
+  'la-palma',
 ]);
 
 export function hasDetailPage(id: string): boolean {

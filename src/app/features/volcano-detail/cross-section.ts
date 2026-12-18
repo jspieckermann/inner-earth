@@ -6,8 +6,11 @@ import { labelFill, labelSize, labelWeight } from './svg-label-class';
 
 let nextId = 0;
 
-/** Zeichenreihenfolge der Materialien von hinten nach vorn (Gestein liegt über Wasser, Lava und Schlot ganz vorn). */
-const MATERIAL_ORDER: readonly CrossSectionMaterial[] = ['magma', 'water', 'strata', 'lava', 'conduit'];
+/**
+ * Zeichenreihenfolge der Materialien von hinten nach vorn: Gestein liegt über Wasser, Eis (Gletscher) über Gestein und
+ * Lava, der Schlot ganz vorn.
+ */
+const MATERIAL_ORDER: readonly CrossSectionMaterial[] = ['magma', 'water', 'strata', 'lava', 'ice', 'conduit'];
 
 /**
  * Beschrifteter Querschnitt als geologische Illustration. Ein Teil wird über die Schalter unter dem Bild (Tastatur,
@@ -45,6 +48,11 @@ const MATERIAL_ORDER: readonly CrossSectionMaterial[] = ['magma', 'water', 'stra
           <rect y="16" width="60" height="6" fill="#74402e" />
           <rect y="22" width="60" height="4" fill="#4f4036" />
         </pattern>
+        <!-- Eis: helle, bläulich-weiße Füllung mit kurzen waagrechten Strichen, damit es nicht nur über die Farbe von Wasser unterscheidbar ist. -->
+        <pattern [attr.id]="uid + '-ice'" width="24" height="12" patternUnits="userSpaceOnUse">
+          <rect width="24" height="12" fill="#dcebf5" />
+          <path d="M2 4H11M14 9H22" stroke="#7d9db5" stroke-width="1.5" stroke-linecap="round" />
+        </pattern>
         <linearGradient [attr.id]="uid + '-shade'" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#000000" stop-opacity="0" />
           <stop offset="1" stop-color="#000000" stop-opacity="0.45" />
@@ -77,6 +85,9 @@ const MATERIAL_ORDER: readonly CrossSectionMaterial[] = ['magma', 'water', 'stra
         <path [attr.d]="part.shape.d" [attr.fill]="paint(part.shape.material)" [attr.data-part]="part.id" class="cursor-pointer" (click)="select(part.id)" />
         @if (part.shape.material === 'strata') {
           <path [attr.d]="part.shape.d" [attr.fill]="paint('shade')" class="pointer-events-none" />
+        }
+        @if (part.shape.material === 'ice') {
+          <path [attr.d]="part.shape.d" fill="none" stroke="#f4f9fc" stroke-width="1.5" stroke-linejoin="round" class="pointer-events-none" data-ice-outline />
         }
       }
       @if (data().seaLevelY; as y) {

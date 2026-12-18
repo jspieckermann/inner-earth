@@ -41,6 +41,18 @@ let nextId = 0;
           <path [attr.d]="subduction.line" fill="none" stroke="#f2ede6" stroke-width="2.2" stroke-linejoin="round" />
           <path [attr.d]="subduction.teeth" fill="#f2ede6" data-teeth />
         }
+        @if (geo().spreading; as spreading) {
+          <path [attr.d]="spreading.line" fill="none" stroke="#f2ede6" stroke-width="2.2" stroke-linejoin="round" />
+          <path
+            [attr.d]="spreading.arrows"
+            fill="none"
+            stroke="#f2ede6"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            data-spreading
+          />
+        }
         <path [attr.d]="motionPath()" stroke="#ffd2b3" stroke-width="3.5" stroke-linecap="round" [attr.marker-end]="'url(#' + uid + '-head)'" />
         @for (v of volcanoes(); track v.id) {
           @if (v.main) {
@@ -95,6 +107,15 @@ let nextId = 0;
             {{ 'detail.legend.subduction' | t }}
           </li>
         }
+        @if (geo().spreading) {
+          <li class="inline-flex items-center gap-1.5">
+            <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
+              <path d="M15 0V12" stroke="#f2ede6" stroke-width="2" />
+              <path d="M11 6H3M6 3L3 6L6 9M19 6H27M24 3L27 6L24 9" fill="none" stroke="#f2ede6" stroke-width="1.5" />
+            </svg>
+            {{ 'detail.legend.spreading' | t }}
+          </li>
+        }
         @if (geo().arc) {
           <li class="inline-flex items-center gap-1.5">
             <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
@@ -107,12 +128,14 @@ let nextId = 0;
           <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M7 1l6 10H1Z" fill="#ff7a2f" /></svg>
           {{ 'detail.legend.volcano' | t }}
         </li>
-        <li class="inline-flex items-center gap-1.5">
-          <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
-            <path d="M0 6H30" stroke="#c9c0b4" stroke-width="1.5" stroke-dasharray="5 4" />
-          </svg>
-          {{ 'detail.legend.boundary' | t }}
-        </li>
+        @if (geo().boundaries) {
+          <li class="inline-flex items-center gap-1.5">
+            <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
+              <path d="M0 6H30" stroke="#c9c0b4" stroke-width="1.5" stroke-dasharray="5 4" />
+            </svg>
+            {{ boundaryLegend() | t }}
+          </li>
+        }
       </ul>
       <figcaption [id]="uid + '-caption'" class="text-sm text-ink-muted">{{ map().caption | loc }}</figcaption>
     </figure>
@@ -125,6 +148,10 @@ export class PlateMiniMap {
   protected readonly uid = `plate-map-${nextId++}`;
 
   protected readonly geo = computed(() => this.map().geo);
+  /** „weitere Plattengrenze“ nur neben einer hervorgehobenen Grenze (Subduktion oder Rücken), sonst schlicht „Plattengrenze“. */
+  protected readonly boundaryLegend = computed(() =>
+    this.geo().subduction || this.geo().spreading ? 'detail.legend.boundary' : 'detail.legend.plateBoundary',
+  );
   protected readonly labels = computed(() => [...this.map().labels, this.map().motion.label]);
   protected readonly volcanoes = computed(() =>
     this.map().volcanoes.map((volcano) => {

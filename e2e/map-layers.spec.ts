@@ -177,9 +177,11 @@ test.describe('Ebenen barrierefrei bedienbar', () => {
     // Button „Kartenoptionen“ → Schalter „Alle Vulkane“ → erste Ebene.
     await optionsButton(page).focus();
     await page.keyboard.press('Enter');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
     const plates = layerSwitch(page, 'Tektonische Platten');
+    // Erst tabben, wenn das Panel steht; sonst springt der Fokus unter Last an ihm vorbei.
+    await expect(plates).toBeVisible();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
     await expect(plates).toBeFocused();
     await page.keyboard.press('Space');
     await expect(plates).toBeChecked();

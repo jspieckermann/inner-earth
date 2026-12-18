@@ -141,9 +141,11 @@ export const DE = {
   'detail.lastChecked': 'Zuletzt geprüft: {date}',
   'detail.sourcesCount': '{count} Einträge',
   'detail.legend.subduction': 'Subduktionszone',
+  'detail.legend.spreading': 'Rücken: Platten driften auseinander',
   'detail.legend.arc': 'Vulkanbogen',
   'detail.legend.volcano': 'Vulkan',
   'detail.legend.boundary': 'weitere Plattengrenze',
+  'detail.legend.plateBoundary': 'Plattengrenze',
 } as const;
 
 export type TranslationKey = keyof typeof DE;

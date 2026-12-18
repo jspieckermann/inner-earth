@@ -400,7 +400,7 @@ const caldera: Builder = (o) => {
   return {
     surface: s,
     parts: [
-      part('magma', ellipse(cx - 10, 398, 170, 30), 'magma', [cx - 10, 398]),
+      part('magma', ellipse(cx - 10, 392, 150, 28), 'magma', [cx - 10, 392]),
       part('conduit', conduit(cx - 10, 372, floor), 'conduit', [cx - 10, 348]),
       part(
         'caldera',
@@ -495,8 +495,8 @@ const volcanicField: Builder = (o) => {
   return {
     surface: s,
     parts: [
-      part('magma', ellipse(480, 404, 260, 22), 'magma', [480, 404]),
-      part('conduit', conduit(480, 382, top), 'conduit', [480, 350]),
+      part('magma', ellipse(480, 398, 190, 22), 'magma', [480, 398]),
+      part('conduit', conduit(480, 376, top), 'conduit', [480, 350]),
       part('cone', path(lift(main)), 'lava', [480, top + 46]),
       part('field', path(lift(west)) + ' ' + path(lift(east)), 'lava', [
         250,

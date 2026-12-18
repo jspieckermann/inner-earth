@@ -5,10 +5,11 @@
 //
 // Quellen sind die Daten der Weltkarte in public/data/ (Herkunft und Lizenzen siehe public/data/README.md):
 // Küsten aus Natural Earth (gemeinfrei), Plattengrenzen aus PB2002 (Bird 2003, ODC-BY 1.0), Vulkanpositionen aus dem
-// GVP. Die Küsten werden auf den Kartenausschnitt zugeschnitten und vereinfacht; Koordinaten sind Bildpunkte im
+// GVP (Hauptvulkane außerhalb dieser Daten aus der Startauswahl, src/app/core/volcanoes/volcanoes.ts). Die Küsten werden auf den Kartenausschnitt zugeschnitten und vereinfacht; Koordinaten sind Bildpunkte im
 // viewBox der Karte (abstandstreue Zylinderprojektion mit Breitenkorrektur).
 import { readFile, writeFile } from 'node:fs/promises';
 import { DETAIL_MAPS } from './detail-maps.config.mjs';
+import { VOLCANOES } from '../src/app/core/volcanoes/volcanoes.ts';
 import { buildMapGeo, mapModule } from './lib/detail-map.mjs';
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
@@ -26,7 +27,7 @@ const [land, plates, volcanoData] = await Promise.all(
 
 try {
   for (const map of maps) {
-    const geo = buildMapGeo(map, { land, plates, volcanoData });
+    const geo = buildMapGeo(map, { land, plates, volcanoData, curated: VOLCANOES });
     const output = `src/app/features/volcano-detail/content/${map.id}-map.ts`;
     await writeFile(output, mapModule(map.id, geo));
     console.log(`${output}: ${geo.land.length} Zeichen Küste, Vulkane ${Object.keys(geo.volcanoes).join(', ')}`);

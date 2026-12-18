@@ -10,6 +10,13 @@ export const DETAIL_CONTENT: Readonly<Record<string, () => Promise<VolcanoDetail
   'campi-flegrei': () => import('./campi-flegrei').then((m) => m.CAMPI_FLEGREI),
   etna: () => import('./etna').then((m) => m.ETNA),
   stromboli: () => import('./stromboli').then((m) => m.STROMBOLI),
+  hekla: () => import('./hekla').then((m) => m.HEKLA),
+  eyjafjallajokull: () => import('./eyjafjallajokull').then((m) => m.EYJAFJALLAJOKULL),
+  teide: () => import('./teide').then((m) => m.TEIDE),
+  'laacher-see': () => import('./laacher-see').then((m) => m.LAACHER_SEE),
+  grimsvotn: () => import('./grimsvotn').then((m) => m.GRIMSVOTN),
+  reykjanes: () => import('./reykjanes').then((m) => m.REYKJANES),
+  'la-palma': () => import('./la-palma').then((m) => m.LA_PALMA),
 };
 
 export function hasDetailContent(id: string): boolean {

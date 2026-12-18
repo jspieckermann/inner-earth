@@ -79,6 +79,8 @@ export interface PlateMapGeo {
   readonly graticule: string;
   /** Subduktionszone: Linie und Zacken auf der Seite der oberen Platte; fehlt, wenn es im Ausschnitt keine gibt. */
   readonly subduction?: { readonly line: string; readonly teeth: string };
+  /** Rücken, an dem Platten auseinanderdriften: Linie und Pfeilpaare, die von ihr wegweisen; fehlt, wenn es keinen gibt. */
+  readonly spreading?: { readonly line: string; readonly arrows: string };
   /** Übrige Plattengrenzen im Ausschnitt. */
   readonly boundaries: string;
   /** Vulkanbogen als Kurve durch die Vulkane; fehlt ohne Bogen. */
@@ -112,7 +114,7 @@ export interface PlateMap {
 }
 
 /** Material eines Teils im Querschnitt; die Komponente zeichnet jedes Material einheitlich. */
-export type CrossSectionMaterial = 'magma' | 'water' | 'strata' | 'lava' | 'conduit';
+export type CrossSectionMaterial = 'magma' | 'water' | 'strata' | 'lava' | 'ice' | 'conduit';
 
 export interface CrossSectionShape {
   readonly d: string;

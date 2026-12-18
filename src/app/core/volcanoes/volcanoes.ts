@@ -1,4 +1,4 @@
-import { CuratedVolcano } from './volcano';
+import type { CuratedVolcano } from './volcano';
 
 /**
  * Startauswahl der Vulkane, sortiert von West nach Ost (bestimmt auch die Tab-Reihenfolge der Marker).
@@ -170,6 +170,7 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
   },
   {
     id: 'laacher-see',
+    // GVP-Eintrag des Osteifel-Vulkanfelds; der Laacher See ist dessen jüngster Ausbruch (kein eigener Eintrag).
     gvpNumber: 210812,
     name: { de: 'Laacher See', en: 'Laacher See' },
     country: { de: 'Deutschland (Eifel)', en: 'Germany (Eifel)' },
