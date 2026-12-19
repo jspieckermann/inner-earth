@@ -8,6 +8,9 @@ import { VOLCANOES } from './volcanoes';
 
 const data = JSON.parse(readFileSync(resolve('public/data/volcanoes.json'), 'utf8')) as VolcanoDataFile;
 
+/** Bewusste Abweichungen vom GVP-Typ, fachlich geprüft: Bei Novarupta brach 1912 ein Lavadom aus, die Caldera liegt am Katmai. */
+const TYPE_OVERRIDES: Readonly<Record<string, string>> = { novarupta: 'lava-dome' };
+
 describe('the 50 most famous volcanoes', () => {
   it('are the 25 of the start selection and 25 further volcanoes with unique ids and numbers', () => {
     expect(TOP_VOLCANOES).toHaveLength(50);
@@ -44,7 +47,7 @@ describe('the 50 most famous volcanoes', () => {
       expect(v.id).toBe(record!.id);
       expect(v.coordinates).toEqual(record!.coordinates);
       expect(v.elevation, v.id).toBe(record!.elevation);
-      expect(v.type, v.id).toBe(record!.type);
+      expect(v.type, v.id).toBe(TYPE_OVERRIDES[v.id] ?? record!.type);
       expect(v.status, v.id).toBe(record!.status);
       expect(v.lastEruption, v.id).toEqual(
         record!.lastEruption === null ? { kind: 'unknown' } : { kind: 'year', year: record!.lastEruption },

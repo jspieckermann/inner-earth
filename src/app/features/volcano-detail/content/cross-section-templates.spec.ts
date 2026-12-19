@@ -62,6 +62,9 @@ describe('crossSectionFromTemplate', () => {
     // Liegt das Wasser nur in der Caldera, steht die Beschriftung über ihr statt auf der Calderawand.
     const inland = crossSectionFromTemplate('caldera', { title, seaLevel: 290 / 440 });
     expect(inland.labels.find((l) => l.text.de === 'Meeresspiegel')?.x).toBeGreaterThan(300);
+    // Eine Seite kann die Beschriftung selbst setzen, z. B. wenn das Meer nur auf einer Seite liegt.
+    const placed = crossSectionFromTemplate('caldera', { title, seaLevel: 290 / 440, seaLabelX: 800 });
+    expect(placed.labels.find((l) => l.text.de === 'Meeresspiegel')?.x).toBe(800);
 
     const dry = crossSectionFromTemplate('caldera', { title });
     expect(dry.seaLevelY).toBeUndefined();

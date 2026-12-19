@@ -63,12 +63,13 @@ export function cropBox(width, height, [fx, fy]) {
 
 /**
  * Bereitet die Commons-Antwort (`imageinfo` mit `extmetadata`) auf: Lizenz geprüft, Urheber als Text, Mindestbreite.
+ * `author` ersetzt den Urheber aus Commons, wenn dessen Angabe unklar ist (etwa ein Flickr-Konto statt des Fotografen).
  * Wirft, wenn die Lizenz nicht zugelassen ist, der Urheber bei einer CC-Lizenz fehlt oder das Bild zu klein ist.
  */
-export function imageMeta(info, fileTitle) {
+export function imageMeta(info, fileTitle, author) {
   const meta = info.extmetadata ?? {};
   const license = checkLicense(meta.LicenseShortName?.value);
-  const artist = plainText(meta.Artist?.value);
+  const artist = author?.trim() || plainText(meta.Artist?.value);
   if (!artist && license.attribution) throw new Error(`Urheber fehlt bei ${license.en}`);
   if (info.width < WIDTHS.at(-1)) throw new Error(`Bild zu klein: ${info.width} px breit, mindestens ${WIDTHS.at(-1)} px`);
   return {

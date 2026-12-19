@@ -7,7 +7,7 @@ import { VOLCANOES } from './volcanoes';
  * redaktionell in der jeweils üblichen deutschen bzw. englischen Form. Kennungen wie in den GVP-Daten.
  * Fachlich vorgeprüft; offene Punkte für das Expertengremium: Sakurajima steht im GVP unter der Aira-Caldera (Typ
  * „Caldera“), Ararat 1840 (Ausbruch umstritten), Agung 2022 (Phase endet meist 2019), Soufrière Hills 2013 (letztes
- * Domwachstum 2010), Novarupta als Caldera (eher Lavadom), Rainier „Schlafend“ trotz hoher Gefährdung, Hunga Tonga-Hunga
+ * Domwachstum 2010), Novarupta bewusst als Lavadom statt wie im GVP als Caldera, Rainier „Schlafend“ trotz hoher Gefährdung, Hunga Tonga-Hunga
  * Haʻapai (Höhe vor 2022), Elbrus in Europa (Grenzziehung im Kaukasus); optional Damavand gegen Bromo oder Unzen.
  */
 export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
@@ -22,6 +22,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'sleeping',
     lastEruption: { kind: 'year', year: 1450 },
+    summary: {
+      de: 'Der höchste Berg der Kaskaden trägt viele Gletscher. Schlammströme von seinen Hängen bedrohen Orte bis an den Puget Sound.',
+      en: 'The highest peak of the Cascades is covered in glaciers. Mudflows from its slopes threaten towns as far as Puget Sound.',
+    },
   },
   {
     id: 'novarupta',
@@ -31,9 +35,13 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     continent: 'north-america',
     coordinates: [-155.159, 58.266],
     elevation: 841,
-    type: 'caldera',
+    type: 'lava-dome',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 1912 },
+    summary: {
+      de: '1912 brach hier der größte Vulkanausbruch des 20. Jahrhunderts aus. Er schuf das Valley of Ten Thousand Smokes; der Gipfel des Katmai stürzte ein.',
+      en: 'In 1912 the largest volcanic eruption of the 20th century broke out here. It created the Valley of Ten Thousand Smokes, and Katmai’s summit collapsed.',
+    },
   },
   {
     id: 'fuego',

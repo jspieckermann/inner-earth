@@ -142,6 +142,7 @@ export const DE = {
   'detail.sourcesCount': '{count} Einträge',
   'detail.legend.subduction': 'Subduktionszone',
   'detail.legend.spreading': 'Rücken: Platten driften auseinander',
+  'detail.legend.hotspot': 'Hotspot und seine Spur',
   'detail.legend.arc': 'Vulkanbogen',
   'detail.legend.volcano': 'Vulkan',
   'detail.legend.boundary': 'weitere Plattengrenze',

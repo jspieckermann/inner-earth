@@ -141,6 +141,39 @@ describe('detail page sections', () => {
       expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan', 'Plattengrenze']);
     });
 
+    it('draws a hotspot with rings, its track and its legend entry', async () => {
+      const map = SANTORINI.formation.map;
+      const geo = {
+        ...map.geo,
+        subduction: undefined,
+        arc: undefined,
+        boundaries: '',
+        hotspot: { at: [300, 200] as const, track: 'M0 120L300 200' },
+      };
+      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const el = fixture.nativeElement as HTMLElement;
+      const rings = [...el.querySelectorAll('[data-hotspot] circle')];
+      expect(rings.map((c) => [c.getAttribute('cx'), c.getAttribute('cy')])).toEqual([
+        ['300', '200'],
+        ['300', '200'],
+      ]);
+      expect(rings[0].getAttribute('stroke-dasharray')).toBe('4 3');
+      expect(el.querySelector('path[data-hotspot-track]')?.getAttribute('d')).toBe('M0 120L300 200');
+      expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Hotspot und seine Spur', 'Vulkan']);
+      english();
+      await fixture.whenStable();
+      expect(el.querySelector('li')?.textContent?.trim()).toBe('Hotspot and its track');
+    });
+
+    it('draws a hotspot without track when the entry names none', async () => {
+      const map = SANTORINI.formation.map;
+      const geo = { ...map.geo, hotspot: { at: [300, 200] as const } };
+      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelectorAll('[data-hotspot] circle').length).toBe(2);
+      expect(el.querySelector('path[data-hotspot-track]')).toBeNull();
+    });
+
     it('draws a ridge with arrows and its legend entry when plates move apart', async () => {
       const map = SANTORINI.formation.map;
       const geo = { ...map.geo, subduction: undefined, spreading: { line: 'M0 100L400 100', arrows: 'M50 96L50 80M50 104L50 120' } };

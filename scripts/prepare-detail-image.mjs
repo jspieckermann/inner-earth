@@ -7,6 +7,8 @@
 //   --focus  Fokuspunkt als Anteile der Bildbreite und -höhe (Standard 0.5,0.5)
 //   --out    alles in diesen Ordner statt ins Projekt schreiben (zum Ausprobieren)
 //   --meta-only  nur <id>-image.ts neu schreiben (Lizenz, Urheber); die vorhandenen Bilder bleiben unverändert
+//   --author "<Name>"  Urheber für Bildnachweis und Quelle statt der Angabe aus Commons, wenn diese unklar ist
+//            (z. B. „Jim Peaco, NPS (Yellowstone National Park)“ statt des Flickr-Kontos); nur mit Beleg verwenden
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -29,7 +31,7 @@ async function fetchOk(url) {
 async function main() {
   const [id, fileTitle] = process.argv.slice(2);
   if (!id || !fileTitle?.startsWith('File:')) {
-    throw new Error('Aufruf: node scripts/prepare-detail-image.mjs <id> "File:<Dateiname>" [--focus x,y] [--out <Ordner>] [--meta-only]');
+    throw new Error('Aufruf: node scripts/prepare-detail-image.mjs <id> "File:<Dateiname>" [--focus x,y] [--out <Ordner>] [--meta-only] [--author "<Name>"]');
   }
   const focus = parseFocus(option('--focus'));
   const out = option('--out');
@@ -45,7 +47,7 @@ async function main() {
   const data = await (await fetchOk(`${API}?${query}`)).json();
   const info = data.query?.pages?.[0]?.imageinfo?.[0];
   if (!info) throw new Error(`Datei nicht gefunden: ${fileTitle}`);
-  const meta = imageMeta(info, fileTitle);
+  const meta = imageMeta(info, fileTitle, option('--author'));
 
   const imageDir = out ?? join('public/images/volcanoes', id);
   let size;

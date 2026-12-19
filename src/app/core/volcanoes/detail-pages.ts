@@ -16,6 +16,13 @@ export const DETAIL_PAGE_IDS: ReadonlySet<string> = new Set([
   'grimsvotn',
   'reykjanes',
   'la-palma',
+  'mount-st-helens',
+  'rainier',
+  'popocatepetl',
+  'novarupta',
+  'yellowstone',
+  'mauna-loa',
+  'kilauea',
 ]);
 
 export function hasDetailPage(id: string): boolean {

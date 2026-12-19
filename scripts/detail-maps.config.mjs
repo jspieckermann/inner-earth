@@ -10,7 +10,10 @@
 //             upperPlate = statt teethSide ein Punkt [Länge, Breite] auf der oberen Platte, für gekrümmte Grenzen
 // spreading   optional: near = Punkt [Länge, Breite] nahe einem Rücken, an dem Platten auseinanderdriften (gewählt wird
 //             die nächstgelegene Plattengrenze); Pfeile zeigen zu beiden Seiten von ihr weg
-// arc         optional: Vulkane des Vulkanbogens von West nach Ost; der Bogen verbindet sie
+// hotspot     optional: at = Lage [Länge, Breite] des Hotspots (muss im Ausschnitt liegen); track = optional ältere
+//             Punkte seiner Spur [[Länge, Breite], …] von alt nach jung; die Spur endet beim Hotspot und wird am Rand
+//             abgeschnitten
+// arc         optional: Vulkane des Vulkanbogens in ihrer Reihenfolge entlang des Bogens; der Bogen verbindet sie
 // volcanoes   optional: weitere Nachbarvulkane ohne Bogen
 // Gemeinsame Ausschnitte: Vulkane derselben Region teilen Ausschnitt und Plattensituation, damit ihre Karten nicht
 // auseinanderlaufen. Jeder Vulkan braucht trotzdem einen eigenen Eintrag (er selbst ist der hervorgehobene Hauptvulkan).
@@ -73,6 +76,109 @@ const CANARIES = { west: -18.8, east: -11.8, north: 30.6, width: 640, height: 48
 
 // Eifel bis zur Nordseeküste (zur Orientierung). Keine Plattengrenze im Ausschnitt: Die Eifel liegt mitten in der Eurasischen Platte.
 const EIFEL = { west: 2.6, east: 11.6, north: 53.7, width: 640, height: 480, refLat: 51.7 };
+
+// Kaskaden, Washington und Nordoregon: Mount Baker im Norden bis Mount Hood im Süden, im Westen bis vor die Küste.
+// Subduktionszone: PB2002-Grenze JF/NA vor der Küste (Juan-de-Fuca-Platte taucht nach Osten unter die Nordamerikanische
+// Platte ab); `upperPlate` liegt im Inland, damit die Zacken auch dort nach Osten zeigen, wo die Grenze vor Vancouver
+// Island nach Nordwesten dreht. Der Bogen folgt dem Eintrag von Nord nach Süd. Der Rücken der Juan-de-Fuca-Platte liegt
+// westlich des Ausschnitts.
+const CASCADES = {
+  west: -127.5,
+  east: -118.5,
+  north: 49.5,
+  width: 640,
+  height: 480,
+  refLat: 47.0,
+  subduction: { near: [-125.8, 46.5], upperPlate: [-121.5, 47.0] },
+  arc: ['baker', 'glacier-peak', 'rainier', 'st-helens', 'adams', 'hood'],
+};
+
+// Zentralmexiko: Colima im Westen bis Pico de Orizaba im Osten, im Süden bis zum Mittelamerikanischen Graben vor der
+// Pazifikküste. Subduktionszone: PB2002-Grenze CO/NA (Cocos-Platte taucht nach Norden unter die Nordamerikanische
+// Platte ab); `upperPlate` im Hochland, die Zacken zeigen nach Norden. Der Bogen des Transmexikanischen Vulkangürtels
+// verläuft schräg zum Graben (von West nach Ost).
+const CENTRAL_MEXICO = {
+  west: -105.0,
+  east: -95.5,
+  north: 21.6,
+  width: 640,
+  height: 480,
+  refLat: 18.0,
+  subduction: { near: [-99.5, 16.1], upperPlate: [-99.0, 19.0] },
+  arc: ['colima', 'toluca-nevado-de', 'popocatepetl', 'orizaba-pico-de'],
+};
+
+// Katmai, Alaska-Halbinsel bis Kodiak und zum Aleutengraben südöstlich von Kodiak. Die Katmai-Gruppe liegt oben links,
+// der Graben quert die Ecke unten rechts: So bleibt er im Bild, und die dicht beieinander liegenden Vulkane der Gruppe
+// (rund 10 km Abstand) sind trotzdem einzeln erkennbar. Subduktionszone: PB2002-Grenze PA/NA (Pazifische Platte taucht
+// nach Nordwesten unter die Nordamerikanische Platte ab); `upperPlate` auf der Alaska-Halbinsel, die Zacken zeigen nach
+// Nordwesten. Kein Bogen: Mit fünf Vulkanen auf engem Raum wäre er nicht lesbar.
+const KATMAI = {
+  west: -156.6,
+  east: -149.6,
+  north: 58.75,
+  width: 640,
+  height: 480,
+  refLat: 57.4,
+  subduction: { near: [-151.5, 56.3], upperPlate: [-155.0, 58.5] },
+};
+
+// Hawaii, Kauaʻi bis Kamaʻehuakanaloa. Keine Plattengrenze im Ausschnitt: Die Inseln liegen mitten auf der Pazifischen
+// Platte, mehr als 3.200 km von der nächsten Grenze entfernt (USGS, This Dynamic Earth: Hotspots).
+// Hotspot: Lage ungefähr unter der Südostküste der Insel Hawaiʻi, zwischen Kīlauea und Kamaʻehuakanaloa. Belege: USGS
+// Volcano Watch vom 5.11.1993 (Hotspot unter Lōʻihi/Kamaʻehuakanaloa, Kīlauea und Mauna Loa); USGS, Eruptions of
+// Hawaiian Volcanoes, S. 12 (Hotspot rund 200 Meilen breit, umfasst Mauna Loa, Kīlauea und Lōʻihi). Der Punkt steht für
+// die Mitte einer Fläche, nicht für einen genauen Ort.
+// Spur: Inselmitten von Kauaʻi, Oʻahu, Molokaʻi und Maui (aus der Küstenlinie), von alt nach jung nach den Altern der
+// Hauptlaven in USGS, Eruptions of Hawaiian Volcanoes, S. 12: Kauaʻi 5,6–3,8, Oʻahu 3,4–2,2, Molokaʻi 1,8–1,3, Maui
+// 1,3–0,8 Millionen Jahre; Hawaiʻi jünger als 0,7 Millionen Jahre.
+const HAWAII = {
+  west: -160.6,
+  east: -154.4,
+  north: 22.6,
+  width: 640,
+  height: 480,
+  refLat: 20.4,
+  hotspot: {
+    at: [-155.25, 19.2],
+    track: [
+      [-159.53, 22.06],
+      [-157.98, 21.47],
+      [-157.02, 21.13],
+      [-156.33, 20.8],
+    ],
+  },
+};
+
+// Yellowstone und die Snake River Plain bis Südostoregon und Nordnevada. Keine Plattengrenze im Ausschnitt: Yellowstone
+// liegt mehr als 1.000 km östlich der Grenze der Nordamerikanischen Platte (eigene Messung bis zur Cascadia-Deformationsfront,
+// rund 1.100 km).
+// Hotspot: unter dem Yellowstone-Plateau (Smith u. a. 2009, doi:10.1016/j.jvolgeores.2009.08.020: Körper geringer
+// Erdbebenwellen-Geschwindigkeit in 80–250 km Tiefe unter Yellowstone); Punkt in der Yellowstone-Caldera.
+// Spur: Mitten der älteren Vulkanfelder von alt nach jung, Alter nach USGS YVO, Caldera Chronicles vom 9.12.2019
+// („The Yellowstone hotspot and Columbia River Basalts“): McDermitt rund 16,5, Owyhee-Humboldt 15, Bruneau-Jarbidge 12,
+// Twin Falls 10,5, Picabo 10, Heise 6,5, Yellowstone 2 Millionen Jahre. Lage abgelesen aus der Karte von Pierce und
+// Morgan (USGS, „Track of the Yellowstone hotspot showing ages and locations of volcanic fields“, nach USGS Open-File
+// Report 90-415), georeferenziert über Boise, Twin Falls, Winnemucca und Salt Lake City; auf 0,1° gerundet.
+const YELLOWSTONE_SNAKE_RIVER = {
+  west: -119.6,
+  east: -108.4,
+  north: 46.9,
+  width: 640,
+  height: 480,
+  refLat: 43.6,
+  hotspot: {
+    at: [-110.6, 44.5],
+    track: [
+      [-118.0, 42.0],
+      [-116.8, 42.0],
+      [-115.5, 42.4],
+      [-114.3, 42.8],
+      [-113.2, 43.1],
+      [-112.4, 43.8],
+    ],
+  },
+};
 
 export const DETAIL_MAPS = [
   {
@@ -143,4 +249,16 @@ export const DETAIL_MAPS = [
   },
   // Laacher See fehlt in den Vulkandaten (GVP zählt ihn nicht zum Holozän); Lage aus der Startauswahl.
   { id: 'laacher-see', ...EIFEL, volcanoes: ['west-eifel-volcanic-field'] },
+  // Yellowstone fehlt in den Vulkandaten (GVP 325010 zählt nicht zum Holozän-Datensatz); Lage aus der Startauswahl.
+  // Nachbarn: Holozän-Vulkane der Snake River Plain aus den Vulkandaten.
+  { id: 'yellowstone', ...YELLOWSTONE_SNAKE_RIVER, volcanoes: ['craters-of-the-moon', 'hell-s-half-acre'] },
+  { id: 'mauna-loa', ...HAWAII, volcanoes: ['haleakala', 'mauna-kea', 'hualalai', 'kilauea', 'kamaehuakanaloa'] },
+  { id: 'kilauea', ...HAWAII, volcanoes: ['haleakala', 'mauna-kea', 'hualalai', 'mauna-loa', 'kamaehuakanaloa'] },
+  // Mount St. Helens steht in den Vulkandaten als „st-helens“ (GVP 321050); das Skript findet ihn als Hauptvulkan über
+  // die GVP-Nummer. Im Bogen steht er deshalb unter seiner eigenen Kennung statt „st-helens“, sonst erschiene er doppelt.
+  { id: 'mount-st-helens', ...CASCADES, arc: ['baker', 'glacier-peak', 'rainier', 'mount-st-helens', 'adams', 'hood'] },
+  // Mount Rainier: St. Helens ist hier Nachbar und steht unter seiner Kennung in den Vulkandaten („st-helens“).
+  { id: 'rainier', ...CASCADES },
+  { id: 'popocatepetl', ...CENTRAL_MEXICO, volcanoes: ['iztaccihuatl'] },
+  { id: 'novarupta', ...KATMAI, volcanoes: ['katmai', 'trident', 'mageik', 'griggs'] },
 ];

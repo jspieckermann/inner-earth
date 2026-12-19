@@ -228,10 +228,12 @@ test.describe('Zweisprachiger Inhalt', () => {
  * - santorini: Vorlage caldera; Meer im Kessel, Meeresspiegel (deckt auch Wasser als See ab)
  * - eyjafjallajokull: Vorlage stratovolcano; Eis, längster Name
  * - reykjanes: Vorlage volcanic-field; gestrichelte Grenze ohne Pfeile, viele Teile
+ * - kilauea: Vorlage shield; Meer nur auf einer Seite, Hotspot mit Spur auf der Mini-Karte
+ * - novarupta: Vorlage lava-dome
  * Pflege: Nutzt eine neue Seite eine Vorlage oder ein Material, das hier noch fehlt,
  * kommt sie beim E2E-Schritt ihres Pakets in die Stichprobe.
  */
-const LAYOUT_SAMPLES = ['santorini', 'eyjafjallajokull', 'reykjanes'];
+const LAYOUT_SAMPLES = ['santorini', 'eyjafjallajokull', 'reykjanes', 'kilauea', 'novarupta'];
 
 /** Sammelt Konsolenfehler und nicht abgefangene Fehler der Seite. */
 function collectErrors(page: Page): string[] {
@@ -431,5 +433,44 @@ test.describe('Detailseiten Nordatlantik und Mitteleuropa', () => {
     await expect(crossSectionParts(page).filter({ hasText: 'Atlantik' })).toHaveCount(1);
     await expect(crossSectionParts(page).filter({ hasText: 'Kegel Tajogaite (2021)' })).toHaveCount(1);
     await expect(section(page, 'Ausbruchsgeschichte')).toContainText('2021');
+  });
+});
+
+test.describe('Detailseiten Nordamerika und Hawaii', () => {
+  // Nur das neue Verhalten: Hotspot (zwei Ringe, der äußere gestrichelt) mit gepunkteter Spur auf der Mini-Karte.
+  const miniMap = (page: Page) => section(page, 'Entstehung').getByRole('img', { name: /Hotspot/ });
+
+  async function expectHotspot(page: Page, mainVolcano: string): Promise<void> {
+    const map = miniMap(page);
+    await expect(map).toBeVisible();
+    await expect(map.locator(`[data-volcano="${mainVolcano}"]`)).toBeAttached();
+    const rings = map.locator('[data-hotspot] circle');
+    await expect(rings).toHaveCount(2);
+    await expect(rings.first()).toHaveAttribute('stroke-dasharray', /\S/);
+    await expect(map.locator('path[data-hotspot-track]')).toHaveAttribute('d', /\S/);
+    await expect(section(page, 'Entstehung').getByRole('listitem').filter({ hasText: 'Hotspot und seine Spur' })).toHaveCount(1);
+  }
+
+  test('Hawaii über dem Hotspot (Kīlauea); Englisch', async ({ page }) => {
+    await page.goto('/volcano/kilauea');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kīlauea');
+    await expectHotspot(page, 'kilauea');
+
+    await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
+    await page.getByLabel('English').check();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/volcano\/kilauea$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kīlauea');
+    await expect(page).toHaveTitle('Kīlauea · Inside Earth');
+    await expect(sectionHeadings(page)).toHaveText(SECTIONS_EN);
+  });
+
+  test('Yellowstone über dem Hotspot', async ({ page }) => {
+    await page.goto('/volcano/yellowstone');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Yellowstone');
+    // Hauptvulkan an seiner Lage aus der Startauswahl, darunter der Hotspot mit Spur.
+    await expectHotspot(page, 'yellowstone');
+    // Caldera an Land: kein Meeresspiegel im Querschnitt.
+    await expect(section(page, 'Aufbau').locator('svg line')).toHaveCount(0);
   });
 });

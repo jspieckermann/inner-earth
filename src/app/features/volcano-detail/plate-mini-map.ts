@@ -7,7 +7,7 @@ import { labelFill, labelSize, labelSpacing, labelTransform, labelWeight } from 
 let nextId = 0;
 
 /**
- * Mini-Karte der Plattensituation aus echten Geodaten (Küsten, Plattengrenzen, Vulkane), mit Legende. Die sichtbare
+ * Mini-Karte der Plattensituation aus echten Geodaten (Küsten, Plattengrenzen, Vulkane, gegebenenfalls Hotspot), mit Legende. Die sichtbare
  * Bildunterschrift ist zugleich die Textalternative der Karte.
  */
 @Component({
@@ -52,6 +52,15 @@ let nextId = 0;
             stroke-linejoin="round"
             data-spreading
           />
+        }
+        @if (geo().hotspot; as hotspot) {
+          @if (hotspot.track; as track) {
+            <path [attr.d]="track" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="0.1 6" stroke-linecap="round" data-hotspot-track />
+          }
+          <g fill="none" stroke="#ffd166" data-hotspot>
+            <circle [attr.cx]="hotspot.at[0]" [attr.cy]="hotspot.at[1]" r="18" stroke-width="1.6" stroke-dasharray="4 3" />
+            <circle [attr.cx]="hotspot.at[0]" [attr.cy]="hotspot.at[1]" r="9" stroke-width="2.2" fill="#ffd166" fill-opacity="0.25" />
+          </g>
         }
         <path [attr.d]="motionPath()" stroke="#ffd2b3" stroke-width="3.5" stroke-linecap="round" [attr.marker-end]="'url(#' + uid + '-head)'" />
         @for (v of volcanoes(); track v.id) {
@@ -114,6 +123,16 @@ let nextId = 0;
               <path d="M11 6H3M6 3L3 6L6 9M19 6H27M24 3L27 6L24 9" fill="none" stroke="#f2ede6" stroke-width="1.5" />
             </svg>
             {{ 'detail.legend.spreading' | t }}
+          </li>
+        }
+        @if (geo().hotspot) {
+          <li class="inline-flex items-center gap-1.5">
+            <svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true">
+              <path d="M1 8H14" stroke="#ffd166" stroke-width="2" stroke-dasharray="0.1 4" stroke-linecap="round" />
+              <circle cx="22" cy="8" r="6.5" fill="none" stroke="#ffd166" stroke-width="1.2" stroke-dasharray="3 2" />
+              <circle cx="22" cy="8" r="3" fill="#ffd166" fill-opacity="0.25" stroke="#ffd166" stroke-width="1.5" />
+            </svg>
+            {{ 'detail.legend.hotspot' | t }}
           </li>
         }
         @if (geo().arc) {

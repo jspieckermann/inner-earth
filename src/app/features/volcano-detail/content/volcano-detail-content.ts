@@ -81,6 +81,11 @@ export interface PlateMapGeo {
   readonly subduction?: { readonly line: string; readonly teeth: string };
   /** Rücken, an dem Platten auseinanderdriften: Linie und Pfeilpaare, die von ihr wegweisen; fehlt, wenn es keinen gibt. */
   readonly spreading?: { readonly line: string; readonly arrows: string };
+  /**
+   * Hotspot: Lage in Bildpunkten und auf Wunsch seine Spur von den älteren Vulkanen bis zu ihm; fehlt, wenn die Karte
+   * keinen zeigt.
+   */
+  readonly hotspot?: { readonly at: readonly [number, number]; readonly track?: string };
   /** Übrige Plattengrenzen im Ausschnitt. */
   readonly boundaries: string;
   /** Vulkanbogen als Kurve durch die Vulkane; fehlt ohne Bogen. */

@@ -73,11 +73,13 @@ const HISTORIC_YEAR: Record<Language, { approx: string; bce: string }> = {
 
 /**
  * Jahreszahl für Zeitleisten: vor unserer Zeitrechnung (negativ) mit „v. Chr.“ bzw. „BCE“, ungefähre Angaben mit
- * „um“ bzw. „c.“, z. B. „um 1600 v. Chr.“ bzw. „c. 1600 BCE“. Jahre ohne Tausendertrennzeichen.
+ * „um“ bzw. „c.“, z. B. „um 1600 v. Chr.“ bzw. „c. 1600 BCE“. Jahre bis 9999 ohne Tausendertrennzeichen, längere
+ * mit (z. B. „um 2.080.000 v. Chr.“), damit sie lesbar bleiben.
  */
 export function formatHistoricYear(year: number, approximate: boolean, language: Language): string {
   const words = HISTORIC_YEAR[language];
-  const plain = year < 0 ? words.bce.replace('{year}', String(-year)) : String(year);
+  const digits = (n: number) => (n >= 10000 ? formatNumber(n, language) : String(n));
+  const plain = year < 0 ? words.bce.replace('{year}', digits(-year)) : digits(year);
   return approximate ? words.approx.replace('{year}', plain) : plain;
 }
 

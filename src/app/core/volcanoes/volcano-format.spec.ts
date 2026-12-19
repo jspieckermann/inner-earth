@@ -57,6 +57,9 @@ describe('volcano formatting', () => {
     expect(formatHistoricYear(-197, false, 'en')).toBe('197 BCE');
     expect(formatHistoricYear(1950, false, 'de')).toBe('1950');
     expect(formatHistoricYear(726, true, 'en')).toBe('c. 726');
+    expect(formatHistoricYear(-2080000, true, 'de')).toBe('um 2.080.000 v. Chr.');
+    expect(formatHistoricYear(-2080000, true, 'en')).toBe('c. 2,080,000 BCE');
+    expect(formatHistoricYear(-9999, false, 'de')).toBe('9999 v. Chr.');
   });
 
   it('picks the text of the language', () => {

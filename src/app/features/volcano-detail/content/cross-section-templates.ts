@@ -30,6 +30,8 @@ export interface CrossSectionOptions {
   readonly craterWidth?: number;
   /** Meeresspiegel als Anteil der Bildhöhe von oben (0–1) oder `'none'`; Standard je Vorlage. */
   readonly seaLevel?: number | 'none';
+  /** x-Position der Beschriftung „Meeresspiegel“; Standard: über der ersten Wasserfläche. */
+  readonly seaLabelX?: number;
   /** Beschriftung der linken und rechten Seite, z. B. „West · Therasia“. */
   readonly sides?: { readonly west: Localized; readonly east: Localized };
   /** Zusätzliche Teile; `after` nennt den Teil, hinter dem sie in der Liste stehen (sonst am Ende). */
@@ -640,7 +642,7 @@ export function crossSectionFromTemplate(
   }
   // Beschriftung über der ersten Wasserfläche, damit sie nicht auf Gestein liegt (z. B. Caldera im Landesinneren).
   if (seaY !== undefined) {
-    const seaLabelX = runs.length > 0 && runs[0][0][0] > 20 ? r(runs[0][0][0] + 8) : 20;
+    const seaLabelX = options.seaLabelX ?? (runs.length > 0 && runs[0][0][0] > 20 ? r(runs[0][0][0] + 8) : 20);
     labels.push({ x: seaLabelX, y: seaY - 10, text: { de: 'Meeresspiegel', en: 'Sea level' }, tone: 'muted' });
   }
   labels.push(NOTE);

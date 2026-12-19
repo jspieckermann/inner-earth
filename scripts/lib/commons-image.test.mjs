@@ -62,6 +62,11 @@ describe('imageMeta', () => {
     assert.equal(meta.pageUrl, info.descriptionurl);
   });
 
+  it('takes a given author instead of the unclear Commons author', () => {
+    assert.equal(imageMeta(info, 'File:X.jpg', 'Jim Peaco, NPS').artist, 'Jim Peaco, NPS');
+    assert.equal(imageMeta(info, 'File:X.jpg', '  ').artist, 'Jane Doe');
+  });
+
   it('rejects non-free licences, missing authors and small images', () => {
     const with_ = (patch) => ({ ...info, extmetadata: { ...info.extmetadata, ...patch } });
     assert.throws(() => imageMeta(with_({ LicenseShortName: { value: 'CC BY-NC 2.0' } }), 'File:X.jpg'), /CC BY-NC 2.0/);

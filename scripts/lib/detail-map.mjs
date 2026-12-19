@@ -188,6 +188,59 @@ export function subLine(points, from, to) {
   return [at(start), ...points.slice(start.index + 1, end.index + 1), at(end)];
 }
 
+/**
+ * Zuschnitt einer Linie auf das Rechteck (Liang-Barsky je Abschnitt). Liefert die sichtbaren Teilstücke als Pfad; ein
+ * Teil, der den Ausschnitt verlässt und wieder betritt, beginnt mit neuem `M`.
+ */
+export function clipLine(points, x0, y0, x1, y1) {
+  const pieces = [];
+  let current = null;
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b] = [points[i], points[i + 1]];
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    let [t0, t1] = [0, 1];
+    const checks = [
+      [-dx, a[0] - x0],
+      [dx, x1 - a[0]],
+      [-dy, a[1] - y0],
+      [dy, y1 - a[1]],
+    ];
+    const visible = checks.every(([p, q]) => {
+      if (p === 0) return q >= 0;
+      const r = q / p;
+      if (p < 0) t0 = Math.max(t0, r);
+      else t1 = Math.min(t1, r);
+      return t0 <= t1;
+    });
+    if (!visible) {
+      current = null;
+      continue;
+    }
+    const start = [a[0] + dx * t0, a[1] + dy * t0];
+    const end = [a[0] + dx * t1, a[1] + dy * t1];
+    if (!current || t0 > 0) {
+      current = [start];
+      pieces.push(current);
+    }
+    current.push(end);
+    if (t1 < 1) current = null;
+  }
+  return pieces.map(line).join('');
+}
+
+/**
+ * Hotspot: Lage in Bildpunkten und auf Wunsch seine Spur von den älteren Vulkanen (`track`, von alt nach jung) bis zum
+ * Hotspot, auf den Ausschnitt zugeschnitten. Wirft, wenn der Hotspot außerhalb des Ausschnitts liegt.
+ */
+export function hotspotGeo(map, project) {
+  const at = project(map.hotspot.at);
+  if (at[0] < 0 || at[0] > map.width || at[1] < 0 || at[1] > map.height) {
+    throw new Error(`Karte ${map.id}: Hotspot ${map.hotspot.at.join(', ')} liegt außerhalb des Ausschnitts`);
+  }
+  const track = map.hotspot.track ? clipLine([...map.hotspot.track.map(project), at], 0, 0, map.width, map.height) : '';
+  return { at: at.map(round), ...(track && { track }) };
+}
+
 /** Glatte Kurve durch die Vulkane des Bogens, etwas über die äußeren hinaus verlängert. */
 export function arcPath(points) {
   const extend = (from, to) => [to[0] + (to[0] - from[0]) * 0.3, to[1] + (to[1] - from[1]) * 0.3];
@@ -237,6 +290,11 @@ export function mapVolcanoIds(map, knownIds) {
   const segment = map.spreading?.segment;
   if (segment && !(Array.isArray(segment.from) && Array.isArray(segment.to))) {
     throw new Error(`Karte ${map.id}: spreading.segment braucht from und to`);
+  }
+  const hotspot = map.hotspot;
+  if (hotspot && !Array.isArray(hotspot.at)) throw new Error(`Karte ${map.id}: hotspot.at fehlt`);
+  if (hotspot?.track && !(Array.isArray(hotspot.track) && hotspot.track.length >= 1 && hotspot.track.every(Array.isArray))) {
+    throw new Error(`Karte ${map.id}: hotspot.track braucht mindestens einen älteren Punkt`);
   }
   const ids = [...new Set([...(map.arc ?? []), ...(map.volcanoes ?? []), map.id])];
   const unknown = ids.filter((id) => id !== map.id && !knownIds.has(id));
@@ -290,6 +348,7 @@ export function buildMapGeo(map, { land, plates, volcanoData, curated = [] }) {
       },
     }),
     boundaries: boundaries.filter((b) => b !== subduction && b !== spreading).map((b) => line(b.points)).join(''),
+    ...(map.hotspot && { hotspot: hotspotGeo(map, project) }),
     ...(map.arc?.length > 1 && { arc: arcPath(map.arc.map((id) => volcanoes[id])) }),
     volcanoes,
     km100: round(km100),

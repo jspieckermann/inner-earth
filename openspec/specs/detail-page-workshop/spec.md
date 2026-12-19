@@ -41,7 +41,7 @@ Besteht eine Seite die Prüfung nicht, SHALL die Prüfung jeden Mangel einzeln m
 - **THEN** meldet sie für Santorin keinen Mangel
 
 ### Requirement: Kartenausschnitt für jede Region
-Die Mini-Karte jedes Vulkans SHALL aus denselben Geodaten und nach denselben Regeln entstehen wie die Mini-Karte von Santorin: Küsten, Plattengrenzen, gegebenenfalls Subduktionszone mit Richtung (Zacken zur oberen Platte, angegeben als Seite oder, bei gekrümmten Grenzen, als Punkt auf der oberen Platte), gegebenenfalls ein Rücken, an dem Platten auseinanderdriften (Pfeile zu beiden Seiten der Grenze, weg von ihr, auf Wunsch nur auf einem Abschnitt der Grenze), Vulkanbogen, Vulkan und Nachbarvulkane, Maßstab und Nordpfeil. Für einen neuen Vulkan SHALL dafür ein kurzer Eintrag mit Ausschnitt und den darzustellenden Elementen genügen. Den Hauptvulkan SHALL die Karte auch dann zeigen, wenn er in den Vulkandaten unter anderer Kennung steht oder dort fehlt; dann gilt seine Lage aus der Startauswahl. Fehlt einer der genannten Nachbarvulkane in den Vulkandaten oder fehlt bei einer Subduktionszone die Richtung, SHALL das Erzeugen der Karte mit einer Meldung abbrechen.
+Die Mini-Karte jedes Vulkans SHALL aus denselben Geodaten und nach denselben Regeln entstehen wie die Mini-Karte von Santorin: Küsten, Plattengrenzen, gegebenenfalls Subduktionszone mit Richtung (Zacken zur oberen Platte, angegeben als Seite oder, bei gekrümmten Grenzen, als Punkt auf der oberen Platte), gegebenenfalls ein Rücken, an dem Platten auseinanderdriften (Pfeile zu beiden Seiten der Grenze, weg von ihr, auf Wunsch nur auf einem Abschnitt der Grenze), gegebenenfalls ein Hotspot (Kennzeichnung an seiner Lage, auf Wunsch mit seiner Spur aus älteren Vulkanen), Vulkanbogen, Vulkan und Nachbarvulkane, Maßstab und Nordpfeil. Für einen neuen Vulkan SHALL dafür ein kurzer Eintrag mit Ausschnitt und den darzustellenden Elementen genügen. Den Hauptvulkan SHALL die Karte auch dann zeigen, wenn er in den Vulkandaten unter anderer Kennung steht oder dort fehlt; dann gilt seine Lage aus der Startauswahl. Fehlt einer der genannten Nachbarvulkane in den Vulkandaten, fehlt bei einer Subduktionszone die Richtung oder liegt ein Hotspot außerhalb des Ausschnitts, SHALL das Erzeugen der Karte mit einer Meldung abbrechen. Der Hotspot SHALL sich nicht nur über die Farbe von Vulkanen und Plattengrenzen unterscheiden, und die Bildunterschrift SHALL ihn in Worten erklären.
 
 #### Scenario: Unbekannter Nachbarvulkan
 - **WHEN** ein Karteneintrag einen Vulkan nennt, den es in den Vulkandaten nicht gibt
@@ -70,6 +70,18 @@ Die Mini-Karte jedes Vulkans SHALL aus denselben Geodaten und nach denselben Reg
 #### Scenario: Hauptvulkan außerhalb der Vulkandaten
 - **WHEN** die Karte des Laacher See erzeugt wird, den die Vulkandaten nicht enthalten
 - **THEN** zeigt sie den Laacher See an seiner Lage aus der Startauswahl, und das Erzeugen bricht nicht ab
+
+#### Scenario: Hotspot mit Spur
+- **WHEN** ein Karteneintrag einen Hotspot mit Lage und Spur nennt, wie auf Hawaii
+- **THEN** zeigt die Karte den Hotspot an seiner Lage mit einer Kennzeichnung, die sich in Form oder Muster von den Vulkanen unterscheidet, und die Spur als Linie von den älteren Vulkanen zum Hotspot
+
+#### Scenario: Hotspot außerhalb des Ausschnitts
+- **WHEN** ein Karteneintrag einen Hotspot nennt, dessen Lage außerhalb des Kartenausschnitts liegt
+- **THEN** bricht das Erzeugen ab und meldet die Lage des Hotspots
+
+#### Scenario: Bestehende Karten unverändert
+- **WHEN** die Mini-Karten der zwölf bestehenden Detailseiten nach der Erweiterung neu erzeugt werden
+- **THEN** sind sie unverändert, und keine zeigt einen Hotspot
 
 ### Requirement: Querschnitt-Vorlagen je Vulkantyp
 Für die Vulkantypen Schichtvulkan, Schildvulkan, Caldera, Lavadom, „Vulkanfeld, Kegel oder Spalte“ und Unterseevulkan SHALL es je eine Querschnitt-Vorlage geben. Jede Vorlage SHALL die typischen Teile des Typs mit zweisprachigen Erklärungen mitbringen, mindestens Magmakammer und Schlot, und sich je Vulkan anpassen lassen: Höhe, Kraterbreite, Lage des Meeresspiegels, zusätzliche oder umbenannte Teile und eigene Texte. Zusätzliche Teile SHALL auch aus Eis bestehen können, etwa ein Gletscher; Eis SHALL sich von Wasser und Gestein nicht nur über die Farbe unterscheiden. Ein Querschnitt aus einer Vorlage SHALL alle Anforderungen des beschrifteten Querschnitts der Detailseite erfüllen. Vulkankomplexe SHALL die Vorlage ihres vorherrschenden Typs nutzen. Die Beschriftung des Meeresspiegels SHALL über Wasser stehen, nicht auf Gestein.

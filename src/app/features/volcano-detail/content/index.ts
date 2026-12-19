@@ -17,6 +17,13 @@ export const DETAIL_CONTENT: Readonly<Record<string, () => Promise<VolcanoDetail
   grimsvotn: () => import('./grimsvotn').then((m) => m.GRIMSVOTN),
   reykjanes: () => import('./reykjanes').then((m) => m.REYKJANES),
   'la-palma': () => import('./la-palma').then((m) => m.LA_PALMA),
+  'mount-st-helens': () => import('./mount-st-helens').then((m) => m.MOUNT_ST_HELENS),
+  rainier: () => import('./rainier').then((m) => m.RAINIER),
+  popocatepetl: () => import('./popocatepetl').then((m) => m.POPOCATEPETL),
+  novarupta: () => import('./novarupta').then((m) => m.NOVARUPTA),
+  yellowstone: () => import('./yellowstone').then((m) => m.YELLOWSTONE),
+  'mauna-loa': () => import('./mauna-loa').then((m) => m.MAUNA_LOA),
+  kilauea: () => import('./kilauea').then((m) => m.KILAUEA),
 };
 
 export function hasDetailContent(id: string): boolean {

@@ -5,6 +5,7 @@ import {
   area,
   buildMapGeo,
   clip,
+  clipLine,
   mainVolcanoCoordinates,
   mapModule,
   mapVolcanoIds,
@@ -160,7 +161,30 @@ describe('subLine', () => {
   });
 });
 
+describe('clipLine', () => {
+  it('keeps a line inside the rectangle unchanged', () => {
+    assert.equal(clipLine([[1, 1], [5, 5]], 0, 0, 10, 10), 'M1 1L5 5');
+  });
+
+  it('cuts a line at the edge and starts a new piece where it re-enters', () => {
+    assert.equal(clipLine([[-5, 5], [5, 5], [5, 15], [8, 5]], 0, 0, 10, 10), 'M0 5L5 5L5 10M6.5 10L8 5');
+  });
+
+  it('returns nothing for a line outside the rectangle', () => {
+    assert.equal(clipLine([[20, 20], [30, 30]], 0, 0, 10, 10), '');
+  });
+});
+
 describe('arcPath', () => {
+  it('keeps the order of the entry for an arc from north to south', () => {
+    const d = arcPath([
+      [10, 0],
+      [12, 50],
+      [9, 100],
+    ]);
+    assert.match(d, /^M9.4 -15C.* 10 0C.* 12 50C.* 9 100C/);
+  });
+
   it('draws a smooth curve through all volcanoes, extended at both ends', () => {
     const d = arcPath([
       [0, 0],
@@ -237,6 +261,15 @@ describe('mapVolcanoIds', () => {
       () => mapVolcanoIds({ ...MAP, spreading: { near: [11, 41.4], segment: { from: [9, 41.5] } } }, new Set(['alpha'])),
       /spreading.segment braucht from und to/,
     );
+  });
+
+  it('stops when a hotspot has no position or an empty track', () => {
+    assert.throws(() => mapVolcanoIds({ ...MAP, hotspot: {} }, new Set(['alpha'])), /hotspot.at fehlt/);
+    assert.throws(
+      () => mapVolcanoIds({ ...MAP, hotspot: { at: [11, 41], track: [] } }, new Set(['alpha'])),
+      /hotspot.track braucht mindestens einen älteren Punkt/,
+    );
+    assert.doesNotThrow(() => mapVolcanoIds({ ...MAP, hotspot: { at: [11, 41], track: [[10, 40.5]] } }, new Set(['alpha'])));
   });
 
   it('does not require the main volcano in the volcano data', () => {
@@ -328,6 +361,23 @@ describe('buildMapGeo', () => {
     );
     assert.deepEqual(Object.keys(geo.volcanoes), ['alpha', 'delta']);
     assert.ok(geo.volcanoes.delta[0] > geo.volcanoes.alpha[0]);
+  });
+
+  it('places a hotspot without track and leaves maps without hotspot unchanged', () => {
+    const geo = buildMapGeo({ ...MAP, hotspot: { at: [11, 41] } }, data);
+    assert.deepEqual(geo.hotspot, { at: projection(MAP).project([11, 41]).map((n) => Math.round(n * 10) / 10) });
+    assert.equal(buildMapGeo(MAP, data).hotspot, undefined);
+  });
+
+  it('draws the track from the older volcanoes to the hotspot, cut at the edge of the map', () => {
+    const geo = buildMapGeo({ ...MAP, hotspot: { at: [12, 41], track: [[7, 41], [10, 41]] } }, data);
+    const [x, y] = geo.hotspot.at;
+    assert.match(geo.hotspot.track, /^M0 /);
+    assert.ok(geo.hotspot.track.endsWith(`L${x} ${y}`));
+  });
+
+  it('stops when the hotspot lies outside the map', () => {
+    assert.throws(() => buildMapGeo({ ...MAP, hotspot: { at: [20, 41] } }, data), /Karte alpha: Hotspot 20, 41 liegt außerhalb/);
   });
 
   it('writes a module named after the volcano', () => {
