@@ -139,7 +139,7 @@ export interface CrossSectionPart {
 export interface CrossSection {
   readonly viewBox: string;
   readonly title: Localized;
-  /** Höhe des Meeresspiegels im Bild, falls der Querschnitt ans Meer grenzt. */
+  /** Höhe des Wasserspiegels (Meer oder See) im Bild, falls der Querschnitt Wasser zeigt. */
   readonly seaLevelY?: number;
   /** Gelände: Umriss des Untergrunds bis zum unteren Bildrand. */
   readonly ground: string;

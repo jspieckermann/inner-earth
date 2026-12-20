@@ -24,6 +24,13 @@ export const DETAIL_CONTENT: Readonly<Record<string, () => Promise<VolcanoDetail
   yellowstone: () => import('./yellowstone').then((m) => m.YELLOWSTONE),
   'mauna-loa': () => import('./mauna-loa').then((m) => m.MAUNA_LOA),
   kilauea: () => import('./kilauea').then((m) => m.KILAUEA),
+  krakatau: () => import('./krakatau').then((m) => m.KRAKATAU),
+  merapi: () => import('./merapi').then((m) => m.MERAPI),
+  tambora: () => import('./tambora').then((m) => m.TAMBORA),
+  agung: () => import('./agung').then((m) => m.AGUNG),
+  pinatubo: () => import('./pinatubo').then((m) => m.PINATUBO),
+  mayon: () => import('./mayon').then((m) => m.MAYON),
+  taal: () => import('./taal').then((m) => m.TAAL),
 };
 
 export function hasDetailContent(id: string): boolean {

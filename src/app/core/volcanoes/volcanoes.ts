@@ -3,7 +3,7 @@ import type { CuratedVolcano } from './volcano';
 /**
  * Startauswahl der Vulkane, sortiert von West nach Ost (bestimmt auch die Tab-Reihenfolge der Marker).
  * Fakten nach Smithsonian Global Volcanism Program („Volcanoes of the World“), Stand 2026; Kurztexte redaktionell.
- * Fachlich vorgeprüft; offene Punkte für das Expertengremium: Pinatubo (phreatische Explosion 2021?), Teide (1909 = Chinyero,
+ * Fachlich vorgeprüft; offene Punkte für das Expertengremium: Teide (1909 = Chinyero,
  * Teide–Pico Viejo zuletzt 1798), Laacher See (275 m = Seespiegel), Ojos del Salado (Höhe je nach Vermessung) und die
  * „andauernd“-Angaben zum Datenstand.
  */
@@ -288,7 +288,7 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
     country: { de: 'Indonesien', en: 'Indonesia' },
     continent: 'asia',
     coordinates: [105.423, -6.102],
-    elevation: 155,
+    elevation: 285,
     type: 'caldera',
     status: 'active',
     lastEruption: { kind: 'ongoing' },
@@ -338,8 +338,8 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
     coordinates: [120.35, 15.13],
     elevation: 1486,
     type: 'stratovolcano',
-    status: 'dozing',
-    lastEruption: { kind: 'year', year: 1993 },
+    status: 'active',
+    lastEruption: { kind: 'year', year: 2021 },
     summary: {
       de: 'Sein Ausbruch 1991 schleuderte so viel Schwefelgas bis in die Stratosphäre, dass sich das Weltklima messbar abkühlte.',
       en: 'Its 1991 eruption threw so much sulfur gas high into the stratosphere that the global climate cooled measurably.',

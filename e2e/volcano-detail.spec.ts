@@ -474,3 +474,53 @@ test.describe('Detailseiten Nordamerika und Hawaii', () => {
     await expect(section(page, 'Aufbau').locator('svg line')).toHaveCount(0);
   });
 });
+
+test.describe('Detailseiten Südostasien', () => {
+  // Nur das neue Verhalten: mehrere Subduktionszonen auf einer Mini-Karte, eigene Beschriftung der Wasseroberfläche,
+  // englischer Name „Krakatoa“. Alles Übrige deckt der datengetriebene Test oben ab.
+  const aufbau = (page: Page) => section(page, 'Aufbau');
+
+  test('Luzon zwischen zwei Gräben', async ({ page }) => {
+    await page.goto('/volcano/pinatubo');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pinatubo');
+    const map = section(page, 'Entstehung').getByRole('img', { name: /Manilagraben.*Philippinengraben/ });
+    await expect(map).toBeVisible();
+    // Taal und Mayon als Nachbarn.
+    for (const id of ['pinatubo', 'taal', 'mayon']) await expect(map.locator(`[data-volcano="${id}"]`)).toBeAttached();
+
+    // Linien beider Gräben in einem Pfad (zwei Teilpfade), Zacken in einem Pfad: westlich des Pinatubo und östlich des Mayon.
+    const teeth = map.locator('path[data-teeth]');
+    const line = map.locator('path:has(+ path[data-teeth])');
+    const startsX = (d: string | null) => [...(d ?? '').matchAll(/M\s*(-?[\d.]+)/g)].map((m) => Number(m[1]));
+    expect(startsX(await line.getAttribute('d'))).toHaveLength(2);
+    const teethX = startsX(await teeth.getAttribute('d'));
+    const [pinatuboX] = startsX(await map.locator('[data-volcano="pinatubo"]').getAttribute('d'));
+    const [mayonX] = startsX(await map.locator('[data-volcano="mayon"]').getAttribute('d'));
+    expect(Math.min(...teethX)).toBeLessThan(pinatuboX);
+    expect(Math.max(...teethX)).toBeGreaterThan(mayonX);
+
+    // Die Legende nennt die Subduktionszone einmal.
+    await expect(section(page, 'Entstehung').getByRole('listitem').filter({ hasText: 'Subduktionszone' })).toHaveCount(1);
+  });
+
+  test('Taal mit See; Englisch (Krakatoa)', async ({ page }) => {
+    await page.goto('/volcano/taal');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Taal');
+    await expect(aufbau(page).getByText('Seespiegel', { exact: true })).toBeAttached();
+    await expect(aufbau(page).getByText('Meeresspiegel', { exact: true })).toHaveCount(0);
+    await expect(crossSectionParts(page).filter({ hasText: 'Taalsee' })).toHaveCount(1);
+
+    await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
+    await page.getByLabel('English').check();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/volcano\/taal$/);
+    await expect(section(page, 'Structure').getByText('Lake level', { exact: true })).toBeAttached();
+    await expect(section(page, 'Structure').getByText('Sea level', { exact: true })).toHaveCount(0);
+
+    // Die Sprache bleibt gespeichert: Krakatau heißt auf Englisch „Krakatoa“.
+    await page.goto('/volcano/krakatau');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Krakatoa');
+    await expect(page).toHaveTitle('Krakatoa · Inside Earth');
+    await expect(sectionHeadings(page)).toHaveText(SECTIONS_EN);
+  });
+});

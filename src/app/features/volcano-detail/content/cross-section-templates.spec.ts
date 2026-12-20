@@ -72,6 +72,23 @@ describe('crossSectionFromTemplate', () => {
     expect(dry.labels.map((l) => l.text.de)).not.toContain('Meeresspiegel');
   });
 
+  it('labels a lake in the caldera with its own name instead of the sea level', () => {
+    const seaLabel = { de: 'Seespiegel', en: 'Lake level' };
+    const lake = crossSectionFromTemplate('caldera', { title, seaLevel: 290 / 440, seaLabel });
+    const label = lake.labels.find((l) => l.text.de === 'Seespiegel');
+    expect(label?.text).toEqual(seaLabel);
+    expect(label?.x).toBeGreaterThan(300);
+    const texts = [
+      ...lake.labels.flatMap((l) => [l.text.de, l.text.en]),
+      ...lake.parts.flatMap((p) => [p.label.de, p.label.en, p.text.de, p.text.en]),
+    ];
+    expect(texts.filter((t) => /Meeresspiegel|Sea level/.test(t))).toEqual([]);
+    expect(lake.parts.map((p) => p.id)).not.toContain('sea');
+
+    const sea = crossSectionFromTemplate('caldera', { title, seaLevel: 290 / 440 });
+    expect(sea.labels.find((l) => l.y === label?.y)?.text).toEqual({ de: 'Meeresspiegel', en: 'Sea level' });
+  });
+
   it('places a submarine volcano below the sea by default', () => {
     const section = crossSectionFromTemplate('submarine', { title });
     expect(section.seaLevelY).toBe(62);

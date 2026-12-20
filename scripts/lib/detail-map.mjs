@@ -281,10 +281,12 @@ export function mapVolcanoIds(map, knownIds) {
   for (const key of ['id', 'west', 'east', 'north', 'width', 'height', 'refLat']) {
     if (map[key] === undefined) throw new Error(`Karte ${map.id ?? '?'}: ${key} fehlt`);
   }
-  const s = map.subduction;
-  if (s && !s.near) throw new Error(`Karte ${map.id}: subduction.near fehlt`);
-  if (s && !s.upperPlate && !['north', 'south'].includes(s.teethSide)) {
-    throw new Error(`Karte ${map.id}: subduction.teethSide ('north' | 'south') oder upperPlate fehlt`);
+  for (const [i, s] of subductionEntries(map).entries()) {
+    const name = Array.isArray(map.subduction) ? `subduction[${i}]` : 'subduction';
+    if (!s.near) throw new Error(`Karte ${map.id}: ${name}.near fehlt`);
+    if (!s.upperPlate && !['north', 'south'].includes(s.teethSide)) {
+      throw new Error(`Karte ${map.id}: ${name}.teethSide ('north' | 'south') oder upperPlate fehlt`);
+    }
   }
   if (map.spreading && !map.spreading.near) throw new Error(`Karte ${map.id}: spreading.near fehlt`);
   const segment = map.spreading?.segment;
@@ -325,7 +327,17 @@ export function buildMapGeo(map, { land, plates, volcanoData, curated = [] }) {
   const ids = mapVolcanoIds(map, new Set(records.keys()));
   const { project, km100 } = projection(map);
   const boundaries = boundaryLines(plates, map, project);
-  const subduction = map.subduction ? nearestBoundary(boundaries, project(map.subduction.near)) : undefined;
+  const subductions = subductionEntries(map)
+    .map((s, index) => ({ s, index, boundary: nearestBoundary(boundaries, project(s.near)) }));
+  const missing = subductions.find(({ boundary }) => !boundary);
+  if (missing) throw new Error(`Karte ${map.id}: subduction[${missing.index}] trifft keine Plattengrenze`);
+  for (const { boundary, index } of subductions) {
+    const first = subductions.find((other) => other.boundary === boundary);
+    if (first.index < index) {
+      throw new Error(`Karte ${map.id}: subduction[${first.index}] und subduction[${index}] treffen dieselbe Plattengrenze`);
+    }
+  }
+  const subductionLines = new Set(subductions.map(({ boundary }) => boundary));
   const spreading = map.spreading ? nearestBoundary(boundaries, project(map.spreading.near)) : undefined;
   const coordinates = (id) => (id === map.id ? mainVolcanoCoordinates(id, records, curated) : records.get(id).coordinates);
   const volcanoes = Object.fromEntries(ids.map((id) => [id, project(coordinates(id)).map(round)]));
@@ -333,8 +345,13 @@ export function buildMapGeo(map, { land, plates, volcanoData, curated = [] }) {
     viewBox: `0 0 ${map.width} ${map.height}`,
     land: landPath(land, map, project),
     graticule: graticule(map, project),
-    ...(subduction && {
-      subduction: { line: line(subduction.points), teeth: teeth(subduction.points, map.subduction.upperPlate ? project(map.subduction.upperPlate) : map.subduction.teethSide) },
+    ...(subductions.length > 0 && {
+      subduction: {
+        line: subductions.map(({ boundary }) => line(boundary.points)).join(''),
+        teeth: subductions
+          .map(({ s, boundary }) => teeth(boundary.points, s.upperPlate ? project(s.upperPlate) : s.teethSide))
+          .join(''),
+      },
     }),
     ...(spreading && {
       spreading: {
@@ -347,12 +364,18 @@ export function buildMapGeo(map, { land, plates, volcanoData, curated = [] }) {
         ),
       },
     }),
-    boundaries: boundaries.filter((b) => b !== subduction && b !== spreading).map((b) => line(b.points)).join(''),
+    boundaries: boundaries.filter((b) => !subductionLines.has(b) && b !== spreading).map((b) => line(b.points)).join(''),
     ...(map.hotspot && { hotspot: hotspotGeo(map, project) }),
     ...(map.arc?.length > 1 && { arc: arcPath(map.arc.map((id) => volcanoes[id])) }),
     volcanoes,
     km100: round(km100),
   };
+}
+
+/** Subduktionszonen eines Eintrags als Liste: keine, ein einzelner Eintrag oder eine Liste davon. */
+function subductionEntries(map) {
+  if (!map.subduction) return [];
+  return Array.isArray(map.subduction) ? map.subduction : [map.subduction];
 }
 
 function nearestBoundary(boundaries, [nx, ny]) {

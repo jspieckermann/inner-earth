@@ -6,7 +6,7 @@ import { VOLCANOES } from './volcanoes';
  * zum Einstieg zeigt. Fakten aus den GVP-Daten (`public/data/volcanoes.json`, ein Unit-Test gleicht sie ab); Namen
  * redaktionell in der jeweils üblichen deutschen bzw. englischen Form. Kennungen wie in den GVP-Daten.
  * Fachlich vorgeprüft; offene Punkte für das Expertengremium: Sakurajima steht im GVP unter der Aira-Caldera (Typ
- * „Caldera“), Ararat 1840 (Ausbruch umstritten), Agung 2022 (Phase endet meist 2019), Soufrière Hills 2013 (letztes
+ * „Caldera“), Ararat 1840 (Ausbruch umstritten), Soufrière Hills 2013 (letztes
  * Domwachstum 2010), Novarupta bewusst als Lavadom statt wie im GVP als Caldera, Rainier „Schlafend“ trotz hoher Gefährdung, Hunga Tonga-Hunga
  * Haʻapai (Höhe vor 2022), Elbrus in Europa (Grenzziehung im Kaukasus); optional Damavand gegen Bromo oder Unzen.
  */
@@ -225,6 +225,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'active',
     lastEruption: { kind: 'year', year: 2026 },
+    summary: {
+      de: 'Der aktivste Vulkan der Philippinen, berühmt für seinen fast vollkommen ebenmäßigen Kegel. 1814 begrub er die Stadt Cagsawa.',
+      en: 'The most active volcano in the Philippines, famous for its almost perfectly symmetrical cone. In 1814 it buried the town of Cagsawa.',
+    },
   },
   {
     id: 'taal',
@@ -237,6 +241,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'caldera',
     status: 'active',
     lastEruption: { kind: 'year', year: 2026 },
+    summary: {
+      de: 'Ein Vulkan im See: Die Vulkaninsel liegt im Taalsee, der einen großen Einbruchkessel füllt. 2020 mussten fast 150.000 Menschen in Notunterkünfte.',
+      en: 'A volcano in a lake: Volcano Island sits in Taal Lake, which fills a large collapse basin. In 2020 nearly 150,000 people had to move to shelters.',
+    },
   },
   {
     id: 'aira',
@@ -261,6 +269,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'active',
     lastEruption: { kind: 'year', year: 2022 },
+    summary: {
+      de: 'Balis höchster und heiligster Berg. Sein Ausbruch 1963 forderte über 1.000 Tote; 2017 verließen rund 140.000 Menschen ihre Häuser.',
+      en: 'Bali’s highest and most sacred mountain. Its 1963 eruption killed more than 1,000 people; in 2017 about 140,000 people left their homes.',
+    },
   },
   {
     id: 'erta-ale',

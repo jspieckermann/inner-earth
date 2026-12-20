@@ -282,6 +282,17 @@ describe('mapVolcanoIds', () => {
     }
     assert.doesNotThrow(() => mapVolcanoIds({ ...MAP, subduction: { near: [11, 39.4], upperPlate: [11, 40] } }, new Set(['alpha'])));
   });
+
+  it('stops with the index when an entry of a list of subduction zones lacks its direction', () => {
+    const subduction = [
+      { near: [11, 39.4], teethSide: 'north' },
+      { near: [11, 41.6] },
+    ];
+    assert.throws(
+      () => mapVolcanoIds({ ...MAP, subduction }, new Set(['alpha'])),
+      /Karte alpha: subduction\[1\]\.teethSide .* oder upperPlate fehlt/,
+    );
+  });
 });
 
 describe('mainVolcanoCoordinates', () => {
@@ -334,6 +345,32 @@ describe('buildMapGeo', () => {
     assert.ok(geo.subduction.teeth.length > 0);
     assert.equal(geo.boundaries.match(/M/g).length, 1);
     assert.match(geo.arc, /^M.*C/);
+  });
+
+  it('draws two trenches with opposite teeth in one line and one teeth path', () => {
+    const south = { near: [11, 39.4], teethSide: 'north' };
+    const north = { near: [11, 41.6], upperPlate: [11, 40.5] };
+    const geo = buildMapGeo({ ...MAP, subduction: [south, north] }, data);
+    const alone = (subduction) => buildMapGeo({ ...MAP, subduction }, data).subduction;
+    assert.equal(geo.subduction.line, alone(south).line + alone(north).line);
+    assert.equal(geo.subduction.teeth, alone(south).teeth + alone(north).teeth);
+    assert.equal(geo.boundaries, '');
+    const tips = (path) => [...path.matchAll(/L[\d.]+ ([\d.]+)Z/g)].map((m) => Number(m[1]));
+    const [southY, northY] = [alone(south).line, alone(north).line].map((l) => Number(/^M[\d.]+ ([\d.]+)/.exec(l)[1]));
+    assert.ok(tips(alone(south).teeth).length > 0 && tips(alone(north).teeth).length > 0);
+    assert.ok(tips(alone(south).teeth).every((y) => y < southY), 'southern trench: teeth point north, to the island');
+    assert.ok(tips(alone(north).teeth).every((y) => y > northY), 'northern trench: teeth point south, to the island');
+  });
+
+  it('stops when two subduction zones hit the same boundary', () => {
+    const subduction = [
+      { near: [10, 39.4], teethSide: 'north' },
+      { near: [12, 39.6], teethSide: 'south' },
+    ];
+    assert.throws(
+      () => buildMapGeo({ ...MAP, subduction }, data),
+      /Karte alpha: subduction\[0\] und subduction\[1\] treffen dieselbe Plattengrenze/,
+    );
   });
 
   it('marks the nearest boundary as ridge with arrows and leaves it out of the other boundaries', () => {

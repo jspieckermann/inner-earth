@@ -180,6 +180,55 @@ const YELLOWSTONE_SNAKE_RIVER = {
   },
 };
 
+// Sundastraße und Java: Südspitze Sumatras mit Krakatau bis Zentraljava mit Merapi, im Süden bis zum Sundagraben.
+// Subduktionszone: PB2002-Grenze AU/SU südlich von Java (Australische Platte taucht nach Norden unter die Sunda-Platte
+// ab, USGS Open-File Report 2010-1083-N); die Grenze verläuft hier fast west-östlich, die Zacken zeigen nach Norden.
+// Westrand bei 104,6° Ost: Westlich davon setzt PB2002 die Grenze als eigenen Abschnitt fort, der sonst als Stück ohne
+// Zacken neben dem Graben läge. Der Bogen folgt den Vulkanen von West nach Ost; Merbabu liegt rund 10 km nördlich des
+// Merapi und fehlt deshalb, die Marker lägen übereinander.
+const SUNDA_JAVA = {
+  west: 104.6,
+  east: 111.6,
+  north: -5.4,
+  width: 640,
+  height: 480,
+  refLat: -7.9,
+  subduction: { near: [108.0, -10.1], teethSide: 'north' },
+  arc: ['krakatau', 'gede-pangrango', 'papandayan', 'slamet', 'merapi'],
+};
+
+// Bali bis Sumbawa: Batur und Agung auf Bali, Rinjani auf Lombok, Tambora und Sangeang Api im Osten, im Süden bis zum
+// Sundagraben. Subduktionszone: dieselbe PB2002-Grenze AU/SU wie südlich von Java; Zacken nach Norden. Der Bogen folgt
+// den Vulkanen von West nach Ost.
+const BALI_SUMBAWA = {
+  west: 114.3,
+  east: 119.7,
+  north: -7.7,
+  width: 640,
+  height: 480,
+  refLat: -9.5,
+  subduction: { near: [117.0, -11.3], teethSide: 'north' },
+  arc: ['batur', 'agung', 'rinjani', 'tambora', 'sangeang-api'],
+};
+
+// Luzon: ganz Luzon von den Babuyan-Inseln bis Bicol. Zwei Subduktionszonen (USGS Open-File Report 2010-1083-M):
+// Im Westen taucht am Manilagraben die Sunda-Platte (Südchinesisches Meer) nach Osten unter Luzon ab, Zacken nach Osten;
+// im Osten taucht am Philippinengraben die Philippinische-See-Platte nach Westen unter Luzon ab, Zacken nach Westen.
+// upperPlate je Graben ein Punkt auf Luzon. Keine Vulkanbögen: Pinatubo und Taal gehören zum Bogen über dem Manilagraben,
+// Mayon zum Bicol-Bogen über dem Philippinengraben; zwei Bögen mit je wenigen Vulkanen wären kaum lesbar.
+const LUZON = {
+  west: 117.0,
+  east: 126.0,
+  north: 19.2,
+  width: 640,
+  height: 480,
+  refLat: 16.0,
+  subduction: [
+    { near: [119.2, 17.6], upperPlate: [121.0, 16.8] },
+    { near: [125.69, 12.82], upperPlate: [123.6, 13.4] },
+  ],
+};
+
 export const DETAIL_MAPS = [
   {
     id: 'santorini',
@@ -261,4 +310,11 @@ export const DETAIL_MAPS = [
   { id: 'rainier', ...CASCADES },
   { id: 'popocatepetl', ...CENTRAL_MEXICO, volcanoes: ['iztaccihuatl'] },
   { id: 'novarupta', ...KATMAI, volcanoes: ['katmai', 'trident', 'mageik', 'griggs'] },
+  { id: 'krakatau', ...SUNDA_JAVA },
+  { id: 'merapi', ...SUNDA_JAVA },
+  { id: 'agung', ...BALI_SUMBAWA },
+  { id: 'tambora', ...BALI_SUMBAWA },
+  { id: 'pinatubo', ...LUZON, volcanoes: ['taal', 'mayon', 'bulusan', 'cagua'] },
+  { id: 'taal', ...LUZON, volcanoes: ['pinatubo', 'mayon', 'bulusan', 'cagua'] },
+  { id: 'mayon', ...LUZON, volcanoes: ['pinatubo', 'taal', 'bulusan', 'cagua'] },
 ];

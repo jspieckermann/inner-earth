@@ -23,6 +23,13 @@ export const DETAIL_PAGE_IDS: ReadonlySet<string> = new Set([
   'yellowstone',
   'mauna-loa',
   'kilauea',
+  'krakatau',
+  'merapi',
+  'tambora',
+  'agung',
+  'pinatubo',
+  'mayon',
+  'taal',
 ]);
 
 export function hasDetailPage(id: string): boolean {
