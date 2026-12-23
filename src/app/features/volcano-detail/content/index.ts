@@ -31,6 +31,13 @@ export const DETAIL_CONTENT: Readonly<Record<string, () => Promise<VolcanoDetail
   pinatubo: () => import('./pinatubo').then((m) => m.PINATUBO),
   mayon: () => import('./mayon').then((m) => m.MAYON),
   taal: () => import('./taal').then((m) => m.TAAL),
+  'ruiz-nevado-del': () => import('./ruiz-nevado-del').then((m) => m.RUIZ_NEVADO_DEL),
+  cotopaxi: () => import('./cotopaxi').then((m) => m.COTOPAXI),
+  chimborazo: () => import('./chimborazo').then((m) => m.CHIMBORAZO),
+  'ojos-del-salado': () => import('./ojos-del-salado').then((m) => m.OJOS_DEL_SALADO),
+  villarrica: () => import('./villarrica').then((m) => m.VILLARRICA),
+  fuego: () => import('./fuego').then((m) => m.FUEGO),
+  arenal: () => import('./arenal').then((m) => m.ARENAL),
 };
 
 export function hasDetailContent(id: string): boolean {

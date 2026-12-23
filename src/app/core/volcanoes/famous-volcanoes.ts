@@ -54,6 +54,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'active',
     lastEruption: { kind: 'year', year: 2026 },
+    summary: {
+      de: 'Einer der aktivsten Vulkane Mittelamerikas, nahe Antigua in Guatemala. Im Juni 2018 begruben Glutlawinen Dörfer an seinem Fuß.',
+      en: 'One of Central America’s most active volcanoes, near Antigua in Guatemala. In June 2018 glowing avalanches buried villages at its foot.',
+    },
   },
   {
     id: 'arenal',
@@ -66,6 +70,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 2010 },
+    summary: {
+      de: 'Der jüngste Schichtvulkan Costa Ricas. Von 1968 bis 2010 brach er über 40 Jahre fast ununterbrochen aus, mit Lavaströmen und Explosionen.',
+      en: 'Costa Rica’s youngest stratovolcano. From 1968 to 2010 it erupted almost without pause for over 40 years, with lava flows and explosions.',
+    },
   },
   {
     id: 'pelee',
@@ -105,6 +113,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'active',
     lastEruption: { kind: 'year', year: 2026 },
+    summary: {
+      de: 'Der vergletscherte Vulkan in Kolumbiens Zentralkordillere. 1985 schmolz ein kleiner Ausbruch Eis, und Schlammströme begruben die Stadt Armero.',
+      en: 'The glacier-capped volcano in Colombia’s Central Cordillera. In 1985 a small eruption melted ice, and mudflows buried the town of Armero.',
+    },
   },
   {
     id: 'chimborazo',
@@ -117,6 +129,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'sleeping',
     lastEruption: { kind: 'year', year: 550 },
+    summary: {
+      de: 'Ecuadors höchster Berg liegt nahe dem Äquator. Sein Gipfel ist der Punkt der Erdoberfläche, der am weitesten vom Erdmittelpunkt entfernt ist.',
+      en: 'Ecuador’s highest mountain lies close to the equator. Its summit is the point on Earth’s surface that is farthest from the Earth’s centre.',
+    },
   },
   {
     id: 'villarrica',
@@ -129,6 +145,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'active',
     lastEruption: { kind: 'year', year: 2026 },
+    summary: {
+      de: 'Der vergletscherte Vulkan über der Stadt Pucón in Chile. In seinem Gipfelkrater brodelt oft ein Lavasee, der nachts rot leuchtet.',
+      en: 'The glacier-covered volcano above the town of Pucón in Chile. A lava lake often churns in its summit crater and glows red at night.',
+    },
   },
   {
     id: 'campi-flegrei',

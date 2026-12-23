@@ -30,6 +30,13 @@ export const DETAIL_PAGE_IDS: ReadonlySet<string> = new Set([
   'pinatubo',
   'mayon',
   'taal',
+  'ruiz-nevado-del',
+  'cotopaxi',
+  'chimborazo',
+  'ojos-del-salado',
+  'villarrica',
+  'fuego',
+  'arenal',
 ]);
 
 export function hasDetailPage(id: string): boolean {

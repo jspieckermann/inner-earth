@@ -229,6 +229,109 @@ const LUZON = {
   ],
 };
 
+// Anden Ecuadors: Guagua Pichincha im Norden bis Sangay im Süden, im Westen bis vor den Graben vor der Küste.
+// Subduktionszone: PB2002-Grenze 82 (Nazca-Platte taucht nach Osten unter den Nordandenblock ab, USGS Open-File Report
+// 2010-1083-E); `upperPlate` auf dem Festland, die Zacken zeigen nach Osten. Die PB2002-Grenze 220 zwischen
+// Nordandenblock und Südamerikanischer Platte läuft ohne Zacken schräg durch die Anden; in den vereinfachten Daten der
+// Weltkarte (public/data/plates.json) nur wenige Kilometer am Cotopaxi und rund 10 km am Chimborazo vorbei (eigene
+// Messung). Die Bildunterschrift nennt sie eine starke Vereinfachung. Westrand bei 82,2° West statt
+// 81,7° West, damit der Graben (bei 1,8° Süd auf 81,6° West) nicht am Bildrand klebt.
+// Bogen: Vulkanbogen der Nordanden (GVP-Region „Northern Andean Volcanic Arc“) von Nord nach Süd über die Hauptvulkane
+// beider Seiten; Ecuador hat zwei Vulkanreihen (West- und Ostkordillere), der Bogen deutet sie nur als eine Kurve an.
+const ECUADOR_ANDES = {
+  west: -82.2,
+  east: -77.7,
+  north: 0.6,
+  width: 640,
+  height: 480,
+  refLat: -1.1,
+  subduction: { near: [-81.3, -1.0], upperPlate: [-79.5, -1.0] },
+  arc: ['guagua-pichincha', 'cotopaxi', 'chimborazo', 'sangay'],
+};
+
+// Kolumbianische Zentralkordillere: Nevado del Ruiz mit seinen Nachbarn, im Westen bis vor den Graben vor der
+// Pazifikküste. Subduktionszone: PB2002-Grenze 82 (Nazca-Platte taucht nach Osten unter den Nordandenblock ab);
+// `upperPlate` auf dem Festland, die Zacken zeigen nach Osten. Im Nordwesten liegen PB2002-Grenzen der Panama-Platte
+// ohne Zacken. Ausschnitt gegenüber dem Richtwert (79° bis 74,2° West) um 0,5° nach Westen verschoben, damit vor dem
+// Graben Platz für Beschriftung und Pfeil bleibt. Kein Bogen: Die Nachbarn liegen auf rund 70 km dicht beieinander.
+const COLOMBIA_CENTRAL_CORDILLERA = {
+  west: -79.5,
+  east: -74.7,
+  north: 7.0,
+  width: 640,
+  height: 480,
+  refLat: 5.2,
+  subduction: { near: [-78.3, 4.5], upperPlate: [-76.0, 5.0] },
+};
+
+// Atacama: Ojos del Salado mit den Sechstausendern an der Grenze zwischen Chile und Argentinien, im Westen bis vor den
+// Graben vor der Küste. Subduktionszone: PB2002-Grenze 79 (Nazca-Platte taucht nach Osten unter die Südamerikanische
+// Platte ab, USGS Open-File Report 2010-1083-E); `upperPlate` auf dem Festland, die Zacken zeigen nach Osten. Kein
+// Bogen: Die Nachbarn liegen in einer breiten Gruppe statt in einer Reihe. Westrand bei 72,8° West statt 72,6° West,
+// damit westlich des Grabens Platz für Beschriftung und Pfeil bleibt.
+const ATACAMA = {
+  west: -72.8,
+  east: -67.4,
+  north: -25.4,
+  width: 640,
+  height: 480,
+  refLat: -27.1,
+  subduction: { near: [-71.6, -27.0], upperPlate: [-69.5, -27.0] },
+};
+
+// Araukanien: Llaima im Norden bis Mocho-Choshuenco im Süden, im Westen bis vor den Graben vor der Küste.
+// Subduktionszone: PB2002-Grenze 79 (Nazca-Platte taucht nach Osten unter die Südamerikanische Platte ab, USGS
+// Open-File Report 2010-1083-E); `upperPlate` auf dem Festland, die Zacken zeigen nach Osten. Bogen: Vulkane der
+// Südlichen Vulkanzone von Nord nach Süd; Quetrupillán und Lanín liegen quer dazu auf einer Reihe nach Südosten und
+// stehen deshalb als einfache Nachbarn. Westrand bei 76,2° West, damit westlich des Grabens Platz für Beschriftungen bleibt.
+const ARAUCANIA = {
+  west: -76.2,
+  east: -71.0,
+  north: -38.0,
+  width: 640,
+  height: 480,
+  refLat: -39.4,
+  subduction: { near: [-74.6, -39.4], upperPlate: [-72.5, -39.4] },
+};
+
+// Hochland Guatemalas: Santa María im Westen bis Pacaya im Osten, im Süden bis zum Mittelamerikanischen Graben.
+// PB2002 legt vor der Küste, rund 1,9° südlich des Fuego (12,58° Nord, 90,9° West), den Punkt, an dem Cocos-,
+// Nordamerikanische und Karibische Platte zusammentreffen. Zwei Subduktionszonen mit Zacken zum Festland: Grenze 57
+// westlich davon (Cocos-Platte unter die Nordamerikanische Platte) und Grenze 53 östlich davon (Cocos-Platte unter die
+// Karibische Platte); USGS-Erdbebenseite M 7,4 Champerico 2012: Die Cocos-Platte taucht dort nach Nordnordosten unter
+// Karibische und Nordamerikanische Platte nahe ihrem Tripelpunkt ab. Grenze 52 (Nordamerikanische/Karibische Platte)
+// läuft ohne Zacken vom Tripelpunkt schräg nach Nordosten über Land, rund 100 km östlich des Fuego; die Bildunterschrift
+// nennt sie eine starke Vereinfachung. Ausschnitt breiter als der Richtwert, damit der Graben im Süden ins Bild passt.
+// Acatenango liegt nur rund 3 km nördlich des Fuego; sein Marker überlappt den Ring des Hauptvulkans (Sichtprüfung).
+const GUATEMALA_HIGHLANDS = {
+  west: -93.0,
+  east: -88.6,
+  north: 15.3,
+  width: 640,
+  height: 480,
+  refLat: 14.0,
+  subduction: [
+    { near: [-92.0, 13.25], upperPlate: [-91.5, 14.8] },
+    { near: [-89.6, 12.1], upperPlate: [-89.6, 13.8] },
+  ],
+};
+
+// Costa Rica: Rincón de la Vieja im Nordwesten bis Irazú im Südosten, im Südwesten bis zum Mittelamerikanischen Graben
+// vor Nicoya. Subduktionszone: PB2002-Grenze 216 (in PB2002 Cocos-Platte unter Panama-Platte; nach der USGS-Erdbebenseite
+// M 7,6 Nicoya 2012 taucht die Cocos-Platte dort nach Nordnordosten unter die Karibische Platte ab); `upperPlate` im
+// Landesinneren, die Zacken zeigen zum Festland. Die PB2002-Grenze 214 der Panama-Platte läuft ohne Zacken über Land;
+// in den vereinfachten Daten der Weltkarte rund 12 km nördlich des Arenal (eigene Messung, nicht 50 km wie im Entwurf
+// geschätzt). Die Bildunterschrift nennt sie eine starke Vereinfachung.
+const COSTA_RICA = {
+  west: -86.6,
+  east: -83.0,
+  north: 11.4,
+  width: 640,
+  height: 480,
+  refLat: 10.3,
+  subduction: { near: [-86.1, 9.9], upperPlate: [-85.0, 10.6] },
+};
+
 export const DETAIL_MAPS = [
   {
     id: 'santorini',
@@ -317,4 +420,21 @@ export const DETAIL_MAPS = [
   { id: 'pinatubo', ...LUZON, volcanoes: ['taal', 'mayon', 'bulusan', 'cagua'] },
   { id: 'taal', ...LUZON, volcanoes: ['pinatubo', 'mayon', 'bulusan', 'cagua'] },
   { id: 'mayon', ...LUZON, volcanoes: ['pinatubo', 'taal', 'bulusan', 'cagua'] },
+  { id: 'cotopaxi', ...ECUADOR_ANDES, volcanoes: ['iliniza', 'quilotoa', 'antisana', 'tungurahua'] },
+  { id: 'chimborazo', ...ECUADOR_ANDES, volcanoes: ['iliniza', 'quilotoa', 'antisana', 'tungurahua'] },
+  // Santa Isabel liegt nur rund 9 km südwestlich des Ruiz; sein Marker läge im Ring des Hauptvulkans und fehlt deshalb.
+  { id: 'ruiz-nevado-del', ...COLOMBIA_CENTRAL_CORDILLERA, volcanoes: ['bravo-cerro', 'tolima-nevado-del', 'machin'] },
+  // Ojos del Salado steht in den Vulkandaten als „ojos-del-salado-nevados“ (GVP 355130); das Skript findet ihn als
+  // Hauptvulkan über die GVP-Nummer der Startauswahl. „ojos-del-salado-nevados“ deshalb nicht als Nachbarn nennen,
+  // sonst erschiene er doppelt. Tipas liegt nur rund 10 km südlich; sein Marker läge im Ring des Hauptvulkans und fehlt.
+  { id: 'ojos-del-salado', ...ATACAMA, volcanoes: ['incahuasi-nevado-de', 'condor-el', 'falso-azufre', 'nevada-sierra'] },
+  {
+    id: 'villarrica',
+    ...ARAUCANIA,
+    arc: ['llaima', 'sollipulli', 'villarrica', 'mocho-choshuenco'],
+    volcanoes: ['quetrupillan', 'lanin'],
+  },
+  // Acatenango liegt nur rund 3 km nördlich des Fuego; er erscheint trotzdem, weil Fuego und Acatenango ein Doppelvulkan sind.
+  { id: 'fuego', ...GUATEMALA_HIGHLANDS, volcanoes: ['santa-maria', 'atitlan', 'acatenango', 'agua', 'pacaya'] },
+  { id: 'arenal', ...COSTA_RICA, volcanoes: ['rincon-de-la-vieja', 'miravalles', 'tenorio', 'poas', 'irazu'] },
 ];

@@ -1,0 +1,20 @@
+## 1. Entwurf durch mr-brown
+
+- [x] 1.1 mr-brown schreibt die Seiten der Gruppe Nordanden nach `concepts/02-vulkan-detailseiten.md`: Nevado del Ruiz, Cotopaxi und Chimborazo. Dazu gehören die Karteneinträge „Anden Ecuadors“ (gemeinsame Konstante mit Bogen und Modul `ecuador-plate-map.ts`) und „Kolumbianische Zentralkordillere“ nach Entscheidung 2 mit erzeugten `-map.ts`, Bildunterschriften zu Grenzen ohne Zacken nach Entscheidung 3, Querschnitte nach Entscheidung 4, Kopfbilder per Skript nach Entscheidung 5, Quellen mit Rollen und die Kurzbeschreibungen für Chimborazo und Nevado del Ruiz in `famous-volcanoes.ts` (≤ 160 Zeichen, DE/EN). Prüfung: Inhalts-, Karten- und Bilddateien liegen vor, das Kartenskript erzeugt beide Karten ohne Abbruch, und mr-brown meldet seine Quellen und offene Lücken.
+- [x] 1.2 Die drei Kennungen in `DETAIL_PAGE_IDS` und `DETAIL_CONTENT` eintragen. Prüfung: `npm test` grün, die Qualitätsprüfung meldet für alle 29 Seiten keinen Mangel, auch keine fehlende Kurzbeschreibung.
+- [x] 1.3 mr-brown schreibt die Seiten der Gruppe Südanden und Mittelamerika: Ojos del Salado, Villarrica, Fuego und Arenal. Dazu gehören die Karteneinträge „Atacama“ (Hauptvulkan über die GVP-Nummer, nicht zusätzlich als Nachbar), „Araukanien“, „Hochland Guatemalas“ und „Costa Rica“, Querschnitte nach Entscheidung 4 (Villarrica mit Lavasee aus Lava und Gletscher aus Eis, Arenal mit Lavaströmen), Kopfbilder, Quellen und die Kurzbeschreibungen für Villarrica, Fuego und Arenal. Prüfung: Inhalts-, Karten- und Bilddateien liegen vor; das Kartenskript erzeugt alle vier Karten ohne Abbruch.
+- [x] 1.4 Die vier Kennungen in `DETAIL_PAGE_IDS` und `DETAIL_CONTENT` eintragen. Prüfung: `npm test` grün, die Qualitätsprüfung meldet für alle 33 Seiten keinen Mangel.
+- [x] 1.5 Bestehende Karten unverändert. Prüfung: `git status` zeigt keine geänderte bestehende `-map.ts`-Datei.
+
+## 2. Fachliche und rechtliche Prüfung
+
+- [x] 2.1 mr-blue prüft die Gruppe Nordanden: alle Faktenaussagen, Karten und Querschnitte auf Deutsch und Englisch, ausdrücklich die Opferzahl von Armero 1985, die Zacken an beiden Gräben, die Bildunterschrift zur Grenze bei Cotopaxi und die Aussage zum Chimborazo und dem Erdmittelpunkt. Prüfung: Bericht ohne offene Bewertung „falsch“ oder „widersprüchlich“, nach Korrektur und erneuter Prüfung.
+- [x] 2.2 mr-blue prüft die Gruppe Südanden und Mittelamerika: alle Faktenaussagen, Karten und Querschnitte, ausdrücklich Höhe und Rang des Ojos del Salado, die Opferzahlen des Fuego 2018, welche Platte in Guatemala und Costa Rica unter welche abtaucht, die Zacken an allen Gräben und die Bildunterschrift zur Grenze bei Arenal. Stellt er für Ojos del Salado eine andere Höhe fest, wird `volcanoes.ts` nur mit Begründung geändert und die Abweichung von den GVP-Daten dokumentiert. Prüfung: wie 2.1.
+- [x] 2.3 mr-white prüft Kopfbilder, Bildnachweise und Datenquellen aller sieben Seiten, bei USGS- und NASA-Bildern einzeln Urheber und Gemeinfreiheit. Prüfung: Bericht ohne offenen kritischen Befund.
+- [x] 2.4 Sichtprüfung von Querschnitten und Mini-Karten aller sieben Seiten per Bildschirmfoto auf Smartphone (2×) und Desktop, besonders die Grenze bei Cotopaxi, der obere Rand bei Chimborazo, Cotopaxi, Ojos del Salado und Fuego, Ojos del Salado nur einmal auf seiner Karte, Lavasee und Gletscher bei Villarrica und Plattenbeschriftungen neben Nordpfeil und Maßstab. Prüfung: Keine überlappenden Beschriftungen, alle Teile und Marker vollständig im Bild.
+
+## 3. Tests und Review
+
+- [x] 3.1 `npm test` grün, Zeilenabdeckung ≥ 85 %; `npm run test:scripts` grün.
+- [x] 3.2 e2e-Tests durch mr-orange: Die neuen Seiten deckt der datengetriebene Test ohne neuen Code ab. Neue Tests gibt es nur, wenn ein Szenario dieser Change ein Verhalten verlangt, das kein bestehender Test prüft; mr-orange begründet jeden neuen Test. Prüfung: `npx playwright test` grün.
+- [x] 3.3 Review durch mr-pink, alle „must“-Befunde beheben. Prüfung: `npm run lint` ohne Fehler, `ng build` ohne Warnungen, `npm run test:scripts` grün.
