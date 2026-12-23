@@ -333,6 +333,36 @@ const COSTA_RICA = {
 };
 
 export const DETAIL_MAPS = [
+  // Golf von Guinea: Kamerunberg, Bioko (Pico Basilé) und Tombel-Graben. Keine Plattengrenze und kein Hotspot im
+  // Ausschnitt: Die nächste PB2002-Grenze ist mehr als 2.300 km entfernt. Der Ursprung der Kamerun-Linie ist umstritten
+  // (Mantelaufstieg unter einer „Hot Line“ gegenüber Randströmung im oberen Mantel), deshalb zeigt die Karte keinen
+  // Hotspot; der Text nennt beide Deutungen.
+  {
+    id: 'cameroon',
+    west: 7.8,
+    east: 10.6,
+    north: 5.05,
+    width: 640,
+    height: 480,
+    refLat: 4.0,
+    volcanoes: ['basile-pico', 'tombel-graben'],
+  },
+  // Maskarenen: La Réunion und Mauritius. Keine Plattengrenze im Ausschnitt: Die nächste PB2002-Grenze, der Zentral-
+  // indische Rücken, ist rund 1.000 km entfernt.
+  // Hotspot: unter La Réunion (Piton de la Fournaise ist sein heutiger Ausbruchsort); der Punkt steht für die Mitte der
+  // Insel, nicht für einen genauen Ort. Spur: Mauritius, rund 8–9 Mio. Jahre alt (Moore u. a. 2011,
+  // doi:10.1016/j.jvolgeores.2011.07.005), liegt im Ausschnitt; die ältere Spur (Maskarenen-Plateau, Chagos, Dekkan-
+  // Trapp) liegt außerhalb. Lage der Inselmitte aus der Küstenlinie.
+  {
+    id: 'fournaise-piton-de-la',
+    west: 54.6,
+    east: 58.4,
+    north: -19.4,
+    width: 640,
+    height: 480,
+    refLat: -20.7,
+    hotspot: { at: [55.53, -21.12], track: [[57.55, -20.25]] },
+  },
   {
     id: 'santorini',
     west: 19.6,
@@ -437,4 +467,44 @@ export const DETAIL_MAPS = [
   // Acatenango liegt nur rund 3 km nördlich des Fuego; er erscheint trotzdem, weil Fuego und Acatenango ein Doppelvulkan sind.
   { id: 'fuego', ...GUATEMALA_HIGHLANDS, volcanoes: ['santa-maria', 'atitlan', 'acatenango', 'agua', 'pacaya'] },
   { id: 'arenal', ...COSTA_RICA, volcanoes: ['rincon-de-la-vieja', 'miravalles', 'tenorio', 'poas', 'irazu'] },
+  // Kilimandscharo fehlt in den Vulkandaten (GVP zählt ihn nicht zum Holozän); Lage aus der Startauswahl. Ohne
+  // Plattengrenze: PB2002 führt den östlichen Arm des Ostafrikanischen Grabens nicht (nächste Grenze rund 760 km entfernt).
+  {
+    id: 'kilimanjaro',
+    west: 35.4,
+    east: 38.6,
+    north: -1.8,
+    width: 640,
+    height: 480,
+    refLat: -3.0,
+    volcanoes: ['meru', 'chyulu-hills', 'lengai-ol-doinyo'],
+  },
+  // Virunga: PB2002-Grenze 212 (Afrikanische/Somalische Platte) folgt dem westlichen Arm des Ostafrikanischen Grabens
+  // westlich der Vulkane.
+  {
+    id: 'nyiragongo',
+    west: 28.3,
+    east: 30.3,
+    north: -0.6,
+    width: 640,
+    height: 480,
+    refLat: -1.35,
+    spreading: { near: [29.0, -1.5] },
+    volcanoes: ['nyamulagira', 'karisimbi', 'mugogo'],
+  },
+  // Danakil: PB2002-Grenze 105 (Afrikanische/Arabische Platte) läuft durch die Afar-Senke. Erta Ale, Ale Bagu und
+  // Hayli Gubbi liegen nur rund 11 km auseinander; Ale Bagu fehlt, damit sich die Marker nicht drängen. Die Pfeilpaare
+  // stehen nur auf dem Abschnitt südlich des Knicks, damit sie nicht auf Alu-Dalafilla und Dallol liegen, die an der
+  // Grenzlinie stehen.
+  {
+    id: 'erta-ale',
+    west: 39.0,
+    east: 42.2,
+    north: 15.0,
+    width: 640,
+    height: 480,
+    refLat: 13.8,
+    spreading: { near: [40.5, 13.6], segment: { from: [40.61, 13.7], to: [40.4, 12.6] } },
+    volcanoes: ['alu-dalafilla', 'hayli-gubbi', 'dallol', 'afdera', 'nabro'],
+  },
 ];

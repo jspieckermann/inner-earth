@@ -50,11 +50,11 @@ test.describe('Die 50 bekanntesten Vulkane', () => {
     await page.goto('/settings');
     await page.getByLabel('English').check();
     await openMap(page, { allVolcanoes: false });
-    await marker(page, 'Mount Cameroon').focus();
+    await marker(page, 'Mount Elbrus').focus();
     await page.keyboard.press('Enter');
-    const card = page.getByRole('region', { name: 'Mount Cameroon' });
-    await expect(card.getByRole('heading', { name: 'Mount Cameroon' })).toBeVisible();
-    for (const text of ['Cameroon', 'Stratovolcano', '4,095 m', 'Dozing', '2000']) {
+    const card = page.getByRole('region', { name: 'Mount Elbrus' });
+    await expect(card.getByRole('heading', { name: 'Mount Elbrus' })).toBeVisible();
+    for (const text of ['Russia', 'Stratovolcano', '5,642 m', 'Sleeping']) {
       await expect(card.getByText(text, { exact: false }).first()).toBeVisible();
     }
     await expect(card.getByRole('link', { name: /^Learn more/ })).toHaveCount(0);

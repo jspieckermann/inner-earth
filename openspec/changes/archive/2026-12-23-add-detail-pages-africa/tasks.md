@@ -1,0 +1,21 @@
+## 1. Entwurf durch mr-brown
+
+- [x] 1.1 mr-brown schreibt die Seiten der Gruppe Ostafrikanischer Graben und Afar nach `concepts/02-vulkan-detailseiten.md`: Kilimandscharo, Nyiragongo und Erta Ale. Dazu gehören die Karteneinträge „Kilimandscharo und Meru“ (ohne Plattengrenze, Hauptvulkan über die Lage in der Startauswahl), „Virunga und Kivusee“ und „Danakil“ (je Grenze als Rücken mit Pfeilen) nach Entscheidung 2 mit erzeugten `-map.ts`, die Bildunterschrift zum fehlenden östlichen Grabenarm nach Entscheidung 3, Querschnitte nach Entscheidung 4 (Lavaseen aus glühender Schmelze über dem Schlot), Kopfbilder per Skript nach Entscheidung 5, Quellen mit Rollen und die Kurzbeschreibung für Erta Ale in `famous-volcanoes.ts` (≤ 160 Zeichen, DE/EN). Prüfung: Inhalts-, Karten- und Bilddateien liegen vor, das Kartenskript erzeugt alle drei Karten ohne Abbruch, und mr-brown meldet seine Quellen und offene Lücken.
+- [x] 1.2 Die drei Kennungen in `DETAIL_PAGE_IDS` und `DETAIL_CONTENT` eintragen. Prüfung: `npm test` grün, die Qualitätsprüfung meldet für alle 36 Seiten keinen Mangel, auch keine fehlende Kurzbeschreibung.
+- [x] 1.3 mr-brown schreibt die Seiten Kamerunberg und Piton de la Fournaise. Dazu gehören die Karteneinträge „Golf von Guinea“ (ohne Plattengrenze) und „Maskarenen“ (Hotspot unter La Réunion mit Spur über Mauritius), Querschnitte nach Entscheidung 4 (Kamerunberg mit Lavaströmen 1999 und 2000, Piton de la Fournaise mit Meer und Enclos Fouqué), Kopfbilder, Quellen und die Kurzbeschreibungen für Kamerunberg und Piton de la Fournaise. Prüfung: Inhalts-, Karten- und Bilddateien liegen vor; das Kartenskript erzeugt beide Karten ohne Abbruch.
+- [x] 1.4 Die zwei Kennungen in `DETAIL_PAGE_IDS` und `DETAIL_CONTENT` eintragen. Prüfung: `npm test` grün, die Qualitätsprüfung meldet für alle 38 Seiten keinen Mangel.
+- [x] 1.5 Bestehende Karten unverändert. Prüfung: `git status` zeigt keine geänderte bestehende `-map.ts`-Datei.
+
+## 2. Fachliche und rechtliche Prüfung
+
+- [x] 2.1 mr-blue prüft die Gruppe Ostafrikanischer Graben und Afar: alle Faktenaussagen, Karten und Querschnitte auf Deutsch und Englisch, ausdrücklich die Plattennamen nach Modell und Fachliteratur (Somalische Platte, Victoria-Mikroplatte, Danakil-Block), die Bildunterschrift zum fehlenden Grabenarm beim Kilimandscharo, die Opferzahlen am Nyiragongo, die Zeitangaben zu den Lavaseen und den Stand der Gletscher am Kilimandscharo. Prüfung: Bericht ohne offene Bewertung „falsch“ oder „widersprüchlich“, nach Korrektur und erneuter Prüfung nur der Befunde.
+- [x] 2.2 mr-blue prüft Kamerunberg und Piton de la Fournaise: alle Faktenaussagen, Karten und Querschnitte, ausdrücklich die Deutungen der Kamerun-Linie und die Spur des Réunion-Hotspots mit dem Alter von Mauritius. Prüfung: wie 2.1.
+- [x] 2.3 mr-white prüft Kopfbilder, Bildnachweise und Datenquellen der fünf Seiten, bei NASA-Bildern einzeln Urheber und Gemeinfreiheit. Prüfung: Bericht ohne offenen kritischen Befund.
+- [x] 2.4 Sichtprüfung von Querschnitten und Mini-Karten aller fünf Seiten per Bildschirmfoto auf Smartphone (2×) und Desktop, besonders der obere Rand bei Kilimandscharo und Kamerunberg, die Lavaseen bei Nyiragongo und Erta Ale (sichtbar, nicht verdeckt), die Beschriftungen auf der Danakil-Karte, Pfeile und Plattenbeschriftungen an den Gräben und Hotspot mit Spur auf der Maskarenen-Karte. Prüfung: Keine überlappenden Beschriftungen, keine Beschriftung auf einer Plattengrenze, alle Teile und Marker vollständig im Bild.
+
+## 3. Tests und Review
+
+- [x] 3.1 Der e2e-Test „Weiterer bekannter Vulkan“ in `e2e/volcano-display-mode.spec.ts` nutzt statt des Kamerunbergs einen bekannten Vulkan ohne Seite (etwa Elbrus) mit den Werten aus den Vulkandaten (Entscheidung 7). Prüfung: Der Test ist grün.
+- [x] 3.2 `npm test` grün, Zeilenabdeckung ≥ 85 %; `npm run test:scripts` grün.
+- [x] 3.3 e2e-Tests durch mr-orange: Die neuen Seiten deckt der datengetriebene Test ohne neuen Code ab. Neue Tests gibt es nur, wenn ein Szenario dieser Change ein Verhalten verlangt, das kein bestehender Test prüft; mr-orange begründet jeden neuen Test. Prüfung: `npx playwright test` grün.
+- [x] 3.4 Review durch mr-pink, alle „must“-Befunde beheben. Prüfung: `npm run lint` ohne Fehler, `ng build` ohne Warnungen, `npm run test:scripts` grün.

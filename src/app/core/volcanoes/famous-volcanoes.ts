@@ -305,6 +305,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'shield',
     status: 'active',
     lastEruption: { kind: 'year', year: 2025 },
+    summary: {
+      de: 'Schildvulkan in der Afar-Senke Äthiopiens mit einem der am längsten beobachteten Lavaseen der Erde.',
+      en: 'Shield volcano in Ethiopia’s Afar Depression with one of the longest-observed lava lakes on Earth.',
+    },
   },
   {
     id: 'la-palma',
@@ -333,6 +337,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 2000 },
+    summary: {
+      de: 'Vulkan in Kamerun, nahe der Atlantikküste. 1922 floss Lava bis ins Meer; zuletzt brach er 1999 an der Flanke und 2000 nahe dem Gipfel aus.',
+      en: 'Volcano in Cameroon near the Atlantic coast. In 1922 lava flowed into the sea; it last erupted in 1999 on its flank and in 2000 near the summit.',
+    },
   },
   {
     id: 'fournaise-piton-de-la',
@@ -345,6 +353,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'shield',
     status: 'active',
     lastEruption: { kind: 'year', year: 2026 },
+    summary: {
+      de: 'Schildvulkan auf der Insel La Réunion im Indischen Ozean. Im Mittel bricht er etwa alle zehn Monate aus; zuletzt von Februar bis April 2026.',
+      en: 'Shield volcano on La Réunion in the Indian Ocean. On average it erupts about every ten months; most recently from February to April 2026.',
+    },
   },
   {
     id: 'ruapehu',

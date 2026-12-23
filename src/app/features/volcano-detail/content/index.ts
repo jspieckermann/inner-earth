@@ -38,6 +38,11 @@ export const DETAIL_CONTENT: Readonly<Record<string, () => Promise<VolcanoDetail
   villarrica: () => import('./villarrica').then((m) => m.VILLARRICA),
   fuego: () => import('./fuego').then((m) => m.FUEGO),
   arenal: () => import('./arenal').then((m) => m.ARENAL),
+  kilimanjaro: () => import('./kilimanjaro').then((m) => m.KILIMANJARO),
+  nyiragongo: () => import('./nyiragongo').then((m) => m.NYIRAGONGO),
+  'erta-ale': () => import('./erta-ale').then((m) => m.ERTA_ALE),
+  cameroon: () => import('./cameroon').then((m) => m.CAMEROON),
+  'fournaise-piton-de-la': () => import('./fournaise-piton-de-la').then((m) => m.FOURNAISE_PITON_DE_LA),
 };
 
 export function hasDetailContent(id: string): boolean {

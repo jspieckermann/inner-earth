@@ -1,0 +1,22 @@
+// Erzeugt von scripts/prepare-detail-maps.mjs – nicht von Hand ändern.
+// Küsten: Natural Earth (gemeinfrei); Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
+// Vulkanpositionen: Global Volcanism Program. Koordinaten in Bildpunkten des viewBox.
+import type { PlateMapGeo } from './volcano-detail-content';
+
+export const NYIRAGONGO_MAP_GEO: PlateMapGeo = {
+  viewBox: '0 0 640 480',
+  land: 'M650 -10L650 490L-10 490L-10 -10Z',
+  graticule: 'M544 0V480M0 128H640M0 448.1H640',
+  spreading: {
+    line: 'M4393.6 -3898.7L4204.8 -3815.5L3996.8 -3441L3779.2 -3216.9L3142.4 -2432.7L2969.6 -2099.8L2755.2 -2099.8L2556.8 -1795.7L1257.6 -2023L953.6 -1626.1L694.4 -1549.2L697.6 -1091.5L1062.4 -985.9L745.6 -653L502.4 -211.3L348.8 227.3L182.4 547.4L208 1075.5L419.2 1456.4L416 1760.5L700.8 2202.2L1052.8 2298.2L1388.8 2544.7L1683.2 2605.5L1849.6 3152.9L2051.2 3338.5L1878.4 3780.2L1846.4 4023.5L2096 4465.2L2016 4875L2208 5195L2208 5563.1L2016 5684.8L1593.6 6107.3L1539.2 6638.6L316.8 7006.7L-259.2 7618.1L-124.8 8187.9L-544 8376.7L-547.2 8831.3L-169.6 9109.7L12.8 9362.6',
+    arrows: 'M438 -15.2L453.1 -9.9M447.2 -8.2L453.1 -9.9L449.5 -14.9M430.4 -17.8L415.3 -23.1M418.9 -18.2L415.3 -23.1L421.2 -24.8M369.7 179.6L384.8 184.9M379 186.5L384.8 184.9L381.3 179.9M362.2 176.9L347.1 171.6M350.7 176.6L347.1 171.6L353 170M281.1 366.1L295.3 373.5M289.3 374.3L295.3 373.5L292.5 368.1M274 362.4L259.8 355M262.7 360.5L259.8 355L265.9 354.2'
+  },
+  boundaries: '',
+  volcanoes: {
+    nyamulagira: [288, 258.6],
+    karisimbi: [368, 290],
+    mugogo: [377.6, 246.1],
+    nyiragongo: [304, 294.5]
+  },
+  km100: 287.8
+};
