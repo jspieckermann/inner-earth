@@ -373,8 +373,8 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
     status: 'active',
     lastEruption: { kind: 'year', year: 2026 },
     summary: {
-      de: 'Der höchste aktive Vulkan Asiens erhebt sich auf der wilden Halbinsel Kamtschatka.',
-      en: 'Asia’s highest active volcano rises on the wild Kamchatka Peninsula.',
+      de: 'Der höchste und aktivste Vulkan Kamtschatkas erhebt sich über der wilden Halbinsel.',
+      en: 'Kamchatka’s highest and most active volcano rises above the wild peninsula.',
     },
   },
   {

@@ -11,7 +11,7 @@ describe('detail page content', () => {
 
   it('lists Santorini among the finished detail pages and nothing for volcanoes without one', () => {
     expect(entries.map(([id]) => id)).toContain('santorini');
-    expect(hasDetailContent('fuji')).toBe(false);
+    expect(hasDetailContent('shasta')).toBe(false);
     expect(hasDetailContent('toString')).toBe(false);
   });
 

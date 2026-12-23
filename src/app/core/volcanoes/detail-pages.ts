@@ -42,6 +42,9 @@ export const DETAIL_PAGE_IDS: ReadonlySet<string> = new Set([
   'erta-ale',
   'cameroon',
   'fournaise-piton-de-la',
+  'klyuchevskoy',
+  'fuji',
+  'aira',
 ]);
 
 export function hasDetailPage(id: string): boolean {

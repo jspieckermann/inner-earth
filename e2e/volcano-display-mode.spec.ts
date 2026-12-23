@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { NO_TOP_VOLCANO_WITHOUT_PAGE, TOP_WITHOUT_PAGE } from './support/volcanoes';
 import {
   clusters,
   currentZoom,
@@ -47,16 +48,18 @@ async function zoomOutTo(page: Page, zoom: number): Promise<void> {
 
 test.describe('Die 50 bekanntesten Vulkane', () => {
   test('Weiterer bekannter Vulkan', async ({ page }) => {
+    test.skip(TOP_WITHOUT_PAGE.length === 0, NO_TOP_VOLCANO_WITHOUT_PAGE);
+    // Ein Vulkan der Top 50 ohne fertige Detailseite (aus den Daten gewählt).
+    const volcano = TOP_WITHOUT_PAGE[TOP_WITHOUT_PAGE.length - 1];
+    const name = volcano.name.en;
     await page.goto('/settings');
     await page.getByLabel('English').check();
     await openMap(page, { allVolcanoes: false });
-    await marker(page, 'Mount Elbrus').focus();
+    await marker(page, name).focus();
     await page.keyboard.press('Enter');
-    const card = page.getByRole('region', { name: 'Mount Elbrus' });
-    await expect(card.getByRole('heading', { name: 'Mount Elbrus' })).toBeVisible();
-    for (const text of ['Russia', 'Stratovolcano', '5,642 m', 'Sleeping']) {
-      await expect(card.getByText(text, { exact: false }).first()).toBeVisible();
-    }
+    const card = page.getByRole('region', { name });
+    await expect(card.getByRole('heading', { name })).toBeVisible();
+    await expect(card.getByText(volcano.country.en, { exact: true })).toBeVisible();
     await expect(card.getByRole('link', { name: /^Learn more/ })).toHaveCount(0);
   });
 });

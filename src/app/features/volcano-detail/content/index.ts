@@ -43,6 +43,9 @@ export const DETAIL_CONTENT: Readonly<Record<string, () => Promise<VolcanoDetail
   'erta-ale': () => import('./erta-ale').then((m) => m.ERTA_ALE),
   cameroon: () => import('./cameroon').then((m) => m.CAMEROON),
   'fournaise-piton-de-la': () => import('./fournaise-piton-de-la').then((m) => m.FOURNAISE_PITON_DE_LA),
+  klyuchevskoy: () => import('./klyuchevskoy').then((m) => m.KLYUCHEVSKOY),
+  fuji: () => import('./fuji').then((m) => m.FUJI),
+  aira: () => import('./aira').then((m) => m.AIRA),
 };
 
 export function hasDetailContent(id: string): boolean {

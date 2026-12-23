@@ -123,6 +123,21 @@ const KATMAI = {
   subduction: { near: [-151.5, 56.3], upperPlate: [-155.0, 58.5] },
 };
 
+// Kamtschatka, Kljutschewskaja Sopka mit ihren Nachbarn. Subduktionszone: PB2002-Grenze PA/OK (Pazifische Platte taucht
+// nach Nordwesten ab, Kamtschatka-Graben); `upperPlate` auf der Halbinsel, die Zacken zeigen nach Nordwesten. Die zweite
+// Grenze im Ausschnitt (Nr. 109, Nordamerikanische/Ochotskische Platte) bleibt ohne Zacken; die Bildunterschrift
+// erklärt die Vereinfachung. Kamen (5 km) und Uschkowski (10 km) fehlen, Bezymianny (10 km) steht dicht am Hauptvulkan:
+// Sonst drängten sich Marker und Beschriftungen. Kein Bogen: Die Auswahl der Nachbarn ist nicht lückenlos.
+const KAMCHATKA = {
+  west: 157.6,
+  east: 165.2,
+  north: 57.2,
+  width: 640,
+  height: 480,
+  refLat: 55.7,
+  subduction: { near: [163.5, 54.8], upperPlate: [159.5, 56.0] },
+};
+
 // Hawaii, Kauaʻi bis Kamaʻehuakanaloa. Keine Plattengrenze im Ausschnitt: Die Inseln liegen mitten auf der Pazifischen
 // Platte, mehr als 3.200 km von der nächsten Grenze entfernt (USGS, This Dynamic Earth: Hotspots).
 // Hotspot: Lage ungefähr unter der Südostküste der Insel Hawaiʻi, zwischen Kīlauea und Kamaʻehuakanaloa. Belege: USGS
@@ -332,6 +347,45 @@ const COSTA_RICA = {
   subduction: { near: [-86.1, 9.9], upperPlate: [-85.0, 10.6] },
 };
 
+// Fuji und Izu: Zentraljapan vom Nordrand der Alpen bis zu den Izu-Inseln. In PB2002 enden drei Grenzen rund 37 km
+// südlich des Fuji im Punkt (138,67° O, 35,03° N), an dem Amurische (vereinfacht: Eurasische), Ochotskische (vereinfacht:
+// Nordamerikanische) und Philippinische-See-Platte zusammentreffen; PB2002 führt Amurische und Ochotskische Platte. Zwei Subduktionszonen mit Zacken zum Festland: Grenze 85 (Nankai-Graben, hier der
+// Suruga-Trog: Philippinische-See-Platte taucht nach Nordwesten unter Südwestjapan ab) und Grenze 86 (Sagami-Graben:
+// Philippinische-See-Platte taucht nach Norden unter Ostjapan ab); `upperPlate` je auf Honshu. Grenze 112 läuft ohne
+// Zacken vom Dreifachpunkt nach Norden über Land (Itoigawa-Shizuoka-Linie); die Bildunterschrift nennt sie eine starke
+// Vereinfachung. Die Vulkandaten führen den Fuji als „fujisan“; er ist Hauptvulkan über seine GVP-Nummer 283030.
+const FUJI_IZU = {
+  west: 136.78,
+  east: 140.98,
+  north: 36.6,
+  width: 640,
+  height: 480,
+  refLat: 35.3,
+  subduction: [
+    { near: [137.6, 33.55], upperPlate: [137.2, 35.2] },
+    { near: [140.2, 34.5], upperPlate: [139.8, 35.7] },
+  ],
+};
+
+// Kagoshima: Südkyushu mit der Bucht von Kagoshima und dem Vulkanbogen bis Kuchinoerabujima. Der Graben östlich von
+// Kyushu (PB2002-Grenze 83, Ryukyu-Graben; Philippinische-See-Platte taucht nach Nordwesten ab) liegt nur im
+// Südosten im Ausschnitt; Zacken zum Festland (`upperPlate` auf Kyushu). Grenze 85 (Nankai-Graben) setzt sich vom
+// Knick nach Nordosten bis zum Rand fort und bekommt als zweiter Eintrag ebenfalls Zacken. PB2002-Grenze 160
+// (Amurische/Okinawa-Platte) läuft ohne Zacken quer über Kyushu knapp 50 km nördlich des Sakurajima; der Okinawa-Trog ist
+// Grenze 159 außerhalb des Ausschnitts. Die Bildunterschrift nennt die Linie eine starke Vereinfachung.
+const KAGOSHIMA = {
+  west: 129.5,
+  east: 133.4,
+  north: 32.3,
+  width: 640,
+  height: 480,
+  refLat: 31.05,
+  subduction: [
+    { near: [132.5, 30.3], upperPlate: [131.0, 31.6] },
+    { near: [133.1, 31.2], upperPlate: [132.0, 32.0] },
+  ],
+};
+
 export const DETAIL_MAPS = [
   // Golf von Guinea: Kamerunberg, Bioko (Pico Basilé) und Tombel-Graben. Keine Plattengrenze und kein Hotspot im
   // Ausschnitt: Die nächste PB2002-Grenze ist mehr als 2.300 km entfernt. Der Ursprung der Kamerun-Linie ist umstritten
@@ -466,7 +520,12 @@ export const DETAIL_MAPS = [
   },
   // Acatenango liegt nur rund 3 km nördlich des Fuego; er erscheint trotzdem, weil Fuego und Acatenango ein Doppelvulkan sind.
   { id: 'fuego', ...GUATEMALA_HIGHLANDS, volcanoes: ['santa-maria', 'atitlan', 'acatenango', 'agua', 'pacaya'] },
+  { id: 'klyuchevskoy', ...KAMCHATKA, volcanoes: ['bezymianny', 'tolbachik', 'sheveluch', 'kizimen'] },
   { id: 'arenal', ...COSTA_RICA, volcanoes: ['rincon-de-la-vieja', 'miravalles', 'tenorio', 'poas', 'irazu'] },
+  // Fuji steht in den Vulkandaten als „fujisan“ (GVP 283030); das Skript findet ihn als Hauptvulkan über die GVP-Nummer der
+  // Startauswahl. „fujisan“ deshalb nicht als Nachbarn nennen, sonst erschiene er doppelt.
+  { id: 'fuji', ...FUJI_IZU, volcanoes: ['hakoneyama', 'izu-tobu', 'izu-oshima', 'asamayama'] },
+  { id: 'aira', ...KAGOSHIMA, volcanoes: ['yonemaru-sumiyoshiike', 'kirishimayama', 'ata', 'kikai', 'kuchinoerabujima'] },
   // Kilimandscharo fehlt in den Vulkandaten (GVP zählt ihn nicht zum Holozän); Lage aus der Startauswahl. Ohne
   // Plattengrenze: PB2002 führt den östlichen Arm des Ostafrikanischen Grabens nicht (nächste Grenze rund 760 km entfernt).
   {

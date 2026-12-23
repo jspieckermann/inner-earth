@@ -277,6 +277,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'caldera',
     status: 'active',
     lastEruption: { kind: 'year', year: 2026 },
+    summary: {
+      de: 'Der aktive Vulkan in der Aira-Caldera bei Kagoshima. 1914 verband sein Lavastrom die Insel mit dem Festland.',
+      en: 'The active volcano inside the Aira caldera near Kagoshima. In 1914 its lava flow joined the island to the mainland.',
+    },
   },
   {
     id: 'agung',

@@ -7,8 +7,19 @@ import { VOLCANOES } from '../../core/volcanoes/volcanoes';
 import { VolcanoPreview } from './volcano-preview';
 
 const vesuvius = VOLCANOES.find((v) => v.id === 'vesuvius')!;
-const fuji = VOLCANOES.find((v) => v.id === 'fuji')!;
 const santorini = TOP_VOLCANOES.find((v) => v.id === 'santorini')!;
+// Bekommt nach dem Konzept keine Detailseite.
+const shasta: Volcano = {
+  id: 'shasta',
+  gvpNumber: 323010,
+  name: { de: 'Shasta', en: 'Shasta' },
+  country: { de: 'USA', en: 'United States' },
+  coordinates: [-122.193, 41.409],
+  elevation: 4317,
+  type: 'stratovolcano',
+  status: 'sleeping',
+  lastEruption: { kind: 'year', year: 1250 },
+};
 const kolumbo: Volcano = {
   id: 'kolumbo',
   gvpNumber: 212050,
@@ -52,8 +63,8 @@ describe('VolcanoPreview', () => {
   });
 
   it('has no link while the detail page is not finished', async () => {
-    const { el } = await render(fuji);
-    expect(el.querySelector('#volcano-preview-title')?.textContent?.trim()).toBe('Fuji');
+    const { el } = await render(shasta);
+    expect(el.querySelector('#volcano-preview-title')?.textContent?.trim()).toBe('Shasta');
     expect(el.querySelector('a')).toBeNull();
   });
 

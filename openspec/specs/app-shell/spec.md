@@ -54,7 +54,7 @@ Die Bereiche Vulkanwissen und Entdecken & Spielen SHALL vorerst eine Platzhalter
 - **THEN** sieht er die Überschrift „Vulkanwissen“ und den Hinweis, dass der Bereich gerade entsteht
 
 #### Scenario: Platzhalter Detailseite
-- **WHEN** der Nutzer `/volcano/fuji` öffnet
+- **WHEN** der Nutzer `/volcano/shasta` öffnet, die Adresse eines Vulkans ohne fertige Detailseite,
 - **THEN** sieht er eine Platzhalterseite mit einem Link „Zurück zur Weltkarte“, und kein Navigationseintrag ist als aktiv markiert
 
 #### Scenario: Fertige Detailseite statt Platzhalter

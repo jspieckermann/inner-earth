@@ -29,8 +29,8 @@ Die Weltkarte SHALL jeden Vulkan, der gerade nicht Teil einer Gruppe ist (siehe 
 - **THEN** unterscheiden sich ihre Marker in Farbe und Form
 
 #### Scenario: Vulkan mit Detailseite hervorgehoben
-- **WHEN** die Marker des Vesuv (Detailseite fertig) und des Fuji (Startauswahl, Detailseite noch nicht fertig) zu sehen sind
-- **THEN** ist der Marker des Vesuv etwas größer und hat einen kräftigeren hellen Rand, der Marker des Fuji nicht
+- **WHEN** die Marker des Vesuv (Detailseite fertig) und eines bekannten Vulkans ohne fertige Detailseite zu sehen sind
+- **THEN** ist der Marker des Vesuv etwas größer und hat einen kräftigeren hellen Rand, der Marker des anderen Vulkans nicht
 
 #### Scenario: Rückseite des Globus
 - **WHEN** ein Vulkan auf der vom Betrachter abgewandten Seite des Globus liegt

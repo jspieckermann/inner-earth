@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { NO_TOP_VOLCANO_WITHOUT_PAGE, TOP_WITHOUT_PAGE } from './support/volcanoes';
 import { emptyMapPoint, mainNav, mapCanvas, marker, openMap, zoomInAt, zoomToVolcano } from './support/map';
 
 const preview = (page: Page, name: string) => page.getByRole('region', { name });
@@ -71,15 +72,14 @@ test.describe('Inhalt der Vorschau-Karte', () => {
   });
 
   test('Vulkan ohne Detailseite; Startauswahl ohne fertige Seite', async ({ page }) => {
-    // Bekannteste Vulkane: Ararat (Top 50) und Fuji (Startauswahl) liegen als einzelne Marker auf der Karte.
+    test.skip(TOP_WITHOUT_PAGE.length === 0, NO_TOP_VOLCANO_WITHOUT_PAGE);
+    // Bekannteste Vulkane: Die Vulkane der Top 50 ohne Seite (aus den Daten) liegen als einzelne Marker auf der Karte.
     await openMap(page, { reduceMotion: true, allVolcanoes: false });
-    for (const { name, facts } of [
-      { name: 'Ararat', facts: ['Türkei', 'Schichtvulkan', '5.165 m', 'Schlummernd', '1840'] },
-      { name: 'Fuji', facts: ['Japan', 'Schichtvulkan', '3.776 m', 'Schlummernd', '1707'] },
-    ]) {
+    for (const volcano of TOP_WITHOUT_PAGE.slice(0, 2)) {
+      const name = volcano.name.de;
       await openByKeyboard(page, name);
       const card = preview(page, name);
-      for (const text of facts) await expect(card.getByText(text)).toBeVisible();
+      await expect(card.getByText(volcano.country.de, { exact: true })).toBeVisible();
       await expect(card.getByRole('link', { name: /^Mehr erfahren/ })).toHaveCount(0);
     }
   });

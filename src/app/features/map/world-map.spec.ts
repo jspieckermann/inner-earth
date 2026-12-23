@@ -5,6 +5,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { VOLCANO_DATA_LOADER, VolcanoDataFile, VolcanoRecord } from '../../core/volcanoes/volcano-catalog';
 import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
+import { hasDetailPage } from '../../core/volcanoes/detail-pages';
 import {
   LngLat,
   MAP_FACTORY,
@@ -367,15 +368,18 @@ describe('WorldMap', () => {
       expect(fake.markers.every((m) => m.removed)).toBe(true);
     });
 
-    it('shows a larger marker for volcanoes with a detail page and names only on the near level', async () => {
+    // Ein bekannter Vulkan ohne fertige Detailseite, aus den Daten gewählt. Haben alle
+    // eine Seite, wird der Test übersprungen.
+    const withoutPage = TOP_VOLCANOES.find((v) => !hasDetailPage(v.id));
+
+    it.skipIf(!withoutPage)('shows a larger marker for volcanoes with a detail page and names only on the near level', async () => {
       const { fixture, el } = await render();
       expect(markerButton(el, 'santorini').classList).toContain('detail');
-      // Startauswahl ohne fertige Detailseite: nicht hervorgehoben.
-      expect(markerButton(el, 'fuji').classList).not.toContain('detail');
+      expect(markerButton(el, withoutPage!.id).classList).not.toContain('detail');
       fake.zoomEnd!(8);
       await fixture.whenStable();
       expect(el.getAttribute('data-zoom-level')).toBe('near');
-      expect(markerButton(el, 'fuji').parentElement?.querySelector('.name')?.getAttribute('aria-hidden')).toBe('true');
+      expect(markerButton(el, withoutPage!.id).parentElement?.querySelector('.name')?.getAttribute('aria-hidden')).toBe('true');
       fake.zoomEnd!(1.5);
       await fixture.whenStable();
       expect(el.getAttribute('data-zoom-level')).toBe('world');

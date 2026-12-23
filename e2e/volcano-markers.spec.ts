@@ -1,4 +1,5 @@
 import { expect, Locator, test } from '@playwright/test';
+import { NO_TOP_VOLCANO_WITHOUT_PAGE, TOP_WITHOUT_PAGE } from './support/volcanoes';
 import { marker, openMap, openOptions, optionsPanel, showAllSwitch, singleMarkers, worldMap, zoomInAt, zoomToVolcano } from './support/map';
 
 /** Form und Farben des Marker-Symbols, um zwei Marker ohne Bezug auf konkrete Farbwerte zu vergleichen. */
@@ -61,13 +62,14 @@ test.describe('Vulkan-Marker', () => {
   });
 
   test('Vulkan mit Detailseite hervorgehoben', async ({ page }) => {
-    // Bekannteste Vulkane: Santorin, Vesuv und Fuji liegen als einzelne Marker auf der Karte.
+    test.skip(TOP_WITHOUT_PAGE.length === 0, NO_TOP_VOLCANO_WITHOUT_PAGE);
+    // Bekannteste Vulkane: Santorin, Vesuv und ein Vulkan ohne Seite (aus den Daten) liegen als einzelne Marker auf der Karte.
     await openMap(page, { reduceMotion: true, allVolcanoes: false });
     const vesuvius = await symbolEmphasis(marker(page, 'Vesuv'));
-    const fuji = await symbolEmphasis(marker(page, 'Fuji'));
-    // Der Vesuv (Detailseite fertig) ist größer und kräftiger umrandet; der Fuji (Startauswahl) bleibt gewöhnlich.
-    expect(vesuvius.size).toBeGreaterThan(fuji.size);
-    expect(vesuvius.stroke).toBeGreaterThan(fuji.stroke);
+    const plain = await symbolEmphasis(marker(page, TOP_WITHOUT_PAGE[0].name.de));
+    // Der Vesuv (Detailseite fertig) ist größer und kräftiger umrandet; der Vulkan ohne Seite bleibt gewöhnlich.
+    expect(vesuvius.size).toBeGreaterThan(plain.size);
+    expect(vesuvius.stroke).toBeGreaterThan(plain.stroke);
     // Santorin (ebenfalls fertig, gleicher Status) ist genauso hervorgehoben.
     expect(await symbolEmphasis(marker(page, 'Santorin'))).toEqual(vesuvius);
   });

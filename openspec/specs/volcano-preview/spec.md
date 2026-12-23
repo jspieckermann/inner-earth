@@ -37,7 +37,7 @@ Die Vorschau-Karte SHALL Name, Land bzw. Region, Vulkantyp, Höhe, Aktivitätsst
 - **THEN** zeigt sie den Kurz-Steckbrief, aber keinen Link „Mehr erfahren“
 
 #### Scenario: Startauswahl ohne fertige Seite
-- **WHEN** die Vorschau-Karte des Fuji offen ist, dessen Detailseite noch nicht fertig ist
+- **WHEN** die Vorschau-Karte eines Vulkans der Startauswahl offen ist, dessen Detailseite noch nicht fertig ist
 - **THEN** zeigt sie den Kurz-Steckbrief, aber keinen Link „Mehr erfahren“
 
 #### Scenario: Unterseevulkan
