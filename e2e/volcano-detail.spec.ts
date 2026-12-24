@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
 import { DETAIL_PAGE_IDS } from '../src/app/core/volcanoes/detail-pages';
+import { TOP_VOLCANOES } from '../src/app/core/volcanoes/famous-volcanoes';
 import { mainNav, marker, openMap, openOptions, optionsPanel, showAllSwitch } from './support/map';
 
 const SECTIONS_DE = [
@@ -180,6 +181,11 @@ test.describe('Wissens-Brücken, Heute und Quellen', () => {
     await expect(sources.getByText(/Global Volcanism Program/)).toBeVisible();
     await expect(sources.getByRole('link', { name: /^Kopfbild: Santorin/ })).toHaveAttribute('target', '_blank');
     await expect(sources.getByText(/^Lizenz: /).first()).toBeVisible();
+    // Plattengrenzen der Mini-Karte: Lizenz verlinkt (gemeinsame Quelle aller Seiten).
+    await expect(sources.getByRole('link', { name: /ODC-BY 1\.0/ })).toHaveAttribute(
+      'href',
+      'https://opendatacommons.org/licenses/by/1-0/',
+    );
     await expect(sources.getByText('Natural Earth', { exact: false }).first()).toBeVisible();
     await expect(sources.getByText('Eigene Illustration, Inside Earth')).toBeVisible();
 
@@ -522,5 +528,50 @@ test.describe('Detailseiten Südostasien', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Krakatoa');
     await expect(page).toHaveTitle('Krakatoa · Inside Earth');
     await expect(sectionHeadings(page)).toHaveText(SECTIONS_EN);
+  });
+});
+
+test.describe('Detailseiten der letzten neun bekannten Vulkane', () => {
+  // Aufbau, axe und Scrollen jeder Seite prüft der datengetriebene Test oben.
+  const NEW_IDS = [
+    'pelee',
+    'soufriere-hills',
+    'elbrus',
+    'ararat',
+    'damavand',
+    'taupo',
+    'ruapehu',
+    'hunga-tonga-hunga-ha-apai',
+    'erebus',
+  ];
+
+  test('Alle bekannten Vulkane haben eine Seite', async ({ page }) => {
+    expect(TOP_VOLCANOES).toHaveLength(50);
+    expect(TOP_VOLCANOES.filter((v) => !DETAIL_PAGE_IDS.has(v.id)).map((v) => v.id)).toEqual([]);
+
+    // Stichprobe in der Karte: die Vorschau-Karten der neun neuen Seiten.
+    await openMap(page, { reduceMotion: true, allVolcanoes: false });
+    for (const id of NEW_IDS) {
+      const name = TOP_VOLCANOES.find((v) => v.id === id)!.name.de;
+      await marker(page, name).focus();
+      await page.keyboard.press('Enter');
+      const link = page.getByRole('region', { name, exact: true }).getByRole('link', { name: /^Mehr erfahren/ });
+      await expect(link).toHaveAttribute('href', `/volcano/${id}`);
+    }
+  });
+
+  test('Erebus ohne Plattengrenze; Ararat 1840', async ({ page }) => {
+    await page.goto('/volcano/erebus');
+    const formation = section(page, 'Entstehung');
+    await expect(formation.getByRole('figure')).toContainText('die nächste ist mehr als 1.300 km entfernt');
+    await expect(formation.getByRole('listitem').filter({ hasText: 'Vulkan' }).first()).toBeVisible();
+    await expect(formation.getByRole('listitem').filter({ hasText: 'Plattengrenze' })).toHaveCount(0);
+    const lake = crossSectionParts(page).filter({ hasText: 'Lavasee' });
+    await lake.click();
+    await expect(lake).toHaveAttribute('aria-pressed', 'true');
+    await expect(section(page, 'Aufbau').getByText(/^Hier liegt Schmelze offen im Krater/)).toBeVisible();
+
+    await page.goto('/volcano/ararat');
+    await expect(section(page, 'Berühmter Ausbruch').getByText(/^War es auch ein Vulkanausbruch\?/)).toBeVisible();
   });
 });

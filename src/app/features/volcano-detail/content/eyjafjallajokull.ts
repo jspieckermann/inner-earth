@@ -509,6 +509,7 @@ export const EYJAFJALLAJOKULL: VolcanoDetailContent = {
       url: 'https://github.com/fraxen/tectonicplates',
       role: 'map',
       license: { de: 'ODC-BY 1.0', en: 'ODC-BY 1.0' },
+      licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
     },
     {
       title: { de: 'Querschnitt', en: 'Cross-section' },

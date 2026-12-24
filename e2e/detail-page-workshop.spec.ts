@@ -1,6 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
-import { marker, openMap } from './support/map';
-import { NO_TOP_VOLCANO_WITHOUT_PAGE, TOP_WITHOUT_PAGE } from './support/volcanoes';
+import { marker, openMap, zoomInAt, zoomToVolcano } from './support/map';
 
 /** Sichtbare Größe des Marker-Symbols und stärkster Rand (Hervorhebung der Vulkane mit fertiger Detailseite). */
 function symbolEmphasis(target: Locator) {
@@ -19,15 +18,15 @@ async function previewLink(page: Page, name: string): Promise<Locator> {
   return card.getByRole('link', { name: /^Mehr erfahren/ });
 }
 
-// Hervorhebung und „Mehr erfahren“ folgen gemeinsam der Liste fertiger Seiten: Der Vesuv steht darauf, ein Vulkan der
-// Startauswahl ohne Seite (aus den Daten gewählt) nicht. Dass jede Seite der Liste lädt, prüft der datengetriebene Test
+// Hervorhebung und „Mehr erfahren“ folgen gemeinsam der Liste fertiger Seiten: Der Vesuv steht darauf, die benachbarte
+// Ischia nicht (alle Vulkane der Startauswahl haben inzwischen eine Seite). Dass jede Seite der Liste lädt, prüft der datengetriebene Test
 // in volcano-detail.spec.ts; die Platzhalterseite für Vulkane ohne Seite prüft shell.spec.ts.
 test.describe('Fertige Detailseite', () => {
-  test.skip(TOP_WITHOUT_PAGE.length === 0, NO_TOP_VOLCANO_WITHOUT_PAGE);
-
   test('Neue Seite wird sichtbar; Startauswahl ohne fertige Seite', async ({ page }) => {
-    const pageless = TOP_WITHOUT_PAGE[0].name.de;
-    await openMap(page, { reduceMotion: true, allVolcanoes: false });
+    const pageless = 'Ischia';
+    await openMap(page, { reduceMotion: true });
+    await zoomToVolcano(page, 'Vesuv');
+    await zoomInAt(page, marker(page, 'Vesuv'), 7);
     const vesuvius = await symbolEmphasis(marker(page, 'Vesuv'));
     const plain = await symbolEmphasis(marker(page, pageless));
     expect(vesuvius.size).toBeGreaterThan(plain.size);

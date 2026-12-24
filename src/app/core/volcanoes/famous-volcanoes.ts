@@ -2,7 +2,7 @@ import { FamousVolcano, Volcano } from './volcano';
 import { VOLCANOES } from './volcanoes';
 
 /**
- * 25 weitere bekannte Vulkane ohne Detailseite; zusammen mit der Startauswahl die 50 bekanntesten Vulkane, die die Karte
+ * 25 weitere bekannte Vulkane; zusammen mit der Startauswahl die 50 bekanntesten Vulkane, die die Karte
  * zum Einstieg zeigt. Fakten aus den GVP-Daten (`public/data/volcanoes.json`, ein Unit-Test gleicht sie ab); Namen
  * redaktionell in der jeweils üblichen deutschen bzw. englischen Form. Kennungen wie in den GVP-Daten.
  * Fachlich vorgeprüft; offene Punkte für das Expertengremium: Sakurajima steht im GVP unter der Aira-Caldera (Typ
@@ -86,6 +86,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 1932 },
+    summary: {
+      de: 'Vulkan im Norden Martiniques. 1902 zerstörte eine Glutwolke die Stadt Saint-Pierre und tötete rund 28.000 Menschen.',
+      en: 'Volcano in the north of Martinique. In 1902 a glowing cloud destroyed the town of Saint-Pierre and killed about 28,000 people.',
+    },
   },
   {
     id: 'soufriere-hills',
@@ -101,6 +105,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 2013 },
+    summary: {
+      de: 'Der Vulkan auf Montserrat erwachte 1995. Er begrub die Hauptstadt Plymouth, und der Süden der Insel ist bis heute Sperrgebiet.',
+      en: 'The volcano on Montserrat woke up in 1995. It buried the capital, Plymouth, and the south of the island is still off limits.',
+    },
   },
   {
     id: 'ruiz-nevado-del',
@@ -209,6 +217,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'sleeping',
     lastEruption: { kind: 'year', year: 50 },
+    summary: {
+      de: 'Vergletscherter Vulkan mit zwei Gipfeln im Kaukasus. Er gilt meist als höchster Berg Europas und brach vor rund 2.000 Jahren zuletzt aus.',
+      en: 'Glacier-covered volcano with two summits in the Caucasus, usually regarded as Europe’s highest mountain. It last erupted about 2,000 years ago.',
+    },
   },
   {
     id: 'ararat',
@@ -221,6 +233,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 1840 },
+    summary: {
+      de: 'Der höchste Berg der Türkei besteht aus zwei Vulkankegeln. Viele verbinden ihn mit der Arche Noah.',
+      en: 'Türkiye’s highest mountain is made up of two volcanic cones. Many people link it with Noah’s Ark.',
+    },
   },
   {
     id: 'damavand',
@@ -233,6 +249,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'sleeping',
     lastEruption: { kind: 'year', year: -5350 },
+    summary: {
+      de: 'Der höchste Berg Irans ist ein ruhender Vulkan. An seinem Gipfel dampft es noch, und viele persische Sagen ranken sich um ihn.',
+      en: 'Iran’s highest mountain is a dormant volcano. Steam still rises at its summit, and many Persian legends surround it.',
+    },
   },
   {
     id: 'mayon',
@@ -373,6 +393,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'stratovolcano',
     status: 'dozing',
     lastEruption: { kind: 'year', year: 2007 },
+    summary: {
+      de: 'Der höchste Berg der Nordinsel Neuseelands trägt Gletscher und einen warmen Kratersee. Aus dem See können Schlammströme losbrechen.',
+      en: 'The highest mountain on New Zealand’s North Island has glaciers and a warm crater lake, which can unleash mudflows.',
+    },
   },
   {
     id: 'hunga-tonga-hunga-ha-apai',
@@ -385,6 +409,10 @@ export const FAMOUS_VOLCANOES: readonly FamousVolcano[] = [
     type: 'caldera',
     status: 'active',
     lastEruption: { kind: 'year', year: 2022 },
+    summary: {
+      de: 'Großer Vulkan im Meer vor Tonga. Im Januar 2022 schleuderte er Asche rund 57 km hoch und löste Flutwellen im ganzen Pazifik aus.',
+      en: 'Large volcano in the sea off Tonga. In January 2022 it hurled ash about 57 km high and set off tsunamis across the Pacific.',
+    },
   },
 ];
 

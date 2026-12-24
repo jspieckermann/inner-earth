@@ -71,7 +71,7 @@ test.describe('Inhalt der Vorschau-Karte', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vesuv');
   });
 
-  test('Vulkan ohne Detailseite; Startauswahl ohne fertige Seite', async ({ page }) => {
+  test('Startauswahl ohne fertige Seite', async ({ page }) => {
     test.skip(TOP_WITHOUT_PAGE.length === 0, NO_TOP_VOLCANO_WITHOUT_PAGE);
     // Bekannteste Vulkane: Die Vulkane der Top 50 ohne Seite (aus den Daten) liegen als einzelne Marker auf der Karte.
     await openMap(page, { reduceMotion: true, allVolcanoes: false });
@@ -93,9 +93,17 @@ test.describe('Inhalt der Vorschau-Karte', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Santorin');
   });
 
-  test('Unterseevulkan', async ({ page }) => {
+  test('Vulkan ohne Detailseite; Unterseevulkan', async ({ page }) => {
     await openAtVesuvius(page);
     await zoomInAt(page, marker(page, 'Vesuv'), 7);
+
+    // Ischia: außerhalb der Startauswahl und ohne Detailseite, neben dem Vesuv. Nur der Kurz-Steckbrief.
+    await openByKeyboard(page, 'Ischia');
+    const ischia = preview(page, 'Ischia');
+    for (const text of ['Italien', 'Vulkankomplex', '789 m', 'Schlafend', '1302']) {
+      await expect(ischia.getByText(text)).toBeVisible();
+    }
+    await expect(ischia.getByRole('link', { name: /^Mehr erfahren/ })).toHaveCount(0);
 
     // Marsili: Unterseevulkan im Tyrrhenischen Meer, Gipfel 779 m unter dem Meeresspiegel.
     await openByKeyboard(page, 'Marsili');

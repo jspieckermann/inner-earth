@@ -386,7 +386,57 @@ const KAGOSHIMA = {
   ],
 };
 
+// Kleine Antillen, Montserrat bis St. Vincent. Subduktionszone: PB2002-Grenze 56 (Atlantischer Ozeanboden taucht nach Westen
+// unter die Karibische Platte ab); `upperPlate` auf dem Inselbogen, die Zacken zeigen nach Westen.
+const LESSER_ANTILLES = {
+  west: -64.5,
+  east: -56.9,
+  north: 18.2,
+  width: 640,
+  height: 480,
+  refLat: 15.5,
+  subduction: { near: [-58.4, 15.2], upperPlate: [-61.2, 15.0] },
+};
+
+// Neuseeland, Nordinsel. Subduktionszone: PB2002-Grenze 31 (Hikurangi-Graben; Pazifische Platte taucht nach Westen ab);
+// `upperPlate` auf der Nordinsel. Grenze 37 (Kermadec-Mikroplatte/Australische Platte) läuft durch die Taupō-Vulkanzone,
+// in der sich die Kruste dehnt; sie bleibt eine einfache Linie, die Bildunterschrift erklärt sie.
+const NORTH_ISLAND = {
+  west: 172.9,
+  east: 179.9,
+  north: -36.7,
+  width: 640,
+  height: 480,
+  refLat: -38.8,
+  subduction: { near: [178.9, -39.6], upperPlate: [176.0, -38.8] },
+};
+
 export const DETAIL_MAPS = [
+  { id: 'pelee', ...LESSER_ANTILLES, arc: ['soufriere-hills', 'soufriere-guadeloupe', 'plat-pays-morne', 'pelee', 'qualibou', 'soufriere-st-vincent'] },
+  { id: 'soufriere-hills', ...LESSER_ANTILLES, arc: ['soufriere-hills', 'soufriere-guadeloupe', 'plat-pays-morne', 'pelee', 'qualibou', 'soufriere-st-vincent'] },
+  { id: 'taupo', ...NORTH_ISLAND, volcanoes: ['taranaki', 'ruapehu', 'okataina', 'whakaari-white-island'] },
+  { id: 'ruapehu', ...NORTH_ISLAND, volcanoes: ['taranaki', 'taupo', 'okataina', 'whakaari-white-island'] },
+  // Kaukasus. Keine Plattengrenze im Ausschnitt: Die nächste PB2002-Grenze ist rund 460 km entfernt.
+  { id: 'elbrus', west: 38.5, east: 47.0, north: 44.7, width: 640, height: 480, refLat: 42.3, volcanoes: ['kazbek', 'samsari-volcanic-center', 'aragats'] },
+  // Ostanatolisches Hochland. PB2002-Grenzen 106–108 treffen sich im Westen; ohne Zacken, weil dort Kontinente
+  // zusammenstoßen und keine ozeanische Platte mehr abtaucht.
+  { id: 'ararat', west: 40.2, east: 47.6, north: 41.6, width: 640, height: 480, refLat: 39.4, volcanoes: ['nemrut-dagi', 'tenduruk-dagi', 'aragats'] },
+  // Elburs-Gebirge. Keine Plattengrenze und kein weiterer GVP-Vulkan im Ausschnitt (nächste PB2002-Grenze rund 530 km).
+  { id: 'damavand', west: 48.5, east: 55.7, north: 38.2, width: 640, height: 480, refLat: 36.0 },
+  // Tonga. Subduktionszone: PB2002-Grenze 35 (Pazifische Platte taucht nach Westen ab, Tongagraben).
+  {
+    id: 'hunga-tonga-hunga-ha-apai',
+    west: -179.0,
+    east: -171.5,
+    north: -18.0,
+    width: 640,
+    height: 480,
+    refLat: -20.6,
+    subduction: { near: [-173.5, -21.0], upperPlate: [-175.4, -20.8] },
+    arc: ['hunga-tonga-hunga-ha-apai', 'tofua', 'late'],
+  },
+  // Rossinsel. Keine Plattengrenze im Ausschnitt: Die nächste PB2002-Grenze ist mehr als 1.300 km entfernt.
+  { id: 'erebus', west: 160.5, east: 174.5, north: -76.6, width: 640, height: 480, refLat: -77.7, volcanoes: ['royal-society-range', 'morning'] },
   // Golf von Guinea: Kamerunberg, Bioko (Pico Basilé) und Tombel-Graben. Keine Plattengrenze und kein Hotspot im
   // Ausschnitt: Die nächste PB2002-Grenze ist mehr als 2.300 km entfernt. Der Ursprung der Kamerun-Linie ist umstritten
   // (Mantelaufstieg unter einer „Hot Line“ gegenüber Randströmung im oberen Mantel), deshalb zeigt die Karte keinen

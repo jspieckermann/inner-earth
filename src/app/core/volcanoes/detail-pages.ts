@@ -45,6 +45,15 @@ export const DETAIL_PAGE_IDS: ReadonlySet<string> = new Set([
   'klyuchevskoy',
   'fuji',
   'aira',
+  'pelee',
+  'soufriere-hills',
+  'elbrus',
+  'ararat',
+  'damavand',
+  'taupo',
+  'ruapehu',
+  'hunga-tonga-hunga-ha-apai',
+  'erebus',
 ]);
 
 export function hasDetailPage(id: string): boolean {

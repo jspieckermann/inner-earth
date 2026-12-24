@@ -33,7 +33,7 @@ Die Vorschau-Karte SHALL Name, Land bzw. Region, Vulkantyp, Höhe, Aktivitätsst
 - **THEN** öffnet sich `/volcano/vesuvius` mit der Hauptüberschrift „Vesuv“
 
 #### Scenario: Vulkan ohne Detailseite
-- **WHEN** die Vorschau-Karte eines Vulkans außerhalb der Startauswahl ohne fertige Detailseite offen ist, z. B. des Ararat
+- **WHEN** die Vorschau-Karte eines Vulkans außerhalb der Startauswahl ohne fertige Detailseite offen ist, z. B. des Shasta
 - **THEN** zeigt sie den Kurz-Steckbrief, aber keinen Link „Mehr erfahren“
 
 #### Scenario: Startauswahl ohne fertige Seite

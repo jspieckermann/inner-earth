@@ -46,6 +46,15 @@ export const DETAIL_CONTENT: Readonly<Record<string, () => Promise<VolcanoDetail
   klyuchevskoy: () => import('./klyuchevskoy').then((m) => m.KLYUCHEVSKOY),
   fuji: () => import('./fuji').then((m) => m.FUJI),
   aira: () => import('./aira').then((m) => m.AIRA),
+  pelee: () => import('./pelee').then((m) => m.PELEE),
+  'soufriere-hills': () => import('./soufriere-hills').then((m) => m.SOUFRIERE_HILLS),
+  elbrus: () => import('./elbrus').then((m) => m.ELBRUS),
+  ararat: () => import('./ararat').then((m) => m.ARARAT),
+  damavand: () => import('./damavand').then((m) => m.DAMAVAND),
+  taupo: () => import('./taupo').then((m) => m.TAUPO),
+  ruapehu: () => import('./ruapehu').then((m) => m.RUAPEHU),
+  'hunga-tonga-hunga-ha-apai': () => import('./hunga-tonga-hunga-ha-apai').then((m) => m.HUNGA_TONGA_HUNGA_HA_APAI),
+  erebus: () => import('./erebus').then((m) => m.EREBUS),
 };
 
 export function hasDetailContent(id: string): boolean {
