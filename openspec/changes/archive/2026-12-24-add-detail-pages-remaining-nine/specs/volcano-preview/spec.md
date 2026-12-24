@@ -19,10 +19,6 @@ Die Vorschau-Karte SHALL Name, Land bzw. Region, Vulkantyp, Höhe, Aktivitätsst
 - **WHEN** die Vorschau-Karte eines Vulkans außerhalb der Startauswahl ohne fertige Detailseite offen ist, z. B. des Shasta
 - **THEN** zeigt sie den Kurz-Steckbrief, aber keinen Link „Mehr erfahren“
 
-#### Scenario: Startauswahl ohne fertige Seite
-- **WHEN** die Vorschau-Karte eines Vulkans der Startauswahl offen ist, dessen Detailseite noch nicht fertig ist
-- **THEN** zeigt sie den Kurz-Steckbrief, aber keinen Link „Mehr erfahren“
-
 #### Scenario: Unterseevulkan
 - **WHEN** die Vorschau-Karte eines Unterseevulkans offen ist, dessen Gipfel unter dem Meeresspiegel liegt
 - **THEN** erscheint seine Höhe als Tiefe unter dem Meeresspiegel

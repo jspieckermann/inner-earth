@@ -32,10 +32,12 @@ describe('the 50 most famous volcanoes', () => {
     expect(longitudes).toEqual([...longitudes].sort((a, b) => a - b));
   });
 
-  it('have names and countries in both languages, and a summary only with a finished detail page', () => {
-    for (const v of FAMOUS_VOLCANOES) {
-      if (!hasDetailPage(v.id)) expect(v.summary, v.id).toBeUndefined();
-      for (const text of [v.name.de, v.name.en, v.country.de, v.country.en]) expect(text.trim(), v.id).not.toBe('');
+  it('have a finished detail page, and names, countries and a summary in both languages', () => {
+    for (const v of TOP_VOLCANOES) {
+      expect(hasDetailPage(v.id), v.id).toBe(true);
+      for (const text of [v.name.de, v.name.en, v.country.de, v.country.en, v.summary?.de, v.summary?.en]) {
+        expect(text?.trim(), v.id).toBeTruthy();
+      }
     }
   });
 

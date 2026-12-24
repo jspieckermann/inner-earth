@@ -1,5 +1,4 @@
 import { expect, Locator, test } from '@playwright/test';
-import { NO_TOP_VOLCANO_WITHOUT_PAGE, TOP_WITHOUT_PAGE } from './support/volcanoes';
 import { marker, openMap, openOptions, optionsPanel, showAllSwitch, singleMarkers, worldMap, zoomInAt, zoomToVolcano } from './support/map';
 
 /** Form und Farben des Marker-Symbols, um zwei Marker ohne Bezug auf konkrete Farbwerte zu vergleichen. */
@@ -13,19 +12,12 @@ function symbolLook(target: Locator) {
   });
 }
 
-/** Sichtbare Größe des Symbols und stärkster Rand, um die Hervorhebung der Vulkane mit Detailseite zu vergleichen. */
-function symbolEmphasis(target: Locator) {
-  return target.evaluate((button) => {
-    const svg = button.querySelector('svg')!;
-    const strokes = [...svg.querySelectorAll('*')].map((el) => parseFloat(getComputedStyle(el).strokeWidth) || 0);
-    return { size: svg.getBoundingClientRect().width, stroke: Math.max(...strokes) };
-  });
-}
-
 test.describe('Startauswahl der Vulkane', () => {
   test('Steckbrief in beiden Sprachen', async ({ page }) => {
     await page.goto('/settings');
     await page.getByLabel('English').check();
+    // Erst laden, wenn die Wahl gespeichert ist; sonst startet die Karte noch auf Deutsch.
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await openMap(page, { reduceMotion: true, allVolcanoes: false });
     await zoomToVolcano(page, 'Vesuvius', 'best known: Vesuvius');
     await expect(marker(page, 'Vesuvius')).toHaveAccessibleName('Vesuvius, Italy, Stratovolcano, Dozing');
@@ -59,19 +51,6 @@ test.describe('Vulkan-Marker', () => {
     const sleeping = await symbolLook(ischia);
     expect(active.shape).not.toBe(sleeping.shape);
     expect(active.colors).not.toBe(sleeping.colors);
-  });
-
-  test('Vulkan mit Detailseite hervorgehoben', async ({ page }) => {
-    test.skip(TOP_WITHOUT_PAGE.length === 0, NO_TOP_VOLCANO_WITHOUT_PAGE);
-    // Bekannteste Vulkane: Santorin, Vesuv und ein Vulkan ohne Seite (aus den Daten) liegen als einzelne Marker auf der Karte.
-    await openMap(page, { reduceMotion: true, allVolcanoes: false });
-    const vesuvius = await symbolEmphasis(marker(page, 'Vesuv'));
-    const plain = await symbolEmphasis(marker(page, TOP_WITHOUT_PAGE[0].name.de));
-    // Der Vesuv (Detailseite fertig) ist größer und kräftiger umrandet; der Vulkan ohne Seite bleibt gewöhnlich.
-    expect(vesuvius.size).toBeGreaterThan(plain.size);
-    expect(vesuvius.stroke).toBeGreaterThan(plain.stroke);
-    // Santorin (ebenfalls fertig, gleicher Status) ist genauso hervorgehoben.
-    expect(await symbolEmphasis(marker(page, 'Santorin'))).toEqual(vesuvius);
   });
 
   test('Rückseite des Globus', async ({ page }) => {

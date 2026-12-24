@@ -5,7 +5,6 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { VOLCANO_DATA_LOADER, VolcanoDataFile, VolcanoRecord } from '../../core/volcanoes/volcano-catalog';
 import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
-import { hasDetailPage } from '../../core/volcanoes/detail-pages';
 import {
   LngLat,
   MAP_FACTORY,
@@ -368,23 +367,6 @@ describe('WorldMap', () => {
       expect(fake.markers.every((m) => m.removed)).toBe(true);
     });
 
-    // Ein bekannter Vulkan ohne fertige Detailseite, aus den Daten gewählt. Haben alle
-    // eine Seite, wird der Test übersprungen.
-    const withoutPage = TOP_VOLCANOES.find((v) => !hasDetailPage(v.id));
-
-    it.skipIf(!withoutPage)('shows a larger marker for volcanoes with a detail page and names only on the near level', async () => {
-      const { fixture, el } = await render();
-      expect(markerButton(el, 'santorini').classList).toContain('detail');
-      expect(markerButton(el, withoutPage!.id).classList).not.toContain('detail');
-      fake.zoomEnd!(8);
-      await fixture.whenStable();
-      expect(el.getAttribute('data-zoom-level')).toBe('near');
-      expect(markerButton(el, withoutPage!.id).parentElement?.querySelector('.name')?.getAttribute('aria-hidden')).toBe('true');
-      fake.zoomEnd!(1.5);
-      await fixture.whenStable();
-      expect(el.getAttribute('data-zoom-level')).toBe('world');
-    });
-
     it('turns the map to a focused marker that is hidden behind the globe', async () => {
       const { el } = await render();
       const vesuvius = fake.markers.find((m) => m.element.contains(markerButton(el, 'vesuvius')));
@@ -637,6 +619,22 @@ describe('WorldMap', () => {
       expect(loader).not.toHaveBeenCalled();
       expect(el.querySelector(':scope > [role="status"]')?.textContent?.trim()).toBe('');
       expect(el.querySelector<HTMLInputElement>('input[data-show-all]')!.checked).toBe(false);
+    });
+
+    it('shows a larger marker for volcanoes with a detail page and names only on the near level', async () => {
+      // Alle bekanntesten Vulkane haben eine Seite; der Vulkan ohne Seite kommt aus den Daten aller Vulkane.
+      loadData = () => Promise.resolve({ ...DATA, volcanoes: [{ ...DATA.volcanoes[0], id: 'without-page' }] });
+      const { fixture, el } = await render();
+      await toggleShowAll(fixture, el);
+      expect(markerButton(el, 'santorini').classList).toContain('detail');
+      expect(markerButton(el, 'without-page').classList).not.toContain('detail');
+      fake.zoomEnd!(8);
+      await fixture.whenStable();
+      expect(el.getAttribute('data-zoom-level')).toBe('near');
+      expect(markerButton(el, 'without-page').parentElement?.querySelector('.name')?.getAttribute('aria-hidden')).toBe('true');
+      fake.zoomEnd!(1.5);
+      await fixture.whenStable();
+      expect(el.getAttribute('data-zoom-level')).toBe('world');
     });
 
     it('loads all volcanoes when switched on, keeping the famous ones and the view until they are there', async () => {

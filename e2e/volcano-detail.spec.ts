@@ -181,7 +181,7 @@ test.describe('Wissens-Brücken, Heute und Quellen', () => {
     await expect(sources.getByText(/Global Volcanism Program/)).toBeVisible();
     await expect(sources.getByRole('link', { name: /^Kopfbild: Santorin/ })).toHaveAttribute('target', '_blank');
     await expect(sources.getByText(/^Lizenz: /).first()).toBeVisible();
-    // Plattengrenzen der Mini-Karte: Lizenz verlinkt (gemeinsame Quelle aller Seiten).
+    // Plattengrenzen der Mini-Karte: Lizenz verlinkt.
     await expect(sources.getByRole('link', { name: /ODC-BY 1\.0/ })).toHaveAttribute(
       'href',
       'https://opendatacommons.org/licenses/by/1-0/',
@@ -546,10 +546,7 @@ test.describe('Detailseiten der letzten neun bekannten Vulkane', () => {
   ];
 
   test('Alle bekannten Vulkane haben eine Seite', async ({ page }) => {
-    expect(TOP_VOLCANOES).toHaveLength(50);
-    expect(TOP_VOLCANOES.filter((v) => !DETAIL_PAGE_IDS.has(v.id)).map((v) => v.id)).toEqual([]);
-
-    // Stichprobe in der Karte: die Vorschau-Karten der neun neuen Seiten.
+    // Stichprobe in der Karte: die neun neuen Seiten. Dass alle 50 eine Seite haben, prüft famous-volcanoes.spec.ts.
     await openMap(page, { reduceMotion: true, allVolcanoes: false });
     for (const id of NEW_IDS) {
       const name = TOP_VOLCANOES.find((v) => v.id === id)!.name.de;
@@ -560,7 +557,7 @@ test.describe('Detailseiten der letzten neun bekannten Vulkane', () => {
     }
   });
 
-  test('Erebus ohne Plattengrenze; Ararat 1840', async ({ page }) => {
+  test('Erebus ohne Plattengrenze', async ({ page }) => {
     await page.goto('/volcano/erebus');
     const formation = section(page, 'Entstehung');
     await expect(formation.getByRole('figure')).toContainText('die nächste ist mehr als 1.300 km entfernt');
@@ -571,7 +568,19 @@ test.describe('Detailseiten der letzten neun bekannten Vulkane', () => {
     await expect(lake).toHaveAttribute('aria-pressed', 'true');
     await expect(section(page, 'Aufbau').getByText(/^Hier liegt Schmelze offen im Krater/)).toBeVisible();
 
+    // Gemeinsame Quellen der neuen Seiten (common-sources.ts): Lizenz der Plattengrenzen verlinkt.
+    const sources = section(page, 'Quellen');
+    await sources.locator('summary').click();
+    await expect(sources.getByRole('link', { name: /ODC-BY 1\.0/ })).toHaveAttribute(
+      'href',
+      'https://opendatacommons.org/licenses/by/1-0/',
+    );
+  });
+
+  test('Ararat 1840', async ({ page }) => {
     await page.goto('/volcano/ararat');
-    await expect(section(page, 'Berühmter Ausbruch').getByText(/^War es auch ein Vulkanausbruch\?/)).toBeVisible();
+    await expect(
+      section(page, 'Berühmter Ausbruch').getByText(/^War es auch ein Vulkanausbruch\? Das ist umstritten\./),
+    ).toBeVisible();
   });
 });

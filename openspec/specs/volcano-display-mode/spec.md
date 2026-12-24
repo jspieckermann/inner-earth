@@ -7,7 +7,7 @@ Zwei Anzeigemodi der Weltkarte: Zum Einstieg zeigt sie die 50 bekanntesten Vulka
 ## Requirements
 
 ### Requirement: Die 50 bekanntesten Vulkane
-Die Anwendung SHALL eine kuratierte Liste der 50 bekanntesten Vulkane der Erde enthalten. Die Liste SHALL alle Vulkane der Startauswahl (siehe `volcano-markers`) und 25 weitere bekannte Vulkane umfassen. Sie SHALL Vulkane auf allen Kontinenten einschließlich der Antarktis enthalten. Jeder Vulkan der Liste SHALL einen Kurz-Steckbrief haben: Name, Land bzw. Region, Vulkantyp, Höhe, Aktivitätsstatus und letzter bekannter Ausbruch. Die Fakten SHALL dem GVP entsprechen, wie bei allen anderen Vulkanen. Der Name SHALL auf Deutsch und Englisch in der jeweils üblichen Form vorliegen (z. B. „Kamerunberg“ bzw. „Mount Cameroon“). Jeder Vulkan der Liste SHALL dieselbe dauerhafte Kennung tragen wie im Modus „Alle Vulkane“. Vulkane der Liste außerhalb der Startauswahl SHALL keine Detailseite haben.
+Die Anwendung SHALL eine kuratierte Liste der 50 bekanntesten Vulkane der Erde enthalten. Die Liste SHALL alle Vulkane der Startauswahl (siehe `volcano-markers`) und 25 weitere bekannte Vulkane umfassen. Sie SHALL Vulkane auf allen Kontinenten einschließlich der Antarktis enthalten. Jeder Vulkan der Liste SHALL einen Kurz-Steckbrief haben: Name, Land bzw. Region, Vulkantyp, Höhe, Aktivitätsstatus und letzter bekannter Ausbruch. Die Fakten SHALL dem GVP entsprechen, wie bei allen anderen Vulkanen. Der Name SHALL auf Deutsch und Englisch in der jeweils üblichen Form vorliegen (z. B. „Kamerunberg“ bzw. „Mount Cameroon“). Jeder Vulkan der Liste SHALL dieselbe dauerhafte Kennung tragen wie im Modus „Alle Vulkane“. Jeder Vulkan der Liste SHALL eine fertige Detailseite haben (siehe `detail-page-workshop`).
 
 #### Scenario: Umfang der Liste
 - **WHEN** die Liste der bekanntesten Vulkane vorliegt
@@ -15,7 +15,7 @@ Die Anwendung SHALL eine kuratierte Liste der 50 bekanntesten Vulkane der Erde e
 
 #### Scenario: Weiterer bekannter Vulkan
 - **WHEN** der Nutzer auf Englisch den Marker des Kamerunbergs öffnet
-- **THEN** zeigt die Vorschau „Mount Cameroon“ mit Land, Typ, Höhe, Status und letztem Ausbruch auf Englisch, ohne Link zu einer Detailseite
+- **THEN** zeigt die Vorschau „Mount Cameroon“ mit Land, Typ, Höhe, Status und letztem Ausbruch auf Englisch und dem Link „Learn more“ zur Detailseite
 
 ### Requirement: Modus „Bekannteste Vulkane“
 Im Modus „Bekannteste Vulkane“ SHALL die Karte genau die 50 bekanntesten Vulkane zeigen, jeden als einzelnen Marker mit allen Eigenschaften eines Vulkan-Markers (siehe `volcano-markers`). Die Karte SHALL in diesem Modus auf keiner Zoomstufe Gruppen bilden. Jede neue Sitzung SHALL in diesem Modus beginnen. Die Startansicht SHALL ohne die Daten aller Vulkane auskommen.

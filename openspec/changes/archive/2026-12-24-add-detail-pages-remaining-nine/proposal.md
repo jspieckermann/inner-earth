@@ -16,10 +16,12 @@ Einundvierzig der 50 bekanntesten Vulkane haben eine Detailseite. Neun fehlen no
 
 ### Modified Capabilities
 - `volcano-detail-page`: Neue Anforderung „Detailseiten der letzten neun bekannten Vulkane“.
-- `volcano-preview`: Das Szenario „Vulkan ohne Detailseite“ nennt den Shasta statt des Ararat.
+- `volcano-preview`: Das Szenario „Vulkan ohne Detailseite“ nennt den Shasta statt des Ararat; „Startauswahl ohne fertige Seite“ entfällt.
+- `volcano-display-mode`: Jeder der 50 bekanntesten Vulkane hat eine Detailseite; das Szenario „Weiterer bekannter Vulkan“ erwartet den Link.
+- `volcano-markers`: Das Szenario „Vulkan mit Detailseite hervorgehoben“ vergleicht mit einem Vulkan außerhalb der 50.
 
 ## Impact
 
 - **Inhalte:** neun Inhaltsdateien mit Karten und Kopfbildern; zwei gemeinsame Karten (Kleine Antillen, Nordinsel); gemeinsame Quellenangaben in `common-sources.ts`
 - **Werkstatt:** keine Änderung; bestehende Karten bleiben unverändert.
-- **Tests:** Tests, die einen bekannten Vulkan ohne Seite brauchen, überspringen sich mit Begründung, weil es keinen mehr gibt.
+- **Tests:** Tests, die einen bekannten Vulkan ohne Seite brauchten, nutzen einen Vulkan außerhalb der 50 oder entfallen, wenn ein anderer Test dasselbe prüft.
