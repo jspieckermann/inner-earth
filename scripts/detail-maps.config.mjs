@@ -396,6 +396,7 @@ const LESSER_ANTILLES = {
   height: 480,
   refLat: 15.5,
   subduction: { near: [-58.4, 15.2], upperPlate: [-61.2, 15.0] },
+  arc: ['soufriere-hills', 'soufriere-guadeloupe', 'plat-pays-morne', 'pelee', 'qualibou', 'soufriere-st-vincent'],
 };
 
 // Neuseeland, Nordinsel. Subduktionszone: PB2002-Grenze 31 (Hikurangi-Graben; Pazifische Platte taucht nach Westen ab);
@@ -412,8 +413,8 @@ const NORTH_ISLAND = {
 };
 
 export const DETAIL_MAPS = [
-  { id: 'pelee', ...LESSER_ANTILLES, arc: ['soufriere-hills', 'soufriere-guadeloupe', 'plat-pays-morne', 'pelee', 'qualibou', 'soufriere-st-vincent'] },
-  { id: 'soufriere-hills', ...LESSER_ANTILLES, arc: ['soufriere-hills', 'soufriere-guadeloupe', 'plat-pays-morne', 'pelee', 'qualibou', 'soufriere-st-vincent'] },
+  { id: 'pelee', ...LESSER_ANTILLES },
+  { id: 'soufriere-hills', ...LESSER_ANTILLES },
   { id: 'taupo', ...NORTH_ISLAND, volcanoes: ['taranaki', 'ruapehu', 'okataina', 'whakaari-white-island'] },
   { id: 'ruapehu', ...NORTH_ISLAND, volcanoes: ['taranaki', 'taupo', 'okataina', 'whakaari-white-island'] },
   // Kaukasus. Keine Plattengrenze im Ausschnitt: Die nächste PB2002-Grenze ist rund 460 km entfernt.

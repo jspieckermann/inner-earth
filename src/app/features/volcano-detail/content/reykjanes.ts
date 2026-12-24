@@ -1,3 +1,4 @@
+import { COMMON_SOURCES } from './common-sources';
 import { REYKJANES_IMAGE, REYKJANES_IMAGE_SOURCE } from './reykjanes-image';
 import { REYKJANES_MAP_GEO } from './reykjanes-map';
 import { crossSectionFromTemplate } from './cross-section-templates';
@@ -679,35 +680,7 @@ export const REYKJANES: VolcanoDetailContent = {
       url: 'https://safetravel.is/',
     },
     REYKJANES_IMAGE_SOURCE,
-    {
-      title: {
-        de: 'Kartengrundlage der Mini-Karte: Natural Earth',
-        en: 'Base map of the mini map: Natural Earth',
-      },
-      publisher: { de: 'Natural Earth', en: 'Natural Earth' },
-      url: 'https://www.naturalearthdata.com/',
-      role: 'map',
-      license: { de: 'gemeinfrei', en: 'public domain' },
-    },
-    {
-      title: {
-        de: 'Plattengrenzen der Mini-Karte: An updated digital model of plate boundaries',
-        en: 'Plate boundaries of the mini map: An updated digital model of plate boundaries',
-      },
-      publisher: {
-        de: 'Bird, P., Geochemistry Geophysics Geosystems 4 (3), 2003; Daten: Hugo Ahlenius, Nordpil',
-        en: 'Bird, P., Geochemistry Geophysics Geosystems 4 (3), 2003; data: Hugo Ahlenius, Nordpil',
-      },
-      url: 'https://github.com/fraxen/tectonicplates',
-      role: 'map',
-      license: { de: 'ODC-BY 1.0', en: 'ODC-BY 1.0' },
-      licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
-    },
-    {
-      title: { de: 'Querschnitt', en: 'Cross-section' },
-      publisher: { de: 'Eigene Illustration, Inside Earth', en: 'Own illustration, Inside Earth' },
-      role: 'illustration',
-    },
+    ...COMMON_SOURCES,
   ],
   lastChecked: '2026-12-18',
 };
