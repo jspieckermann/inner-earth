@@ -14,6 +14,7 @@ import {
   MapOverlay,
   MapRelief,
   ScreenOffset,
+  visibleGlobeRadius,
   WEBGL_SUPPORTED,
   WorldMapInstance,
 } from './map-factory';
@@ -47,6 +48,7 @@ class FakeMap implements WorldMapInstance {
   zoomEnd?: (zoom: number) => void;
   resize?: () => void;
   zooms: number[] = [];
+  minZooms: number[] = [];
   error?: () => void;
   load?: () => void;
   click?: () => void;
@@ -124,6 +126,13 @@ class FakeMap implements WorldMapInstance {
   setZoom(zoom: number) {
     this.zooms.push(zoom);
     this.view = { ...this.view, zoom };
+  }
+  /** Wie MapLibre: hebt eine kleinere Zoomstufe sofort an und meldet das als Zoomen. */
+  setMinZoom(zoom: number) {
+    this.minZooms.push(zoom);
+    if (this.view.zoom >= zoom) return;
+    this.view = { ...this.view, zoom };
+    this.zoomEnd?.(zoom);
   }
   onLoad(l: () => void) {
     if (this.loadImmediately) l();
@@ -251,6 +260,45 @@ describe('WorldMap', () => {
       Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
       Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight');
     }
+  });
+
+  it.each([
+    { name: 'desktop', width: 1280, height: 736, resized: 716, radius: 322 },
+    // Schmale Karte: Hier gilt die Untergrenze, der Globus erscheint so groß wie auf der Startzoomstufe.
+    { name: 'phone', width: 375, height: 700, resized: 680, radius: 195 },
+  ])('keeps the globe size when the map is resized at a pole ($name)', async ({ width, height, resized, radius }) => {
+    let current = height;
+    const widthSpy = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
+    const heightSpy = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => current);
+    onTestFinished(() => {
+      widthSpy.mockRestore();
+      heightSpy.mockRestore();
+    });
+    await render();
+    fake.view = { center: [12, 90], zoom: -1.08 };
+    current = resized;
+    fake.resize!();
+    expect(Math.abs(visibleGlobeRadius(fake.zooms.at(-1)!, resized, 90) - radius)).toBeLessThan(3);
+  });
+
+  it('limits zooming out to a third of the starting size and adapts the limit on resize', async () => {
+    const size = { width: 1280, height: 736 };
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => size.width);
+    const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => size.height);
+    onTestFinished(() => {
+      width.mockRestore();
+      height.mockRestore();
+    });
+    await render();
+    // Startgröße: 90 % von 736 px Höhe, also 331 px Radius.
+    expect(visibleGlobeRadius(fake.minZooms.at(-1)!, 736, 0)).toBeCloseTo(331.2 / 3, 0);
+
+    // Viel größere Karte: Die Grenze hebt die Zoomstufe an, trotzdem passt sich der Globus danach wieder ganz an.
+    fake.view = { center: [12, 25], zoom: 0.5 };
+    Object.assign(size, { width: 4000, height: 3000 });
+    fake.resize!();
+    expect(visibleGlobeRadius(fake.minZooms.at(-1)!, 3000, 0)).toBeCloseTo(1350 / 3, -1);
+    expect(visibleGlobeRadius(fake.zooms.at(-1)!, 3000, 25)).toBeCloseTo(1350, -1);
   });
 
   it('zooms via buttons, without animation when the system reduces motion', async () => {

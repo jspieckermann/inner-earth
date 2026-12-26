@@ -46,6 +46,7 @@ const mapMock = vi.hoisted(() => {
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
     setZoom: vi.fn(),
+    setMinZoom: vi.fn(),
     getCenter: () => ({ lng: 10, lat: 20 }),
     getZoom: () => 2.5,
     getBounds: () => ({ getWest: () => -10, getSouth: () => 30, getEast: () => 40, getNorth: () => 60 }),
@@ -308,6 +309,8 @@ describe('createMapLibreMap', () => {
     map.zoomOut(true);
     map.setZoom(2.3);
     expect(mapMock.instance.setZoom).toHaveBeenCalledWith(2.3);
+    map.setMinZoom(0.5);
+    expect(mapMock.instance.setMinZoom).toHaveBeenCalledWith(0.5);
     map.setLabel('Interactive world map');
     expect(mapMock.instance.zoomIn).toHaveBeenCalledWith({ animate: false });
     expect(mapMock.instance.zoomOut).toHaveBeenCalledWith({ animate: true });
@@ -476,6 +479,13 @@ describe('globe size', () => {
     expect(zoomForVisibleGlobe(300, 736, 25)).toBeGreaterThan(zoomForGlobeRadius(300, 25));
     expect(visibleGlobeRadius(zoomForVisibleGlobe(300, 736, 25), 736, 25)).toBeCloseTo(300);
     expect(visibleGlobeRadius(1.4, 0, 25)).toBe(0);
+  });
+
+  it.each([87, 90, -87, -90])('stops growing beyond the edge of the map data, like MapLibre (latitude %d)', (latitude) => {
+    expect(globeRadius(0, latitude)).toBeCloseTo(globeRadius(0, 85.051129));
+    expect(zoomForGlobeRadius(332, latitude)).toBeCloseTo(zoomForGlobeRadius(332, 85.051129));
+    // Gemessen beim Ziehen zum Pol bei 736 px Kartenhöhe: Die Kugel behält ihren sichtbaren Radius von 332 px.
+    expect(Math.round(visibleGlobeRadius(-1.0831248, 736, latitude))).toBe(332);
   });
 });
 

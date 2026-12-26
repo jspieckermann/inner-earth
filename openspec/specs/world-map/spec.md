@@ -14,7 +14,7 @@ Die Weltkarte SHALL den gesamten verfügbaren Bereich zwischen Kopfbereich und N
 - **THEN** füllt die Karte den Inhaltsbereich aus und zeigt Kontinente, Ozeane sowie Vulkane als Gruppen oder Marker
 
 ### Requirement: 3D-Globus
-Die Karte SHALL als 3D-Globus starten, der die ganze Erde im Überblick zeigt. Beim ersten Öffnen SHALL der Globus 90 % der kürzeren Seite der Karte füllen, aber nicht kleiner erscheinen als bei der bisherigen Startzoomstufe. Ändert sich die Größe der Karte (z. B. durch Ändern der Fenstergröße), SHALL der Globus sich erneut so anpassen, solange der Nutzer nicht selbst gezoomt hat. Danach SHALL eine Größenänderung seine Zoomstufe nicht verändern. Die Karte SHALL keinen Umschalter auf eine durchgehend flache Karte anbieten.
+Die Karte SHALL als 3D-Globus starten, der die ganze Erde im Überblick zeigt. Beim ersten Öffnen SHALL der Globus 90 % der kürzeren Seite der Karte füllen, aber nicht kleiner erscheinen als bei der bisherigen Startzoomstufe. Ändert sich die Größe der Karte (z. B. durch Ändern der Fenstergröße), SHALL der Globus sich erneut so anpassen, solange der Nutzer nicht selbst gezoomt hat, unabhängig davon, wohin er den Globus gedreht hat. Danach SHALL eine Größenänderung seine Zoomstufe nicht verändern, außer der Globus wäre sonst kleiner als die Mindestgröße. Beim Herauszoomen SHALL der Globus höchstens auf ein Drittel der Größe schrumpfen, die er beim ersten Öffnen auf einer Karte dieser Größe hat. Diese Mindestgröße SHALL überall auf dem Globus gelten, auch an den Polen. Die Karte SHALL keinen Umschalter auf eine durchgehend flache Karte anbieten.
 
 #### Scenario: Start mit Globus
 - **WHEN** der Nutzer die Weltkarte öffnet
@@ -31,6 +31,18 @@ Die Karte SHALL als 3D-Globus starten, der die ganze Erde im Überblick zeigt. B
 #### Scenario: Fenstergröße ändern nach eigenem Zoomen
 - **WHEN** der Nutzer hineingezoomt hat und danach das Fenster verkleinert
 - **THEN** bleibt seine Zoomstufe erhalten
+
+#### Scenario: Fenstergröße ändern am Pol
+- **WHEN** der Nutzer den Globus bis zu einem Pol dreht, ohne zu zoomen, und danach die Fenstergröße ändert
+- **THEN** passt sich der Globus an die neue Größe an und füllt wieder denselben Anteil der Karte
+
+#### Scenario: Ganz herauszoomen
+- **WHEN** der Nutzer so weit wie möglich herauszoomt
+- **THEN** ist der Globus noch ein Drittel so groß wie beim ersten Öffnen und wird nicht kleiner
+
+#### Scenario: Fenster vergrößern nach ganz Herauszoomen
+- **WHEN** der Nutzer ganz herausgezoomt hat und danach das Fenster vergrößert
+- **THEN** wächst der Globus auf die Mindestgröße der neuen Kartengröße
 
 ### Requirement: Fließender Übergang vom Globus zur flachen Darstellung
 Die Darstellung SHALL beim Hineinzoomen ab der Zoomstufe „Land / Gebiet“ fließend in eine flache Darstellung übergehen und beim Herauszoomen wieder zum Globus werden. Auf den Zoomstufen „Welt“ und „Kontinent / Region“ SHALL der Globus gezeigt werden.

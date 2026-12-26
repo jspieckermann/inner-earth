@@ -35,6 +35,8 @@ type MapStatus = 'loading' | 'ready' | 'error';
 
 /** So viel der kürzeren Kartenseite füllt der Globus beim ersten Öffnen. */
 const GLOBE_SHARE_OF_SHORTER_SIDE = 0.9;
+/** So klein darf der Globus beim Herauszoomen werden, gemessen an seiner Größe beim ersten Öffnen. */
+const MIN_GLOBE_SHARE_OF_START = 1 / 3;
 /** Ab dieser Breite (Tailwind `md`) steht die Vorschau-Karte rechts, darunter am unteren Rand. */
 const WIDE_LAYOUT_PX = 768;
 /** Breite der Vorschau-Karte rechts samt Abstand; der Vulkan erscheint in der Mitte der freien Fläche links davon. */
@@ -383,18 +385,32 @@ export class WorldMap {
     return { ...view, zoom: this.fittedZoom };
   }
 
-  /** Zoomstufe, bei der der Globus den festen Anteil der kürzeren Kartenseite füllt, mindestens die Startzoomstufe. */
+  /** Zoomstufe, bei der der Globus den festen Anteil der kürzeren Kartenseite füllt, mindestens aber so groß wie auf der Startzoomstufe erscheint. */
   private fitGlobeZoom(latitude: number): number {
     const { clientWidth, clientHeight } = this.container().nativeElement;
-    const radius = (Math.min(clientWidth, clientHeight) * GLOBE_SHARE_OF_SHORTER_SIDE) / 2;
-    if (radius <= 0) return INITIAL_VIEW.zoom;
-    return Math.max(INITIAL_VIEW.zoom, Math.round(zoomForVisibleGlobe(radius, clientHeight, latitude) * 100) / 100);
+    const share = (Math.min(clientWidth, clientHeight) * GLOBE_SHARE_OF_SHORTER_SIDE) / 2;
+    if (share <= 0) return INITIAL_VIEW.zoom;
+    // Die Untergrenze gilt für die sichtbare Größe: Dieselbe Zoomstufe zeigt den Globus zu den Polen hin viel größer.
+    const radius = Math.max(share, visibleGlobeRadius(INITIAL_VIEW.zoom, clientHeight, INITIAL_VIEW.center[1]));
+    return Math.round(zoomForVisibleGlobe(radius, clientHeight, latitude) * 100) / 100;
   }
 
-  /** Passt den Globus an eine neue Kartengröße an, solange der Nutzer nicht selbst gezoomt hat. */
+  /** Kleinste Zoomstufe (am Äquator), bei der der Globus noch den festen Anteil seiner Startgröße hat. */
+  private minGlobeZoom(): number {
+    const { clientHeight } = this.container().nativeElement;
+    const latitude = INITIAL_VIEW.center[1];
+    const startRadius = visibleGlobeRadius(this.fitGlobeZoom(latitude), clientHeight, latitude);
+    return startRadius > 0 ? zoomForVisibleGlobe(startRadius * MIN_GLOBE_SHARE_OF_START, clientHeight, 0) : 0;
+  }
+
+  /** Passt den Globus und die kleinste Zoomstufe an eine neue Kartengröße an; der Globus folgt nur, solange der Nutzer nicht selbst gezoomt hat. */
   private refitGlobe(): void {
     const map = this.map();
-    if (!map || this.fittedZoom === null) return;
+    if (!map) return;
+    // Vorher merken: Hebt die neue Grenze die Zoomstufe an, sieht das wie ein eigenes Zoomen des Nutzers aus.
+    const fitted = this.fittedZoom !== null;
+    map.setMinZoom(this.minGlobeZoom());
+    if (!fitted) return;
     this.fittedZoom = this.fitGlobeZoom(map.getView().center[1]);
     map.setZoom(this.fittedZoom);
     this.zoom.set(this.fittedZoom);
@@ -431,6 +447,7 @@ export class WorldMap {
         // Hat der Nutzer selbst gezoomt, bleibt seine Zoomstufe auch bei geänderter Fenstergröße.
         if (this.fittedZoom !== null && Math.abs(rounded - this.fittedZoom) > 0.01) this.fittedZoom = null;
       });
+      map.setMinZoom(this.minGlobeZoom());
       map.onResize(() => {
         this.refitGlobe();
         this.mapHeight = this.container().nativeElement.clientHeight;

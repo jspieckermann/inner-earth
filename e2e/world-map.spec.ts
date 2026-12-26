@@ -82,6 +82,25 @@ test.describe('Weltkarte', () => {
     await expect.poll(async () => Number(await map(page).getAttribute('data-zoom'))).toBeLessThan(zoomed);
   });
 
+  test('Globus bleibt beim Herauszoomen und am Pol in erkennbarer Größe', async ({ page }) => {
+    await openMap(page, { allVolcanoes: false });
+    const width = async () => (await glow(page).boundingBox())!.width;
+    const start = await width();
+    const box = (await mapCanvas(page).boundingBox())!;
+    const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.mouse.move(center.x, center.y);
+    await expect(async () => {
+      await page.mouse.wheel(0, 1000);
+      expect(await width()).toBeLessThan(start * 0.35);
+    }).toPass({ timeout: 15_000 });
+    await page.mouse.wheel(0, 2000);
+    // Bis über den Pol hinaus gezogen
+    await page.mouse.down();
+    await page.mouse.move(center.x, center.y + 250, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(async () => Math.abs((await width()) / start - 1 / 3)).toBeLessThan(0.02);
+  });
+
   test('ist per Tastatur bedienbar', async ({ page }) => {
     await openMap(page, { allVolcanoes: false });
     const canvas = mapCanvas(page);

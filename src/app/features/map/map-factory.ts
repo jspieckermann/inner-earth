@@ -17,17 +17,28 @@ export type ScreenOffset = readonly [number, number];
 /** Höchstens so weit (Anteil des Globusradius) rückt ein Punkt aus der Mitte, damit er nicht an den Rand der Kugel kippt. */
 const MAX_OFFSET_SHARE = 0.6;
 
+/** Nördlichste und südlichste Breite der Kartendaten (Web-Mercator); darüber hinaus wächst der Globus bei MapLibre nicht weiter. */
+const MAX_SCALED_LATITUDE = 85.051129;
+
+/**
+ * Maßstab des Globus an der Breite der Kartenmitte, begrenzt wie bei MapLibre. Ohne die Grenze ginge er am Pol gegen 0
+ * und der Radius gegen unendlich.
+ */
+function scaleAtLatitude(latitude: number): number {
+  return Math.cos((Math.min(Math.abs(latitude), MAX_SCALED_LATITUDE) * Math.PI) / 180);
+}
+
 /**
  * Radius des Globus in Pixeln wie bei MapLibre: Weltgröße (512 px · 2^Zoom) / 2π, zu den Polen hin vergrößert,
  * damit die Kartenmitte im Globus und in der flachen Karte gleich groß erscheint.
  */
 export function globeRadius(zoom: number, latitude: number): number {
-  return (512 * 2 ** zoom) / (2 * Math.PI) / Math.cos((latitude * Math.PI) / 180);
+  return (512 * 2 ** zoom) / (2 * Math.PI) / scaleAtLatitude(latitude);
 }
 
 /** Umkehrung von `globeRadius`: die Zoomstufe, bei der der Globus den gewünschten Radius hat. */
 export function zoomForGlobeRadius(radius: number, latitude: number): number {
-  return Math.log2((radius * 2 * Math.PI * Math.cos((latitude * Math.PI) / 180)) / 512);
+  return Math.log2((radius * 2 * Math.PI * scaleAtLatitude(latitude)) / 512);
 }
 
 /** Abstand der Kamera zur Kartenmitte je Pixel Kartenhöhe bei MapLibres Standard-Blickwinkel (0,5 / tan(36,87° / 2)). */
@@ -123,6 +134,11 @@ export interface WorldMapInstance {
   zoomOut(animate: boolean): void;
   /** Setzt die Zoomstufe ohne Animation. */
   setZoom(zoom: number): void;
+  /**
+   * Begrenzt das Herauszoomen; liegt die Karte darunter, zoomt sie sofort heran. Der Wert gilt am Äquator: Zu den Polen hin
+   * passt MapLibre ihn an, sodass der Globus überall gleich klein werden darf.
+   */
+  setMinZoom(zoom: number): void;
   getView(): MapView;
   setLabel(label: string): void;
   onZoomEnd(listener: (zoom: number) => void): void;
@@ -217,6 +233,7 @@ export const createMapLibreMap: MapFactory = async (options) => {
     zoomIn: (animate) => map.zoomIn({ animate }),
     zoomOut: (animate) => map.zoomOut({ animate }),
     setZoom: (zoom) => map.setZoom(zoom),
+    setMinZoom: (zoom) => map.setMinZoom(zoom),
     getView: () => {
       const { lng, lat } = map.getCenter();
       return { center: [lng, lat], zoom: map.getZoom() };
