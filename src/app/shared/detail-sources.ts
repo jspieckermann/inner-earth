@@ -1,9 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { I18nService } from '../../core/i18n/i18n.service';
-import { LocalizePipe } from '../../core/i18n/localize.pipe';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { formatDate } from '../../core/volcanoes/volcano-format';
-import { DetailSource } from './content/volcano-detail-content';
+import { I18nService } from '../core/i18n/i18n.service';
+import { LocalizePipe } from '../core/i18n/localize.pipe';
+import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { formatDate } from '../core/volcanoes/volcano-format';
+import { DetailSource } from './editorial-content';
 
 /**
  * Abschnitt „Quellen“ zum Aufklappen, zu Beginn zugeklappt. Die Zusammenfassung trägt die Abschnittsüberschrift, die

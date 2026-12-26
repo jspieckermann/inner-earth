@@ -14,8 +14,7 @@ export const routes: Routes = [
   {
     path: 'knowledge',
     title: 'nav.knowledge' satisfies TranslationKey,
-    loadComponent: placeholder,
-    data: { headingKey: 'nav.knowledge' satisfies TranslationKey },
+    loadChildren: () => import('./features/knowledge/knowledge.routes').then((m) => m.KNOWLEDGE_ROUTES),
   },
   {
     path: 'discover',

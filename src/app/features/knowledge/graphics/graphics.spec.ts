@@ -1,0 +1,104 @@
+import { Type } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { EarthHeatGraphic } from './earth-heat-graphic';
+import { EARTH_CENTER, EARTH_LAYERS, EARTH_RADIUS, WEDGE } from './earth-layers';
+import { EarthLayersGraphic } from './earth-layers-graphic';
+import { MagmaLavaGraphic } from './magma-lava-graphic';
+
+async function render<T>(component: Type<T>) {
+  const fixture = TestBed.createComponent(component);
+  await fixture.whenStable();
+  const switchToEnglish = () => {
+    TestBed.inject(I18nService).setLanguage('en');
+    return fixture.whenStable();
+  };
+  return { fixture, el: fixture.nativeElement as HTMLElement, switchToEnglish };
+}
+
+const names = (el: Element) =>
+  [...el.querySelectorAll('svg[role="img"], img:not([alt=""])')].map((image) => image.getAttribute('aria-label') ?? image.getAttribute('alt'));
+
+describe('chapter graphics', () => {
+  beforeEach(() => localStorage.clear());
+
+  describe('EarthLayersGraphic', () => {
+    const pressed = (el: Element) => el.querySelector('button[aria-pressed="true"]')?.getAttribute('data-part');
+
+    it('preselects the crust and says that it is not to scale', async () => {
+      const { el, switchToEnglish } = await render(EarthLayersGraphic);
+      expect(pressed(el)).toBe('crust');
+      expect(el.querySelector('[aria-live="polite"]')?.textContent).toContain('Auf ihr leben wir');
+      expect(el.textContent).toContain('Die Kruste ist hier viel dicker gezeichnet');
+      expect(names(el)[0]).toContain('Schnittbild der Erde');
+
+      await switchToEnglish();
+      expect(names(el)[0]).toContain('Cutaway of the Earth');
+      expect([...el.querySelectorAll('button')].map((b) => b.textContent?.replace(/\d/g, '').trim())).toEqual([
+        'Crust',
+        'Mantle',
+        'Outer core',
+        'Inner core',
+      ]);
+    });
+
+    it('selects a layer by button and by clicking the picture, with depth, temperature and state', async () => {
+      const { fixture, el } = await render(EarthLayersGraphic);
+      const path = (id: string) => el.querySelector(`path[data-layer="${id}"]`)!;
+      const highlight = () => el.querySelector('[data-highlight]')?.getAttribute('d');
+      expect(highlight()).toBe(path('crust').getAttribute('d'));
+
+      (el.querySelector('button[data-part="outer-core"]') as HTMLButtonElement).click();
+      await fixture.whenStable();
+      expect(highlight()).toBe(path('outer-core').getAttribute('d'));
+      expect([...el.querySelectorAll('[aria-live="polite"] dd')].map((dd) => dd.textContent)).toEqual([
+        'in etwa 2.900 bis 5.150 km Tiefe',
+        'etwa 4.000 bis 5.000 °C',
+        'flüssig',
+      ]);
+
+      path('inner-core').dispatchEvent(new MouseEvent('click'));
+      await fixture.whenStable();
+      expect(pressed(el)).toBe('inner-core');
+      expect(highlight()).toBe(path('inner-core').getAttribute('d'));
+    });
+
+    it('points number 1 at the crust', async () => {
+      const { el } = await render(EarthLayersGraphic);
+      const tip = el.querySelector('[data-pointer] circle')!;
+      const x = (Number(tip.getAttribute('cx')) - EARTH_CENTER.x) / WEDGE.right;
+      const y = Number(tip.getAttribute('cy')) - EARTH_CENTER.y;
+      const [crust] = EARTH_LAYERS;
+      expect(Math.hypot(x, y)).toBeGreaterThan(crust.innerRadius);
+      expect(Math.hypot(x, y)).toBeLessThan(crust.outerRadius);
+    });
+
+    it('draws the layers without gaps and the core to scale', () => {
+      EARTH_LAYERS.slice(1).forEach((layer, i) => expect(layer.outerRadius).toBe(EARTH_LAYERS[i].innerRadius));
+      const km = (radius: number) => (radius / EARTH_RADIUS) * 6371;
+      expect(Math.abs(km(EARTH_LAYERS[2].outerRadius) - 3480)).toBeLessThan(40);
+      expect(Math.abs(km(EARTH_LAYERS[3].outerRadius) - 1220)).toBeLessThan(40);
+    });
+  });
+
+  it('EarthHeatGraphic names both heat sources in both languages', async () => {
+    const { el, switchToEnglish } = await render(EarthHeatGraphic);
+    expect(names(el)).toHaveLength(2);
+    expect(el.textContent).toContain('Restwärme');
+    expect(el.textContent).toContain('Radioaktiver Zerfall');
+    await switchToEnglish();
+    expect(names(el)[1]).toContain('atoms in the rock decay');
+    expect(el.textContent).toContain('Heat left over');
+  });
+
+  it('MagmaLavaGraphic labels magma, lava and the surface in both languages', async () => {
+    const { el, switchToEnglish } = await render(MagmaLavaGraphic);
+    const labels = () => [...el.querySelectorAll('text')].map((t) => t.textContent?.trim());
+    expect(names(el)[0]).toContain('heißt es Lava');
+    expect(el.textContent).toContain('Nicht maßstäblich');
+    expect(labels()).toEqual(['Lava', 'Magma', 'Oberfläche', 'Magmakammer', 'Mantel, meist fest']);
+    await switchToEnglish();
+    expect(names(el)[0]).toContain('it is called lava');
+    expect(labels()).toContain('Surface');
+  });
+});

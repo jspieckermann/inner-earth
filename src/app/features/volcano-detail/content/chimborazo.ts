@@ -356,6 +356,7 @@ export const CHIMBORAZO: VolcanoDetailContent = {
         en: 'The Earth spins. This pushes it out slightly at the equator, so it is thicker there than between the poles. A mountain near the equator therefore stands farther from the Earth’s centre than an equally high mountain farther north.',
       },
       topic: { de: 'Aufbau der Erde', en: 'Structure of the Earth' },
+      articlePath: '/knowledge/inside-the-earth',
     },
     {
       section: 'formation',

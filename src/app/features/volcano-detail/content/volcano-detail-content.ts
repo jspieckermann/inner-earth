@@ -1,5 +1,8 @@
 import type { TranslationKey } from '../../../core/i18n/de';
 import type { Localized } from '../../../core/volcanoes/volcano';
+import type { DetailImage, DetailSource } from '../../../shared/editorial-content';
+
+export type { DetailImage, DetailSource, DetailSourceRole } from '../../../shared/editorial-content';
 
 /** Kennungen der Abschnitte einer Detailseite; zugleich die sprachunabhängigen IDs (`#profile` …). */
 export type DetailSectionId =
@@ -34,17 +37,6 @@ export const DETAIL_SECTIONS: readonly DetailSection[] = [
   { id: 'facts', headingKey: 'detail.section.facts' },
   { id: 'sources', headingKey: 'detail.section.sources' },
 ];
-
-/** Kopfbild in zwei Breiten unter `public/<basePath>-800.webp` und `-1600.webp`. */
-export interface DetailImage {
-  readonly basePath: string;
-  /** Seitenverhältnis der Bilddateien. */
-  readonly width: number;
-  readonly height: number;
-  readonly alt: Localized;
-  /** Kurzer Bildnachweis unter dem Bild, z. B. „NASA Earth Observatory, gemeinfrei“. */
-  readonly credit: Localized;
-}
 
 export interface DetailCard {
   readonly title: Localized;
@@ -164,22 +156,6 @@ export interface KnowledgeBridgeContent {
   readonly topic: Localized;
   /** Adresse des Grundlagenartikels; fehlt, solange es ihn nicht gibt (dann ohne Link). */
   readonly articlePath?: string;
-}
-
-/**
- * Rolle einer Quelle: übernommene Inhalte (Kopfbild, Kartendaten) brauchen eine Lizenz; Vulkandaten, Kopfbild und
- * Kartengrundlage sind Pflicht; eine eigene Illustration braucht keinen Link. Fachliteratur hat keine Rolle.
- */
-export type DetailSourceRole = 'volcano-data' | 'image' | 'map' | 'illustration';
-
-export interface DetailSource {
-  readonly title: Localized;
-  readonly publisher: Localized;
-  readonly url?: string;
-  readonly license?: Localized;
-  /** Link zum Lizenztext, z. B. bei CC-Lizenzen (Pflicht der Namensnennung). */
-  readonly licenseUrl?: string;
-  readonly role?: DetailSourceRole;
 }
 
 /** Redaktioneller Inhalt einer Detailseite. Stammdaten (Name, Land, Höhe …) kommen aus dem Vulkankatalog. */

@@ -68,6 +68,12 @@ describe('VolcanoDetailPage', () => {
     expect(pageName.name()).toBeUndefined();
   });
 
+  it('links the bridge at Chimborazo to the chapter about the inside of the Earth', async () => {
+    const { el } = await open('chimborazo');
+    const link = el.querySelector('app-knowledge-bridge a[href="/knowledge/inside-the-earth"]');
+    expect(link?.textContent).toBe('Thema: Aufbau der Erde');
+  });
+
   it('shows the placeholder for volcanoes without a finished page', async () => {
     const pageName = TestBed.inject(PageNameService);
     const { el } = await open('shasta');

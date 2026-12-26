@@ -5,6 +5,7 @@ import { marker, openMap, openOptions, showAllSwitch } from './support/map';
 const PAGES = [
   '/map',
   '/knowledge',
+  '/knowledge/inside-the-earth',
   '/discover',
   '/settings',
   // Fertige Detailseiten prüft der datengetriebene Test in volcano-detail.spec.ts.
@@ -18,6 +19,10 @@ test.describe('Barrierefreiheit (axe, WCAG 2.1 A/AA)', () => {
     test(`${url} hat keine Verstöße`, { tag: '@layout' }, async ({ page }) => {
       await page.goto(url);
       await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+      // Der Inhalt eines Kapitels wird nachgeladen; die Quellen stehen am Ende.
+      if (url === '/knowledge/inside-the-earth') {
+        await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
+      }
       if (url === '/map') {
         await expect(page.locator('app-world-map')).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
       }

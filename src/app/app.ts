@@ -1,10 +1,15 @@
 import { Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter, skip } from 'rxjs';
+import { filter, pairwise } from 'rxjs';
 import { TranslatePipe } from './core/i18n/translate.pipe';
 import { ReducedMotionService } from './core/motion/reduced-motion.service';
 import { AppHeader } from './layout/app-header';
 import { MainNav } from './layout/main-nav';
+
+/** Adresse ohne Parameter und Fragment. */
+function pathOf(event: NavigationEnd): string {
+  return event.urlAfterRedirects.split(/[?#]/)[0];
+}
 
 /** App-Shell: Sprunglink, Kopfbereich, Hauptinhalt und – auf dem Smartphone – Navigation am unteren Rand. */
 @Component({
@@ -32,18 +37,28 @@ export class App {
     // Früh laden, damit die Systemeinstellung „Bewegung reduzieren“ sofort wirkt.
     inject(ReducedMotionService);
 
-    const subscription = inject(Router)
-      .events.pipe(
+    const router = inject(Router);
+    const subscription = router.events
+      .pipe(
         filter((event) => event instanceof NavigationEnd),
-        skip(1), // Erstladen: Fokus bleibt am Dokumentanfang (Sprunglink zuerst).
+        pairwise(), // Erstladen: Fokus bleibt am Dokumentanfang (Sprunglink zuerst).
       )
-      .subscribe(() => this.focusMain());
+      .subscribe(([previous, current]) => {
+        this.focusMain();
+        const isBackOrForward = router.currentNavigation()?.trigger === 'popstate';
+        if (!isBackOrForward && pathOf(previous) !== pathOf(current)) this.scrollToTop();
+      });
     inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
   }
 
   protected skipToContent(event: Event): void {
     event.preventDefault();
     this.focusMain();
+  }
+
+  /** Der Hauptinhalt scrollt in sich, nicht das Fenster; der Router setzt seine Position daher nicht zurück. */
+  private scrollToTop(): void {
+    this.main().nativeElement.scrollTop = 0;
   }
 
   private focusMain(): void {

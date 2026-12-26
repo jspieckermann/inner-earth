@@ -34,8 +34,9 @@ test.describe('App-Shell', () => {
   });
 
   test('Platzhalter zeigen den Bereich und den Hinweis', async ({ page }) => {
-    await page.goto('/knowledge');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vulkanwissen');
+    await page.goto('/discover');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entdecken & Spielen');
+    await expect(nav(page).getByRole('link', { name: 'Entdecken & Spielen' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByText('Dieser Bereich entsteht gerade.')).toBeVisible();
   });
 

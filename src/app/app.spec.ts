@@ -1,8 +1,10 @@
+import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter, Router, TitleStrategy, withComponentInputBinding } from '@angular/router';
+import { NavigationEnd, provideRouter, Router, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { filter, firstValueFrom } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
 import { I18nTitleStrategy } from './core/i18n-title-strategy';
@@ -75,6 +77,29 @@ describe('App shell', () => {
     el.remove();
   });
 
+  it('starts a new page at the top, but keeps the position for fragments and the browser’s back button', async () => {
+    const fixture = TestBed.createComponent(App);
+    const main = (fixture.nativeElement as HTMLElement).querySelector('main')!;
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/a');
+    await fixture.whenStable();
+
+    main.scrollTop = 300;
+    await router.navigateByUrl('/a#part');
+    expect(main.scrollTop).toBe(300);
+
+    await router.navigateByUrl('/b');
+    expect(main.scrollTop).toBe(0);
+
+    main.scrollTop = 200;
+    router.setUpLocationChangeListener();
+    const back = firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+    TestBed.inject(Location).back();
+    await back;
+    expect(router.url).toBe('/a#part');
+    expect(main.scrollTop).toBe(200);
+  });
+
   it('sets the page title in the active language and follows a language change', async () => {
     const fixture = TestBed.createComponent(App);
     const title = TestBed.inject(Title);
@@ -135,6 +160,7 @@ describe('Routes', () => {
 
   it.each([
     ['/knowledge', 'Vulkanwissen'],
+    ['/knowledge/inside-the-earth', 'Die Erde von innen'],
     ['/discover', 'Entdecken & Spielen'],
     ['/settings', 'Einstellungen'],
     ['/volcano/shasta', 'Vulkan-Detailseite'],

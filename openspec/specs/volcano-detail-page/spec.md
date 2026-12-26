@@ -81,11 +81,15 @@ Der Abschnitt „Ausbruchsgeschichte“ SHALL eine Zeitleiste der wichtigsten Au
 - **THEN** beginnt die Zeitleiste mit der minoischen Eruption, angegeben mit „c.“ und „BCE“, und endet mit dem Ausbruch von 1950
 
 ### Requirement: Wissens-Brücken
-Eine Detailseite SHALL mindestens zwei Wissens-Brücken enthalten. Das sind hervorgehobene Kästen „Mehr verstehen“ (englisch: „Learn more“), die einen allgemeinen Begriff am konkreten Vulkan erklären und das zugehörige Grundlagenthema nennen. Solange das Thema im Bereich Vulkanwissen noch nicht als Artikel vorliegt, SHALL die Brücke keinen Link enthalten.
+Eine Detailseite SHALL mindestens zwei Wissens-Brücken enthalten. Das sind hervorgehobene Kästen „Mehr verstehen“ (englisch: „Learn more“), die einen allgemeinen Begriff am konkreten Vulkan erklären und das zugehörige Grundlagenthema nennen. Liegt das Thema im Bereich Vulkanwissen als Kapitel vor, SHALL die Brücke dorthin verlinken. Solange das Thema noch nicht vorliegt, SHALL die Brücke keinen Link enthalten.
 
 #### Scenario: Brücke Caldera
 - **WHEN** der Nutzer die Detailseite von Santorin liest
 - **THEN** findet er einen Kasten „Mehr verstehen“, der am Beispiel Santorin erklärt, was eine Caldera ist, und das Thema „Vulkantypen“ nennt
+
+#### Scenario: Brücke mit fertigem Kapitel
+- **WHEN** der Nutzer auf der Detailseite des Chimborazo in der Brücke zum Äquator das Thema „Aufbau der Erde“ wählt
+- **THEN** öffnet sich das Kapitel „Die Erde von innen“, das auch erklärt, warum die Erde am Äquator dicker ist
 
 ### Requirement: Abschnitt „Heute“
 Der Abschnitt „Heute“ SHALL Überwachung, jüngere Aktivität und Gefahren beschreiben. Er SHALL ein Stand-Datum im Datumsformat der aktuellen Sprache nennen und einen Link zur zuständigen Überwachungsstelle bieten. Er SHALL keine Live-Daten oder Warnstufen anzeigen und darauf hinweisen, dass aktuelle Warnungen bei der Überwachungsstelle bzw. den Behörden zu finden sind.
