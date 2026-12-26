@@ -17,12 +17,12 @@ import sharp from 'sharp';
 import { DETAIL_MAPS } from './detail-maps.config.mjs';
 import { GRAPHICS, imageFile, mapHash, updateLock } from './lib/detail-graphics.mjs';
 import { landPath, projection } from './lib/detail-map.mjs';
-import { bilinear, fillLake, lakeMask, mercator, seaMask, shade, TILE, tilesFor, tileZoom, upsampleQuarter } from './lib/map-relief.mjs';
+import { loadElevationTile } from './lib/elevation-tiles.mjs';
+import { bilinear, fillLake, lakeMask, mercator, seaMask, shade, TILE, tilesFor, tileZoom } from './lib/map-relief.mjs';
+import { naturalEarth } from './lib/natural-earth.mjs';
 
-const CACHE = 'tmp/elevation-tiles';
 /** Gekachelte Kopie des Satellitenbilds: Ausschnitte lassen sich lesen, ohne jedes Mal das ganze Bild zu entpacken. */
 const COLOR_CACHE = 'tmp/satellite-colors.tif';
-const TILES_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 /** Einzelquellen, die der Eintrag der Höhendaten in `COMMON_SOURCES` nennt. */
 const CREDITED = ['srtm', 'gmted', 'etopo1', 'eudem'];
 const WIDTHS = GRAPHICS.map.widths;
@@ -38,26 +38,6 @@ const maps = positionals.length ? DETAIL_MAPS.filter((map) => positionals.includ
 const { width: colorWidth, height: colorHeight } = await sharp(values.color, { limitInputPixels: false }).metadata();
 if (colorWidth !== colorHeight * 2 || colorWidth < 21600) throw new Error('--color braucht eine Plattkarte 2:1 mit mindestens 21600 px Breite.');
 
-/** Ab dieser Zoomstufe zeigen die Kacheln direkt an der Datumsgrenze verschobenes Gelände (Stand Dezember 2026). */
-const BROKEN_EDGE_ZOOM = 8;
-
-async function loadTile(zoom, { x, y }) {
-  if (zoom >= BROKEN_EDGE_ZOOM && (x === 0 || x === 2 ** zoom - 1)) {
-    return upsampleQuarter(await loadTile(zoom - 1, { x: x >> 1, y: y >> 1 }), x & 1, y & 1);
-  }
-  const file = `${CACHE}/${zoom}-${x}-${y}.png`;
-  if (!existsSync(file)) {
-    const response = await fetch(`${TILES_URL}/${zoom}/${x}/${y}.png`, { signal: AbortSignal.timeout(30_000) });
-    if (!response.ok) throw new Error(`Höhenkachel ${zoom}/${x}/${y}: HTTP ${response.status}`);
-    const sources = (response.headers.get('x-amz-meta-x-imagery-sources') ?? '').split(',').map((s) => s.trim().split('/')[0]);
-    const uncredited = sources.filter((source) => !CREDITED.includes(source));
-    if (uncredited.length > 0) throw new Error(`Höhenkachel ${zoom}/${x}/${y}: Quelle nicht genannt (${uncredited.join(', ') || 'keine Angabe'})`);
-    await writeFile(file, Buffer.from(await response.arrayBuffer()));
-  }
-  const data = await sharp(file).removeAlpha().raw().toBuffer();
-  return Float32Array.from({ length: TILE * TILE }, (_, i) => data[i * 3] * 256 + data[i * 3 + 1] + data[i * 3 + 2] / 256 - 32768);
-}
-
 /** Höhen im Bildraster mit einem Punkt Rand auf jeder Seite. */
 async function elevations(map, width, height) {
   const zoom = tileZoom(map, width);
@@ -66,7 +46,7 @@ async function elevations(map, width, height) {
   const queue = [...list];
   await Promise.all(
     Array.from({ length: 6 }, async () => {
-      for (let tile = queue.shift(); tile; tile = queue.shift()) tiles.set(`${tile.x},${tile.y}`, await loadTile(zoom, tile));
+      for (let tile = queue.shift(); tile; tile = queue.shift()) tiles.set(`${tile.x},${tile.y}`, await loadElevationTile(zoom, tile, CREDITED));
     }),
   );
   const at = (x, y) => tiles.get(`${Math.floor(x / TILE)},${Math.floor(y / TILE)}`)[(y % TILE) * TILE + (x % TILE)];
@@ -115,18 +95,6 @@ async function colors(map, width, height) {
     }
   }
   return out;
-}
-
-/** Datensatz von Natural Earth im Maßstab 1:10 Mio. (gemeinfrei), einmal geladen und dann aus dem Zwischenordner. */
-async function naturalEarth(name) {
-  const file = `tmp/natural-earth/${name}.geojson`;
-  if (!existsSync(file)) {
-    const response = await fetch(`https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/${name}.geojson`);
-    if (!response.ok) throw new Error(`Natural Earth ${name}: HTTP ${response.status}`);
-    await mkdir('tmp/natural-earth', { recursive: true });
-    await writeFile(file, Buffer.from(await response.arrayBuffer()));
-  }
-  return JSON.parse(await readFile(file, 'utf8'));
 }
 
 /** Je Bildpunkt, ob er in einer der Flächen (GeoJSON) liegt. */
@@ -197,7 +165,7 @@ async function render(map, { land, detailedLand, shelves, lakes }) {
   console.log(`${map.id}: ${sizes.join(' / ')} kB`);
 }
 
-await mkdir(CACHE, { recursive: true });
+await mkdir('tmp', { recursive: true });
 await prepareColors();
 const [land, detailedLand, shelves, ...lakeSets] = await Promise.all([
   readFile('public/data/land.geojson', 'utf8').then(JSON.parse),

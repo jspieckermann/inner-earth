@@ -1,9 +1,34 @@
 # Kartengrundlage
 
-`land.geojson` und `country-borders.geojson` stammen aus **Natural Earth** (Maßstab 1:50m),
+`land.geojson` und `country-borders.geojson` stammen aus **Natural Earth** (Maßstab 1:50 Mio.),
 https://www.naturalearthdata.com/ – gemeinfrei (Public Domain).
 
 Erzeugt mit `node scripts/prepare-map-data.mjs` (Koordinaten auf 2 Nachkommastellen gerundet).
+
+# Relief der Weltkugel (`globe/`)
+
+Bildkacheln `globe/<z>/<x>/<y>.webp` (Web Mercator, 512 px, Zoom 0–5): schattiertes Relief von Land und Meeresboden in
+natürlichen Farben. Quellen:
+
+- **ETOPO1** (Höhen und Meerestiefen): NOAA National Centers for Environmental Information; Amante, C. und B. W. Eakins
+  (2009), https://doi.org/10.7289/V5C8276M – in den USA nicht urheberrechtlich geschützt.
+- **GMTED2010** (Höhen an Land): _GMTED2010 data courtesy of the U.S. Geological Survey_,
+  https://www.usgs.gov/coastal-changes-and-impacts/gmted2010 – gemeinfrei (Public Domain).
+- **NASA Blue Marble (2002)** (Farben): NASA Goddard Space Flight Center, Bild von Reto Stöckli, Bearbeitung von Robert
+  Simmon, https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg – in den USA gemeinfrei (Public Domain).
+- **Natural Earth** (Küsten, kleine Inseln, Seen, Gletscher, Schelfeis), https://www.naturalearthdata.com/ – gemeinfrei (Public
+  Domain).
+
+ETOPO1 und GMTED2010 stammen aus den **Terrain Tiles** auf AWS (https://registry.opendata.aws/terrain-tiles/,
+[Lizenzhinweise](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)). Das Skript bricht ab, wenn eine
+Kachel eine andere Einzelquelle enthält.
+
+**Änderungen durch Inside Earth:** neu projiziert, schattiert, überhöht und eingefärbt; Farben angepasst und abgedunkelt;
+Wolkenreste ersetzt; Pole, Eisflächen und arktische Küsten angepasst; das Kaspische Meer als glatte Fläche, das
+ausgetrocknete Ostbecken des Aralsees als Wüste. Nicht zur Navigation geeignet.
+
+Erzeugt mit `node scripts/render-globe-tiles.mjs --color <Datei>`; `npm run test:scripts` meldet fehlende und veraltete
+Kacheln.
 
 # Vulkandaten (`volcanoes.json`)
 

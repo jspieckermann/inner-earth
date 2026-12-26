@@ -75,6 +75,10 @@ export function sizeStep(count: number): number {
     }
     .cluster.has-active {
       border-color: var(--color-ember-600);
+      /* Dunkle Einfassung: Auf hellem Land hätte der rote Ring allein zu wenig Kontrast (gegen sie ≈ 4,1:1). */
+      box-shadow:
+        0 0 0 1.5px var(--color-basalt-950),
+        inset 0 0 0 1.5px var(--color-basalt-950);
     }
     .disc {
       display: flex;

@@ -26,13 +26,21 @@ export const DE = {
   'settings.motto': 'Erst staunen, dann verstehen.',
   'settings.sources': 'Quellen',
   'settings.newTab': 'öffnet in neuem Tab',
-  'settings.naturalEarth': 'Kartengrundlage (Landflächen und Ländergrenzen), gemeinfrei (Public Domain)',
+  'settings.naturalEarth':
+    'Kartengrundlage (Landflächen, Küsten, Ländergrenzen, Seen, Gletscher und Schelfeis), gemeinfrei (Public Domain)',
+  'settings.elevation':
+    'Höhen- und Tiefendaten des Reliefs. ETOPO1: NOAA National Centers for Environmental Information, in den USA nicht urheberrechtlich geschützt. GMTED2010 data courtesy of the U.S. Geological Survey, gemeinfrei (Public Domain). Von Inside Earth bearbeitet: neu projiziert, schattiert, überhöht und eingefärbt, Pole und Eisflächen angepasst, das Kaspische Meer als glatte Fläche dargestellt. Nicht zur Navigation geeignet.',
+  'settings.blueMarble':
+    'Satellitenfarben des Reliefs: NASA Goddard Space Flight Center, Bild von Reto Stöckli, Bearbeitung von Robert Simmon. In den USA gemeinfrei (Public Domain). Von Inside Earth bearbeitet: neu projiziert, Farben angepasst und abgedunkelt, mit Relief überlagert, Wolkenreste ersetzt.',
+  'settings.etopo1': 'ETOPO1 (Amante & Eakins, 2009)',
+  'settings.gmted': 'GMTED2010 (USGS)',
+  'settings.terms': 'Nutzungsbedingungen',
+  'settings.licenceNotes': 'Lizenzhinweise',
   'settings.maplibre': 'Kartensoftware für den Globus, Lizenz BSD-3-Clause',
   'settings.gvp':
     'Vulkanliste (Name, Land, Lage, Höhe, Haupttyp, letzter bekannter Ausbruch) aus der Datenbank „Volcanoes of the World“, Version {version}, Datenstand {dataDate}. Von Inside Earth bearbeitet: Ländernamen übersetzt, Vulkantypen zu Gruppen zusammengefasst, Aktivitätsstatus aus dem letzten Ausbruch abgeleitet. Nichtkommerzielle Nutzung mit Quellenangabe nach den Nutzungsbedingungen der Smithsonian Institution.',
   'settings.gvpCitation':
     'Zitierweise: Global Volcanism Program, {year}. [Database] Volcanoes of the World (v. {version}; {citationDate}). Distributed by Smithsonian Institution, compiled by Venzke, E.',
-  'settings.gvpTerms': 'Nutzungsbedingungen',
   'settings.plates':
     'Plattengrenzen nach dem Modell PB2002 von Peter Bird: Bird, P. (2003), An updated digital model of plate boundaries, Geochemistry, Geophysics, Geosystems 4(3), 1027. Enthält Daten aus der Sammlung „World tectonic plates and boundaries“ von Hugo Ahlenius, Nordpil (GeoJSON-Fassung von csterling), bereitgestellt unter der Open Data Commons Attribution License 1.0 (ODC-BY 1.0). Von Inside Earth bearbeitet: Linien vereinfacht, Koordinaten gerundet, übrige Merkmale entfernt. Die bearbeitete Datei steht ebenfalls unter ODC-BY 1.0. Verlauf des Pazifischen Feuerrings und Lage der Plattennamen: eigene, vereinfachte Darstellung von Inside Earth.',
   'settings.platesLicense': 'Lizenz ODC-BY 1.0',

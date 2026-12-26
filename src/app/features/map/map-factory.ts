@@ -4,6 +4,7 @@ import type {
   CircleLayerSpecification,
   LayerSpecification,
   LineLayerSpecification,
+  RasterSourceSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
 import type { MapView } from './map-state.service';
@@ -32,8 +33,15 @@ export function zoomForGlobeRadius(radius: number, latitude: number): number {
 /** Abstand der Kamera zur Kartenmitte je Pixel Kartenhöhe bei MapLibres Standard-Blickwinkel (0,5 / tan(36,87° / 2)). */
 const CAMERA_DISTANCE_PER_HEIGHT = 1.5;
 
+/** Radius, mit dem der Globus auf dem Bildschirm erscheint: durch die Perspektive kleiner als `globeRadius`. */
+export function visibleGlobeRadius(zoom: number, mapHeight: number, latitude: number): number {
+  const r = globeRadius(zoom, latitude);
+  const d = mapHeight * CAMERA_DISTANCE_PER_HEIGHT;
+  return d > 0 ? (d * r) / Math.sqrt(d * d + 2 * d * r) : 0;
+}
+
 /**
- * Zoomstufe, bei der der Globus auf dem Bildschirm den gewünschten Radius hat. Durch die Perspektive erscheint
+ * Umkehrung davon: Zoomstufe, bei der der Globus auf dem Bildschirm den gewünschten Radius hat. Durch die Perspektive erscheint
  * die Kugel kleiner als `globeRadius`: Aus Kameraabstand d wirkt der Radius r als a = d·r / √(d² + 2·d·r).
  * Nach r aufgelöst: r = (a² + a·√(a² + d²)) / d.
  */
@@ -80,6 +88,15 @@ export interface MapOverlay {
   readonly layers: readonly OverlayLayer[];
 }
 
+/** Relief als Bildkacheln. */
+export interface MapRelief {
+  readonly source: RasterSourceSpecification;
+  /** Layer, unter dem das Relief liegt. */
+  readonly below: string;
+  /** Flächen-Layer, den das Relief verdeckt: Er wird nur gezeichnet, solange Kacheln laden oder fehlen. */
+  readonly covers: string;
+}
+
 /** Schmale Schnittstelle zur Kartenbibliothek: hält die Komponente testbar (jsdom kennt kein WebGL). */
 export interface WorldMapInstance {
   /**
@@ -114,6 +131,8 @@ export interface WorldMapInstance {
   /** Meldet, sobald Style und Kartendaten geladen sind und die Karte sichtbar ist (sofort, falls schon geschehen). */
   onLoad(listener: () => void): void;
   onError(listener: () => void): void;
+  /** Hängt das Relief ein und blendet seine Kacheln weich ein. Erst nach `onLoad`, damit es den Start nicht verzögert. */
+  addRelief(relief: MapRelief): void;
   /** Fügt eine Zusatzebene über allen bisherigen Layern hinzu, zunächst unsichtbar (nur einmal je `id`). Erst nach `onLoad`. */
   addOverlay(overlay: MapOverlay): void;
   /** Blendet alle Layer einer Zusatzebene ein oder aus. */
@@ -131,12 +150,16 @@ export interface MapCreateOptions {
 
 export type MapFactory = (options: MapCreateOptions) => Promise<WorldMapInstance>;
 
+/** Dauer, über die Kacheln und Beschriftungen einblenden. */
+const FADE_MS = 300;
+
 /** Erzeugt die echte MapLibre-Karte; die Bibliothek wird erst hier (lazy) geladen. */
 export const createMapLibreMap: MapFactory = async (options) => {
   const maplibre = await import('maplibre-gl');
   const baseUrl = options.container.ownerDocument.baseURI;
   maplibre.setWorkerUrl(new URL('vendor/maplibre/maplibre-gl-worker.mjs', baseUrl).href);
 
+  const fadeDuration = options.reduceMotion ? 0 : FADE_MS;
   const map = new maplibre.Map({
     container: options.container,
     style: options.style,
@@ -148,7 +171,7 @@ export const createMapLibreMap: MapFactory = async (options) => {
     touchPitch: false,
     maxPitch: 0,
     maxZoom: MAX_ZOOM,
-    fadeDuration: options.reduceMotion ? 0 : 300,
+    fadeDuration,
     locale: { 'Map.Title': options.label },
   });
   map.touchZoomRotate.disableRotation();
@@ -203,6 +226,32 @@ export const createMapLibreMap: MapFactory = async (options) => {
     onResize: (listener) => map.on('resize', listener),
     onLoad: (listener) => (map.loaded() ? listener() : map.once('load', listener)),
     onError: (listener) => map.on('error', listener),
+    addRelief: ({ source, below, covers }) => {
+      let incomplete = false;
+      let covered = false;
+      const setCovered = (value: boolean) => {
+        if (value === covered) return;
+        covered = value;
+        map.setPaintProperty(covers, 'fill-opacity', value ? 0 : 1);
+      };
+      // Spart auf langsamen Geräten das Zeichnen einer Fläche, die niemand sieht
+      map.on('idle', () => setCovered(!incomplete));
+      map.on('sourcedataloading', ({ sourceId, tile }) => {
+        if (sourceId === 'relief' && tile) setCovered(false);
+      });
+      const reportGap = (sourceId: string | undefined) => {
+        if (sourceId !== 'relief') return;
+        incomplete = true;
+        setCovered(false);
+      };
+      map.on('error', (event) => reportGap((event as { sourceId?: string }).sourceId));
+      // Eine fehlende Datei (404) meldet MapLibre nicht als Fehler, sondern nur am Zustand der Kachel
+      map.on('sourcedata', ({ sourceId, tile }) => {
+        if ((tile as { state?: string } | undefined)?.state === 'errored') reportGap(sourceId);
+      });
+      map.addSource('relief', source);
+      map.addLayer({ id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-fade-duration': fadeDuration } }, below);
+    },
     addOverlay: ({ id, data, attribution, layers }) => {
       if (overlays.has(id)) return;
       map.addSource(id, { type: 'geojson', data, attribution });

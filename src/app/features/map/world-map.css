@@ -1,0 +1,24 @@
+/* Ruhiger Sternenhimmel hinter der Kugel; außerhalb der Kugel ist die Karte durchsichtig. */
+:host {
+  background-image: url('./stars.svg');
+}
+.panel {
+  background: rgb(28 26 23 / 0.94);
+  border: 1px solid var(--color-basalt-700);
+  border-radius: 0.75rem;
+  color: var(--color-ink);
+}
+.control {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.control:hover {
+  background: var(--color-basalt-800);
+}

@@ -42,6 +42,12 @@ describe('SettingsPage', () => {
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('a'));
     expect(links.map((a) => a.href)).toEqual([
       'https://www.naturalearthdata.com/',
+      'https://www.naturalearthdata.com/about/terms-of-use/',
+      'https://registry.opendata.aws/terrain-tiles/',
+      'https://doi.org/10.7289/V5C8276M',
+      'https://www.usgs.gov/coastal-changes-and-impacts/gmted2010',
+      'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
+      'https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg',
       'https://maplibre.org/',
       'https://volcano.si.edu/',
       'https://doi.org/10.5479/si.GVP.VOTW5-2026.5.4',
@@ -58,6 +64,24 @@ describe('SettingsPage', () => {
     expect(el.textContent).toContain('BSD-3-Clause');
     expect(el.textContent).toContain('Global Volcanism Program, Smithsonian Institution');
     expect(el.textContent).toContain('Nichtkommerzielle Nutzung mit Quellenangabe');
+  });
+
+  it('names source, licence and changes of the elevation data and the satellite colours of the relief', async () => {
+    const { fixture, el } = await render();
+    expect(el.textContent).toContain('ETOPO1, GMTED2010 (Terrain Tiles)');
+    expect(el.textContent).toContain('in den USA nicht urheberrechtlich geschützt');
+    expect(el.textContent).toContain('GMTED2010 data courtesy of the U.S. Geological Survey');
+    expect(el.textContent).toContain('Nicht zur Navigation geeignet');
+    expect(el.textContent).toContain('NASA Blue Marble (2002)');
+    expect(el.textContent).toContain('Bild von Reto Stöckli, Bearbeitung von Robert Simmon');
+    expect(el.textContent).toContain('Lizenzhinweise');
+
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Elevation and seafloor depth data of the relief');
+    expect(el.textContent).toContain('Not to be used for navigation');
+    expect(el.textContent).toContain('image by Reto Stöckli, enhancements by Robert Simmon');
+    expect(el.textContent).toContain('Licence information');
   });
 
   it('names source, author, licence and changes of the layer data', async () => {

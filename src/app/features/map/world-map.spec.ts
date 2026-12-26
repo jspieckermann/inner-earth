@@ -12,13 +12,14 @@ import {
   MapCreateOptions,
   MapMarkerHandle,
   MapOverlay,
+  MapRelief,
   ScreenOffset,
   WEBGL_SUPPORTED,
   WorldMapInstance,
 } from './map-factory';
 import { LayerDataFile, MAP_LAYER_DATA_LOADER } from './map-layer-catalog';
 import { MapStateService } from './map-state.service';
-import { GLOBE_PROJECTION, GLOBE_TO_FLAT_END_ZOOM, GLOBE_TO_FLAT_START_ZOOM } from './map-style';
+import { buildRelief, GLOBE_PROJECTION, GLOBE_TO_FLAT_END_ZOOM, GLOBE_TO_FLAT_START_ZOOM } from './map-style';
 import { WorldMap } from './world-map';
 
 interface FakeMarker {
@@ -53,6 +54,7 @@ class FakeMap implements WorldMapInstance {
   failOnMarker = 0;
   /** Wie eine Karte, deren Daten schon geladen sind: meldet das Laden sofort. */
   loadImmediately = true;
+  reliefs: MapRelief[] = [];
   overlays: MapOverlay[] = [];
   /** Sichtbarkeit je Zusatzebene. */
   overlayVisible = new Map<string, boolean>();
@@ -129,6 +131,9 @@ class FakeMap implements WorldMapInstance {
   }
   onError(l: () => void) {
     this.error = l;
+  }
+  addRelief(relief: MapRelief) {
+    this.reliefs.push(relief);
   }
   addOverlay(overlay: MapOverlay) {
     this.overlays.push(overlay);
@@ -325,6 +330,42 @@ describe('WorldMap', () => {
     expect(el.getAttribute('data-status')).toBe('ready');
   });
 
+  it('adds the relief only after the base map has loaded and keeps the map when its tiles fail', async () => {
+    fake.loadImmediately = false;
+    const { fixture, el } = await render();
+    expect(fake.reliefs).toEqual([]);
+    fake.load?.();
+    await fixture.whenStable();
+    expect(fake.reliefs).toEqual([buildRelief(new URL('data/', document.baseURI).href)]);
+    fake.error?.();
+    await fixture.whenStable();
+    expect(el.getAttribute('data-status')).toBe('ready');
+  });
+
+  it('surrounds the loaded globe with a glow that follows its size', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(736);
+    onTestFinished(() => height.mockRestore());
+    fake.view = { center: [12, 25], zoom: 1.4 };
+    fake.loadImmediately = false;
+    const { fixture, el } = await render();
+    const glow = () => el.querySelector<HTMLElement>('app-globe-glow');
+    expect(glow()).toBeNull();
+    fake.load?.();
+    await fixture.whenStable();
+    const width = Number(glow()!.style.scale) * 1024;
+    expect(width / 1.055 / 2).toBeCloseTo(198, -1);
+
+    fake.view = { ...fake.view, zoom: 2 };
+    fake.move?.();
+    await fixture.whenStable();
+    expect(Number(glow()!.style.scale) * 1024).toBeGreaterThan(width);
+
+    fake.view = { ...fake.view, zoom: GLOBE_TO_FLAT_END_ZOOM };
+    fake.move?.();
+    await fixture.whenStable();
+    expect(glow()).toBeNull();
+  });
+
   it('shows the hint when the base map fails to load', async () => {
     fake.loadImmediately = false;
     const { fixture, el } = await render();
@@ -332,6 +373,7 @@ describe('WorldMap', () => {
     fake.load?.();
     await fixture.whenStable();
     expect(el.getAttribute('data-status')).toBe('error');
+    expect(fake.reliefs).toEqual([]);
   });
 
   it('keeps the map when an error occurs after it has loaded', async () => {

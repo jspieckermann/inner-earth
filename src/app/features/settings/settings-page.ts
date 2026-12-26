@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
+import { TranslationKey } from '../../core/i18n/de';
 import { I18nService, Language } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { VOLCANO_DATA_META } from '../../core/volcanoes/volcano-data-meta';
@@ -13,10 +14,38 @@ const LANGUAGE_OPTIONS: readonly { value: Language; label: string }[] = [
   { value: 'en', label: 'English' },
 ];
 
-const SOURCES = [
-  { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', textKey: 'settings.naturalEarth' },
+interface Source {
+  name: string;
+  url: string;
+  textKey: TranslationKey;
+  /** Einzelquellen und Bedingungen. */
+  links?: readonly { url: string; textKey: TranslationKey }[];
+}
+
+const SOURCES: readonly Source[] = [
+  {
+    name: 'Natural Earth',
+    url: 'https://www.naturalearthdata.com/',
+    textKey: 'settings.naturalEarth',
+    links: [{ url: 'https://www.naturalearthdata.com/about/terms-of-use/', textKey: 'settings.terms' }],
+  },
+  {
+    name: 'ETOPO1, GMTED2010 (Terrain Tiles)',
+    url: 'https://registry.opendata.aws/terrain-tiles/',
+    textKey: 'settings.elevation',
+    links: [
+      { url: 'https://doi.org/10.7289/V5C8276M', textKey: 'settings.etopo1' },
+      { url: 'https://www.usgs.gov/coastal-changes-and-impacts/gmted2010', textKey: 'settings.gmted' },
+      { url: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md', textKey: 'settings.licenceNotes' },
+    ],
+  },
+  {
+    name: 'NASA Blue Marble (2002)',
+    url: 'https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg',
+    textKey: 'settings.blueMarble',
+  },
   { name: 'MapLibre GL JS', url: 'https://maplibre.org/', textKey: 'settings.maplibre' },
-] as const;
+];
 
 const GVP_URL = 'https://volcano.si.edu/';
 const PLATES_URL = 'https://github.com/fraxen/tectonicplates';
@@ -62,6 +91,18 @@ const GVP_TERMS_URL = 'https://volcano.si.edu/gvp_termsofuse.cfm';
                 >{{ source.name }}<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
               >
               – <span class="text-ink-muted">{{ source.textKey | t }}</span>
+              @if (source.links; as links) {
+                <span class="mt-1 block text-sm text-ink-muted">
+                  @for (link of links; track link.url) {
+                    @if (!$first) {
+                      ·
+                    }
+                    <a [href]="link.url" target="_blank" rel="noopener noreferrer"
+                      >{{ link.textKey | t }}<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+                    >
+                  }
+                </span>
+              }
             </li>
           }
           <li class="text-base leading-normal">
@@ -76,7 +117,7 @@ const GVP_TERMS_URL = 'https://volcano.si.edu/gvp_termsofuse.cfm';
               >
               ·
               <a [href]="gvpTermsUrl" target="_blank" rel="noopener noreferrer"
-                >{{ 'settings.gvpTerms' | t }}<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
+                >{{ 'settings.terms' | t }}<span class="sr-only"> ({{ 'settings.newTab' | t }})</span></a
               ></span
             >
           </li>

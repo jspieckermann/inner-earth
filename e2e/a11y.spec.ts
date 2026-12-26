@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { marker, openMap, openOptions, showAllSwitch } from './support/map';
+import { holdRelief, marker, openMap, openOptions, showAllSwitch } from './support/map';
 
 const PAGES = [
   '/map',
@@ -17,6 +17,7 @@ const PAGES = [
 test.describe('Barrierefreiheit (axe, WCAG 2.1 A/AA)', () => {
   for (const url of PAGES) {
     test(`${url} hat keine Verstöße`, { tag: '@layout' }, async ({ page }) => {
+      if (url === '/map') await holdRelief(page);
       await page.goto(url);
       await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
       // Der Inhalt eines Kapitels wird nachgeladen; die Quellen stehen am Ende.

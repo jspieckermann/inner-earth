@@ -7,5 +7,9 @@
 # Kartendaten und MapLibre-Worker haben keinen Hash im Namen: einen Tag cachen.
 /data/*
   Cache-Control: public, max-age=86400
+# Reliefkacheln der Weltkugel: viele Dateien, die sich selten ändern. „!“ hebt die Regel darüber auf.
+/data/globe/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
 /vendor/maplibre/*
   Cache-Control: public, max-age=86400

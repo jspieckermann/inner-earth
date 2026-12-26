@@ -20,12 +20,13 @@ import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { Volcano } from '../../core/volcanoes/volcano';
 import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
 import { VolcanoCatalog } from '../../core/volcanoes/volcano-catalog';
-import { LngLat, MAP_FACTORY, ScreenOffset, WEBGL_SUPPORTED, WorldMapInstance, zoomForVisibleGlobe } from './map-factory';
+import { GlobeGlow } from './globe-glow';
+import { LngLat, MAP_FACTORY, ScreenOffset, visibleGlobeRadius, WEBGL_SUPPORTED, WorldMapInstance, zoomForVisibleGlobe } from './map-factory';
 import { MapLabelLayer } from './map-label-layer';
 import { LAYER_IDS, MapLayerCatalog } from './map-layer-catalog';
 import { MapOptions } from './map-options';
 import { MapStateService, MapView } from './map-state.service';
-import { buildLayerOverlays, buildMapStyle, INITIAL_VIEW, zoomLevel } from './map-style';
+import { buildLayerOverlays, buildMapStyle, buildRelief, globeShare, INITIAL_VIEW, zoomLevel } from './map-style';
 import { clusterLevel, VolcanoClusterIndex } from './volcano-cluster-index';
 import { VolcanoMarkerLayer } from './volcano-marker-layer';
 import { VolcanoPreview } from './volcano-preview';
@@ -44,7 +45,7 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
 /** Startseite: Weltkarte als 3D-Globus mit allen Vulkanen (als Gruppen oder Marker) und Vorschau-Karte. */
 @Component({
   selector: 'app-world-map',
-  imports: [TranslatePipe, MapOptions, VolcanoPreview],
+  imports: [TranslatePipe, GlobeGlow, MapOptions, VolcanoPreview],
   host: {
     class: 'relative block h-full w-full overflow-hidden bg-basalt-950',
     '[attr.data-status]': 'status()',
@@ -135,31 +136,13 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
 
     <!-- MapLibre setzt auf seinem Container position: relative; daher füllt ein äußerer Rahmen die Fläche. -->
     <div class="absolute inset-0" [class.hidden]="status() === 'error'">
+      @if (status() === 'ready' && globe(); as globe) {
+        <app-globe-glow [radius]="globe.radius" [strength]="globe.share" />
+      }
       <div #container class="h-full w-full"></div>
     </div>
   `,
-  styles: `
-    .panel {
-      background: rgb(28 26 23 / 0.94);
-      border: 1px solid var(--color-basalt-700);
-      border-radius: 0.75rem;
-      color: var(--color-ink);
-    }
-    .control {
-      display: flex;
-      width: 3rem;
-      height: 3rem;
-      align-items: center;
-      justify-content: center;
-      border: 0;
-      background: transparent;
-      color: var(--color-ink);
-      cursor: pointer;
-    }
-    .control:hover {
-      background: var(--color-basalt-800);
-    }
-  `,
+  styleUrl: './world-map.css',
 })
 export class WorldMap {
   protected readonly state = inject(MapStateService);
@@ -178,6 +161,13 @@ export class WorldMap {
 
   protected readonly status = signal<MapStatus>('loading');
   protected readonly zoom = signal(this.state.view().zoom);
+  /**
+   * Größe der Kugel auf dem Bildschirm (ganze Pixel) und wie viel vom Globus zu sehen ist; `null` auf der flachen Karte.
+   * Beim Drehen um die Erdachse bleibt beides gleich, sodass nichts neu gezeichnet wird.
+   */
+  protected readonly globe = signal<{ radius: number; share: number } | null>(null, {
+    equal: (a, b) => a?.radius === b?.radius && a?.share === b?.share,
+  });
   protected readonly zoomLevel = computed(() => zoomLevel(this.zoom()));
   /**
    * Was die Karte zeigt: die 50 bekanntesten Vulkane ohne Gruppen, oder – sobald „Alle Vulkane“ an ist und die Daten
@@ -208,6 +198,8 @@ export class WorldMap {
   /** Ganzzahlige Zoomstufe der letzten Aktualisierung; ändert sie sich während einer Bewegung, wird neu gruppiert. */
   private updatedLevel = -1;
   private updateScheduled = false;
+  /** Höhe der Karte. Gemerkt, weil das Auslesen in jedem Bild einer Bewegung ein Layout aller Marker erzwingen würde. */
+  private mapHeight = 0;
   private destroyed = false;
   /** Die an die Kartengröße angepasste Zoomstufe; `null`, sobald der Nutzer selbst zoomt oder ein gemerkter Ausschnitt gilt. */
   private fittedZoom: number | null = null;
@@ -346,9 +338,17 @@ export class WorldMap {
     this.updatedLevel = clusterLevel(this.map()?.getView().zoom ?? 0);
   }
 
+  private updateGlobe(map: WorldMapInstance): void {
+    const { center, zoom } = map.getView();
+    const radius = Math.round(visibleGlobeRadius(zoom, this.mapHeight, center[1]));
+    const share = globeShare(zoom);
+    this.globe.set(share > 0 ? { radius, share } : null);
+  }
+
   /** Während einer Bewegung neu gruppieren, sobald sich die ganzzahlige Zoomstufe ändert (einmal pro Frame). */
   private onMove(): void {
     const map = this.map();
+    if (map) this.updateGlobe(map);
     if (!map || this.updateScheduled || clusterLevel(map.getView().zoom) === this.updatedLevel) return;
     this.updateScheduled = true;
     requestAnimationFrame(() => {
@@ -411,11 +411,12 @@ export class WorldMap {
     }
     let map: WorldMapInstance | undefined;
     const view = this.startView();
+    const dataUrl = new URL('data/', this.document.baseURI).href;
     this.zoom.set(view.zoom);
     try {
       map = await this.createMap({
         container: this.container().nativeElement,
-        style: buildMapStyle(new URL('data/', this.document.baseURI).href),
+        style: buildMapStyle(dataUrl),
         view,
         label: this.i18n.t('map.ariaLabel'),
         reduceMotion: this.motion.reduceMotion(),
@@ -430,14 +431,22 @@ export class WorldMap {
         // Hat der Nutzer selbst gezoomt, bleibt seine Zoomstufe auch bei geänderter Fenstergröße.
         if (this.fittedZoom !== null && Math.abs(rounded - this.fittedZoom) > 0.01) this.fittedZoom = null;
       });
-      map.onResize(() => this.refitGlobe());
+      map.onResize(() => {
+        this.refitGlobe();
+        this.mapHeight = this.container().nativeElement.clientHeight;
+        const current = this.map();
+        if (current) this.updateGlobe(current);
+      });
       // Nur Fehler vor dem ersten vollständigen Laden betreffen die Kartengrundlage. Spätere Fehler
       // (z. B. eine einzelne Kachel) lassen die bereits sichtbare Karte stehen.
       map.onError(() => {
         if (this.status() === 'loading') this.status.set('error');
       });
       map.onLoad(() => {
-        if (this.status() === 'loading') this.status.set('ready');
+        if (this.status() !== 'loading') return;
+        this.status.set('ready');
+        // Erst jetzt: Fehlende oder langsame Kacheln halten den Start nicht auf und sind kein Fehler der Karte.
+        map?.addRelief(buildRelief(dataUrl));
       });
       map.onMapClick(() => {
         this.options()?.close();
@@ -454,6 +463,8 @@ export class WorldMap {
         focusMap: () => this.focusMap(),
       });
       this.map.set(map);
+      this.mapHeight = this.container().nativeElement.clientHeight;
+      this.updateGlobe(map);
       this.applyVolcanoes(this.display());
     } catch {
       // Die Karte sofort abbauen: Der Destroy-Hook kennt sie noch nicht.

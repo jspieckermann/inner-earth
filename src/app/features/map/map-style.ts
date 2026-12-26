@@ -1,5 +1,5 @@
 import type { ExpressionSpecification, ProjectionSpecification, StyleSpecification } from 'maplibre-gl';
-import type { MapOverlay } from './map-factory';
+import type { MapOverlay, MapRelief } from './map-factory';
 import type { LayerDataFile } from './map-layer-catalog';
 
 /**
@@ -32,11 +32,30 @@ export const MAP_COLORS = {
   ocean: '#0f3354',
   land: '#6e6152',
   coast: '#a39380',
-  border: '#8f8170',
+  border: '#c9bba5',
 } as const;
+
+/**
+ * Hellste Stelle des Reliefs (relative Leuchtdichte nach WCAG). Die Kacheln halten sie ein, geprüft in
+ * `scripts/lib/globe-tiles.test.mjs`; die Farben auf der Karte rechnet `map-support.spec.ts` dagegen.
+ */
+export const RELIEF_MAX_LUMINANCE = 0.145;
+
+/** Feinste Zoomstufe der Reliefkacheln; darüber vergrößert die Karte sie. */
+export const RELIEF_MAX_ZOOM = 5;
 
 export const NATURAL_EARTH_ATTRIBUTION =
   '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>';
+
+/** Quellen der Höhen- und Tiefendaten und der Satellitenfarben (Wortlaut nach der Rechtsprüfung). */
+export const RELIEF_ATTRIBUTION =
+  '<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">NOAA, USGS</a>, ' +
+  '<a href="https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg" target="_blank" rel="noopener noreferrer">NASA</a>';
+
+/** Wie viel vom Globus zu sehen ist: 1 = Kugel, 0 = flache Karte. */
+export function globeShare(zoom: number): number {
+  return Math.min(1, Math.max(0, (GLOBE_TO_FLAT_END_ZOOM - zoom) / (GLOBE_TO_FLAT_END_ZOOM - GLOBE_TO_FLAT_START_ZOOM)));
+}
 
 /** Globus mit zoomabhängigem Übergang zur flachen Darstellung. */
 export const GLOBE_PROJECTION: ProjectionSpecification = {
@@ -69,29 +88,46 @@ export function buildMapStyle(dataBaseUrl: string): StyleSpecification {
     },
     layers: [
       { id: 'ocean', type: 'background', paint: { 'background-color': MAP_COLORS.ocean } },
-      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': MAP_COLORS.land } },
+      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': MAP_COLORS.land, 'fill-opacity-transition': { duration: 0 } } },
       {
         id: 'coast',
         type: 'line',
         source: 'land',
-        paint: { 'line-color': MAP_COLORS.coast, 'line-width': 0.8 },
+        paint: { 'line-color': MAP_COLORS.coast, 'line-width': 0.6, 'line-opacity': 0.45 },
       },
       {
         id: 'borders',
         type: 'line',
         source: 'borders',
-        paint: { 'line-color': MAP_COLORS.border, 'line-width': 0.6, 'line-opacity': 0.8 },
+        paint: { 'line-color': MAP_COLORS.border, 'line-width': 0.6, 'line-opacity': 0.4 },
       },
     ],
+  };
+}
+
+/** Schattiertes Relief von Land und Meeresboden: liegt über den einfarbigen Flächen und unter Küsten und Grenzen. */
+export function buildRelief(dataBaseUrl: string): MapRelief {
+  return {
+    source: {
+      type: 'raster',
+      tiles: [`${dataBaseUrl}globe/{z}/{x}/{y}.webp`],
+      tileSize: 512,
+      maxzoom: RELIEF_MAX_ZOOM,
+      attribution: RELIEF_ATTRIBUTION,
+    },
+    below: 'coast',
+    covers: 'land',
   };
 }
 
 /**
  * Farben der Kartenebenen: eigene Palette, damit sie nicht mit dem Vulkanstatus (Rot/Orange) verwechselt werden.
  * Kontraste der tragenden Linien (Grafik, ≥ 3:1), nachgerechnet in `map-support.spec.ts`:
- * - Plattengrenze #fff4dc, gestrichelt mit 70 % Deckkraft (Mischfarbe): gegen Ozean ≈ 6,6:1, gegen Land ≈ 3,6:1
- * - Feuerring, Randlinien des Bands #ffb3d9: gegen Ozean ≈ 7,8:1, gegen Land ≈ 3,6:1 (die Füllung ist nur Schmuck)
- * - Beschriftungen ink #f2ede6: gegen Ozean ≈ 11,1:1, gegen Land ≈ 5,2:1, dazu ein dunkler Halo
+ * - Plattengrenze #fff4dc, gestrichelt mit 70 % Deckkraft (Mischfarbe): gegen Ozean ≈ 6,6:1, gegen Land ≈ 3,6:1,
+ *   gegen die hellste Stelle des Reliefs ≈ 3,3:1
+ * - Feuerring, Randlinien des Bands #ffb3d9: gegen Ozean ≈ 7,8:1, gegen Land ≈ 3,6:1, gegen das Relief ≥ 3,2:1
+ *   (die Füllung ist nur Schmuck)
+ * - Beschriftungen ink #f2ede6: gegen Ozean ≈ 11,1:1, gegen Land ≈ 5,2:1, gegen das Relief ≥ 4,6:1, dazu ein dunkler Halo
  */
 /** Deckkraft der Plattengrenzen: Die Linie bleibt zurückhaltend, erreicht als Mischfarbe aber noch 3:1. */
 export const PLATE_OPACITY = 0.7;
@@ -148,7 +184,6 @@ export function buildLayerOverlays(data: LayerDataFile): MapOverlay[] {
           layout: ROUND,
           paint: {
             'line-color': LAYER_COLORS.ringEdge,
-            'line-opacity': 0.9,
             'line-width': 1.2,
             'line-gap-width': widthByZoom(11, 40),
           },
@@ -186,8 +221,8 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Kontrastverhältnis zweier Farben `#rrggbb` nach WCAG 2 (1 bis 21). */
-export function contrastRatio(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+/** Kontrastverhältnis nach WCAG 2 (1 bis 21) zweier Farben `#rrggbb` oder relativer Leuchtdichten. */
+export function contrastRatio(a: string | number, b: string | number): number {
+  const [light, dark] = [a, b].map((v) => (typeof v === 'number' ? v : luminance(v))).sort((x, y) => y - x);
   return (light + 0.05) / (dark + 0.05);
 }

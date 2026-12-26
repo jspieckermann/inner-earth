@@ -48,7 +48,10 @@ test.describe('Sprache und Einstellungen', () => {
     const doi = page.getByRole('link', { name: /doi\.org/ });
     await expect(doi).toHaveAttribute('href', 'https://doi.org/10.5479/si.GVP.VOTW5-2026.5.4');
     await expect(doi).toHaveAttribute('target', '_blank');
-    const terms = page.getByRole('link', { name: 'Nutzungsbedingungen (öffnet in neuem Tab)' });
+    const terms = page
+      .getByRole('listitem')
+      .filter({ has: gvp })
+      .getByRole('link', { name: 'Nutzungsbedingungen (öffnet in neuem Tab)' });
     await expect(terms).toHaveAttribute('href', 'https://volcano.si.edu/gvp_termsofuse.cfm');
     await expect(terms).toHaveAttribute('target', '_blank');
   });
@@ -58,5 +61,26 @@ test.describe('Sprache und Einstellungen', () => {
     await page.goto('/settings');
     await expect(page.getByRole('checkbox')).toHaveCount(0);
     await expect(page.locator('html')).toHaveClass(/reduce-motion/);
+  });
+});
+
+test.describe('Abschnitt „Quellen“', () => {
+  test('Nachweis des Reliefs', async ({ page }) => {
+    await page.goto('/settings');
+    const sources = page.getByRole('region', { name: 'Quellen' });
+    const links: [string, string][] = [
+      ['ETOPO1, GMTED2010 (Terrain Tiles)', 'https://registry.opendata.aws/terrain-tiles/'],
+      ['ETOPO1 (Amante & Eakins, 2009)', 'https://doi.org/10.7289/V5C8276M'],
+      ['GMTED2010 (USGS)', 'https://www.usgs.gov/coastal-changes-and-impacts/gmted2010'],
+      ['Lizenzhinweise', 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md'],
+      ['NASA Blue Marble (2002)', 'https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg'],
+    ];
+    for (const [name, url] of links) {
+      const link = sources.getByRole('link', { name: `${name} (öffnet in neuem Tab)`, exact: true });
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('target', '_blank');
+    }
+    await expect(sources.getByText(/Höhen- und Tiefendaten des Reliefs.*NOAA.*U\.S\. Geological Survey.*Public Domain/)).toBeVisible();
+    await expect(sources.getByText(/Satellitenfarben des Reliefs: NASA.*Public Domain/)).toBeVisible();
   });
 });

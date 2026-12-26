@@ -11,7 +11,10 @@ Die Weltkarte ist die Startseite und das Herzstück. Sie soll sofort beeindrucke
 
 ## 1. Erster Eindruck
 
-- Vollbildkarte als **3D-Globus**. Er zeigt den Pazifischen Feuerring als geschlossenen Ring und verzerrt Gebiete nahe den Polen nicht (z. B. Island, Antarktis).
+- Vollbildkarte als **3D-Globus**. Er zeigt den Pazifischen Feuerring im Zusammenhang, statt ihn am Kartenrand zu zerschneiden, und verzerrt Gebiete nahe den Polen nicht (z. B. Island, Antarktis).
+- Die Erde sieht aus **wie aus dem All**: Gebirge, Wüsten, Wälder, Seen und Eis in gedämpften natürlichen Farben. Auch der Meeresboden ist zu sehen, mit Rücken und Tiefseegräben. So wird sichtbar, dass viele Vulkane an Gräben und Gebirgen liegen.
+- Ein feiner **Schein der Atmosphäre** umgibt die Kugel, dahinter stehen ruhige **Sterne**. Beides bewegt sich nicht von selbst.
+- Vulkane, Ebenen und Namen stehen immer im Vordergrund: Das Relief ist so dunkel, dass sie überall gut lesbar sind.
 - Beim Hineinzoomen geht der Globus fließend in die flache Karte über (siehe [3](#3-zoomabhängige-darstellung-cluster)).
 - Beim ersten Start eine kurze Kamerafahrt um den Globus, die den **Pazifischen Feuerring** aufleuchten lässt (entfällt, wenn auf dem Gerät „Bewegung reduzieren“ eingestellt ist)
 - Kurzer Willkommenstext: *„Auf der Erde gibt es weit über tausend Vulkane, die in den letzten rund 10.000 Jahren aktiv waren. Finde sie!“*
@@ -85,7 +88,6 @@ Die Ebenen machen sichtbar, **warum** Vulkane dort liegen, wo sie liegen – der
 
 - **Tektonische Platten und Plattengrenzen**
 - **Pazifischer Feuerring** (hervorgehoben)
-- **Satellit / Gelände** (realistische Ansicht mit Relief)
 
 Jede Ebene hat ein kleines Info-Symbol, das zur passenden Wissensseite führt (siehe [Vulkanwissen](03-vulkanwissen.md)). Ebenen-Auswahl und Legende sind Abschnitte der Kartenoptionen hinter dem runden Button. Die Legende erklärt sofort die Aktivitätsstufen und die Vulkane mit Detailseite; die Symbole der Vulkantypen klappen bei Bedarf auf.
 

@@ -1,12 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import type { FeatureCollection } from 'geojson';
-import { createMapLibreMap, globeRadius, isWebGLSupported, limitToGlobe, MapOverlay, zoomForGlobeRadius, zoomForVisibleGlobe } from './map-factory';
+import { GlobeGlow } from './globe-glow';
+import {
+  createMapLibreMap,
+  globeRadius,
+  isWebGLSupported,
+  limitToGlobe,
+  MapOverlay,
+  visibleGlobeRadius,
+  zoomForGlobeRadius,
+  zoomForVisibleGlobe,
+} from './map-factory';
 import { MapStateService } from './map-state.service';
 import { LayerDataFile } from './map-layer-catalog';
 import {
   buildLayerOverlays,
   buildMapStyle,
+  buildRelief,
   contrastRatio,
+  globeShare,
   LAYER_COLORS,
   PLATE_OPACITY,
   PLATES_ATTRIBUTION,
@@ -16,6 +28,9 @@ import {
   INITIAL_VIEW,
   MAP_COLORS,
   MAX_ZOOM,
+  NATURAL_EARTH_ATTRIBUTION,
+  RELIEF_ATTRIBUTION,
+  RELIEF_MAX_LUMINANCE,
   zoomLevel,
 } from './map-style';
 
@@ -38,6 +53,7 @@ const mapMock = vi.hoisted(() => {
     on: vi.fn((type: string, l: (event?: unknown) => void) => (listeners[type] = l)),
     addSource: vi.fn(),
     addLayer: vi.fn(),
+    setPaintProperty: vi.fn(),
     setLayoutProperty: vi.fn(),
     remove: vi.fn(),
   };
@@ -86,6 +102,119 @@ describe('map style', () => {
     expect(style.sources['land']).toMatchObject({ type: 'geojson', data: '/data/land.geojson' });
     expect(JSON.stringify(style.sources['land'])).toContain('Natural Earth');
     expect(style.sources['borders']).toMatchObject({ data: '/data/country-borders.geojson' });
+  });
+});
+
+describe('realistic globe', () => {
+  it('shows a relief from own tiles below coast and borders and names its sources', () => {
+    const { source, below, covers } = buildRelief('https://example.org/data/');
+    expect(source).toEqual({
+      type: 'raster',
+      tiles: ['https://example.org/data/globe/{z}/{x}/{y}.webp'],
+      tileSize: 512,
+      maxzoom: 5,
+      attribution: RELIEF_ATTRIBUTION,
+    });
+    expect(RELIEF_ATTRIBUTION).toContain('NOAA, USGS');
+    expect(RELIEF_ATTRIBUTION).toContain('NASA');
+    expect(RELIEF_ATTRIBUTION).not.toContain(NATURAL_EARTH_ATTRIBUTION);
+    const ids = buildMapStyle('/data/').layers.map((l) => l.id);
+    expect(ids.slice(ids.indexOf(below) - 1)).toEqual([covers, 'coast', 'borders']);
+  });
+
+  it('starts without the relief, so that its tiles cannot delay the map', () => {
+    expect(Object.keys(buildMapStyle('/data/').sources)).toEqual(['land', 'borders']);
+  });
+
+  it('surrounds the globe with a glow that fades out until the map is flat', async () => {
+    const fixture = TestBed.createComponent(GlobeGlow);
+    fixture.componentRef.setInput('radius', 200);
+    fixture.componentRef.setInput('strength', 0.4);
+    await fixture.whenStable();
+    const glow = fixture.nativeElement as HTMLElement;
+    expect(glow.getAttribute('aria-hidden')).toBe('true');
+    // Feste Größe in Pixeln, skaliert auf die Kugel und 5,5 % darüber hinaus
+    expect(glow.style.height).toBe(glow.style.width);
+    expect(Number(glow.style.scale) * parseFloat(glow.style.width)).toBeCloseTo(422);
+    expect(glow.style.opacity).toBe('0.4');
+
+    expect(globeShare(1.4)).toBe(1);
+    expect(globeShare(GLOBE_TO_FLAT_START_ZOOM)).toBe(1);
+    expect(globeShare((GLOBE_TO_FLAT_START_ZOOM + GLOBE_TO_FLAT_END_ZOOM) / 2)).toBeCloseTo(0.5);
+    expect(globeShare(GLOBE_TO_FLAT_END_ZOOM)).toBe(0);
+    expect(globeShare(MAX_ZOOM)).toBe(0);
+  });
+
+  it('draws nothing of the atmosphere on the map itself, so that contrasts hold up to the rim', () => {
+    expect(buildMapStyle('/data/').sky).toBeUndefined();
+  });
+
+  it.each([
+    [false, 300],
+    [true, 0],
+  ])('inserts the relief below the given layer (reduced motion: %s, fade: %i ms)', async (reduceMotion, fade) => {
+    mapMock.instance.addSource.mockClear();
+    mapMock.instance.addLayer.mockClear();
+    const map = await createMapLibreMap({
+      container: document.createElement('div'),
+      style: buildMapStyle('/data/'),
+      view: { center: [12, 25], zoom: 1.4 },
+      label: 'Interaktive Weltkarte',
+      reduceMotion,
+    });
+    const relief = buildRelief('/data/');
+    map.addRelief(relief);
+    expect(mapMock.instance.addSource).toHaveBeenCalledExactlyOnceWith('relief', relief.source);
+    expect(mapMock.instance.addLayer).toHaveBeenCalledExactlyOnceWith(
+      { id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-fade-duration': fade } },
+      'coast',
+    );
+  });
+});
+
+describe('land below the relief', () => {
+  async function relief() {
+    const map = await createMapLibreMap({
+      container: document.createElement('div'),
+      style: buildMapStyle('/data/'),
+      view: { center: [12, 25], zoom: 1.4 },
+      label: 'Interaktive Weltkarte',
+      reduceMotion: false,
+    });
+    map.addRelief(buildRelief('/data/'));
+    mapMock.instance.setPaintProperty.mockClear();
+    const fire = (type: string, event = {}) => mapMock.listeners[type](event);
+    const opacities = () => mapMock.instance.setPaintProperty.mock.calls.map(([layer, property, value]) => [layer, property, value]);
+    return { fire, opacities };
+  }
+  const HIDDEN = ['land', 'fill-opacity', 0];
+  const SHOWN = ['land', 'fill-opacity', 1];
+
+  it('is only drawn while tiles of the relief are loading', async () => {
+    const { fire, opacities } = await relief();
+    fire('sourcedataloading', { sourceId: 'relief', tile: {} });
+    expect(opacities()).toEqual([]);
+    fire('idle');
+    fire('idle');
+    expect(opacities()).toEqual([HIDDEN]);
+    fire('sourcedataloading', { sourceId: 'plates', tile: {} });
+    fire('sourcedata', { sourceId: 'relief', tile: { state: 'loaded' } });
+    expect(opacities()).toEqual([HIDDEN]);
+    fire('sourcedataloading', { sourceId: 'relief', tile: {} });
+    expect(opacities()).toEqual([HIDDEN, SHOWN]);
+  });
+
+  it.each([
+    ['cannot be loaded', 'error', { sourceId: 'relief' }],
+    ['does not exist', 'sourcedata', { sourceId: 'relief', tile: { state: 'errored' } }],
+  ])('stays visible as soon as a tile %s', async (_, type, event) => {
+    const { fire, opacities } = await relief();
+    fire('idle');
+    fire('error', { sourceId: 'land' });
+    expect(opacities()).toEqual([HIDDEN]);
+    fire(type, event);
+    fire('idle');
+    expect(opacities()).toEqual([HIDDEN, SHOWN]);
   });
 });
 
@@ -287,6 +416,8 @@ describe('createMapLibreMap overlays', () => {
         { id: 'plates-core', type: 'line', layout: { 'line-cap': 'round' } },
       ],
     };
+    mapMock.instance.addSource.mockClear();
+    mapMock.instance.addLayer.mockClear();
     map.addOverlay(overlay);
     map.addOverlay(overlay);
     expect(mapMock.instance.addSource).toHaveBeenCalledTimes(1);
@@ -343,6 +474,8 @@ describe('globe size', () => {
     // Gemessen bei 736 px Kartenhöhe: Zoom 1,4 über 25° Breite ergibt eine Kugel mit 198 px sichtbarem Radius.
     expect(zoomForVisibleGlobe(198, 736, 25)).toBeCloseTo(1.4, 1);
     expect(zoomForVisibleGlobe(300, 736, 25)).toBeGreaterThan(zoomForGlobeRadius(300, 25));
+    expect(visibleGlobeRadius(zoomForVisibleGlobe(300, 736, 25), 736, 25)).toBeCloseTo(300);
+    expect(visibleGlobeRadius(1.4, 0, 25)).toBe(0);
   });
 });
 
@@ -380,6 +513,15 @@ describe('layer style', () => {
     }
     expect(contrastRatio(LAYER_COLORS.label, MAP_COLORS.ocean)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(LAYER_COLORS.label, MAP_COLORS.land)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the same contrasts against the brightest spot of the relief', () => {
+    // Die Kacheln begrenzen nur die Leuchtdichte; die Mischfarbe rechnet darum mit dem Grau dieser Leuchtdichte.
+    const brightest = '#6a6a6a';
+    expect(contrastRatio(brightest, RELIEF_MAX_LUMINANCE)).toBeLessThan(1.02);
+    expect(contrastRatio(blend(LAYER_COLORS.plate, brightest, PLATE_OPACITY), RELIEF_MAX_LUMINANCE)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(LAYER_COLORS.ringEdge, RELIEF_MAX_LUMINANCE)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(LAYER_COLORS.label, RELIEF_MAX_LUMINANCE)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('stacks the band below the plate boundaries with the source named on every layer', () => {

@@ -99,7 +99,7 @@
 
 /*
  * Plattennamen der Kartenebenen: unter den Vulkan-Markern, ohne Klicks. Text ink #f2ede6 mit dunklem Halo: gegen
- * Ozean ≈ 11:1, gegen Land ≈ 5,2:1.
+ * Ozean ≈ 11:1, gegen Land ≈ 5,2:1, gegen die hellste Stelle des Reliefs ≈ 4,6:1.
  */
 .maplibregl-marker {
   z-index: 1;

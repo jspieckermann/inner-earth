@@ -9,7 +9,7 @@ import { VolcanoSymbol } from '../../shared/volcano-symbol';
  * Vulkan-Marker als Schaltfläche: Zielfläche 28 px (mit Detailseite 34 px), Name für Screenreader mit Name, Land, Typ
  * und Status. Auf der Zoomstufe „Nah“ (`data-zoom-level="near"` an der Karte) steht der Name sichtbar daneben; er ist
  * `aria-hidden`, weil das `aria-label` ihn schon nennt. Kontrast der Namen: ink #f2ede6 gegen Ozean #0f3354 ≈ 11:1 und
- * gegen Land #6e6152 ≈ 5,3:1, zusätzlich mit dunklem Halo gegen helle Ränder und Linien.
+ * gegen Land #6e6152 ≈ 5,2:1, gegen die hellste Stelle des Reliefs ≈ 4,6:1, zusätzlich mit dunklem Halo gegen helle Ränder und Linien.
  */
 @Component({
   selector: 'app-volcano-marker',

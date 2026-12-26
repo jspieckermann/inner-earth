@@ -28,13 +28,20 @@ export const EN: Dictionary = {
   'settings.motto': 'First marvel, then understand.',
   'settings.sources': 'Sources',
   'settings.newTab': 'opens in a new tab',
-  'settings.naturalEarth': 'Base map (land areas and country borders), public domain',
+  'settings.naturalEarth': 'Base map (land areas, coastlines, country borders, lakes, glaciers and ice shelves), public domain',
+  'settings.elevation':
+    'Elevation and seafloor depth data of the relief. ETOPO1: NOAA National Centers for Environmental Information, not subject to copyright protection within the United States. GMTED2010 data courtesy of the U.S. Geological Survey, public domain. Adapted by Inside Earth: reprojected, shaded, vertically exaggerated and coloured, poles and ice areas modified, the Caspian Sea shown as a flat surface. Not to be used for navigation.',
+  'settings.blueMarble':
+    'Satellite colours of the relief: NASA Goddard Space Flight Center, image by Reto Stöckli, enhancements by Robert Simmon. Public domain in the United States. Adapted by Inside Earth: reprojected, colours adjusted and darkened, combined with relief shading, cloud remnants replaced.',
+  'settings.etopo1': 'ETOPO1 (Amante & Eakins, 2009)',
+  'settings.gmted': 'GMTED2010 (USGS)',
+  'settings.terms': 'Terms of Use',
+  'settings.licenceNotes': 'Licence information',
   'settings.maplibre': 'Map software for the globe, BSD-3-Clause licence',
   'settings.gvp':
     'Volcano list (name, country, location, elevation, primary type, last known eruption) from the “Volcanoes of the World” database, version {version}, data as of {dataDate}. Adapted by Inside Earth: country names translated, volcano types grouped, activity status derived from the last eruption. Non-commercial use with attribution under the Smithsonian Terms of Use.',
   'settings.gvpCitation':
     'Citation: Global Volcanism Program, {year}. [Database] Volcanoes of the World (v. {version}; {citationDate}). Distributed by Smithsonian Institution, compiled by Venzke, E.',
-  'settings.gvpTerms': 'Terms of Use',
   'settings.plates':
     'Plate boundaries based on the PB2002 model by Peter Bird: Bird, P. (2003), An updated digital model of plate boundaries, Geochemistry, Geophysics, Geosystems 4(3), 1027. Contains information from the collection “World tectonic plates and boundaries” by Hugo Ahlenius, Nordpil (GeoJSON version by csterling), made available under the Open Data Commons Attribution License 1.0 (ODC-BY 1.0). Adapted by Inside Earth: lines simplified, coordinates rounded, other attributes removed. The adapted file is also available under ODC-BY 1.0. Course of the Pacific Ring of Fire and placement of plate names: simplified representation by Inside Earth.',
   'settings.platesLicense': 'Licence ODC-BY 1.0',

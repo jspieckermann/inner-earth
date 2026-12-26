@@ -52,11 +52,22 @@ export async function showAllVolcanoes(page: Page): Promise<void> {
 }
 
 /**
+ * Lässt die Reliefkacheln unbeantwortet: Die Karte zeigt einfarbige Flächen. Jede geladene, aber auch jede abgelehnte
+ * Kachel würde die Karte neu zeichnen, und das bremst die Tests in Software-Grafik deutlich.
+ */
+export async function holdRelief(page: Page): Promise<void> {
+  await page.route('**/data/globe/**', () => undefined);
+}
+
+/**
  * Öffnet die Weltkarte und wartet, bis sie fertig geladen ist. Mit `allVolcanoes` schaltet sie über die Kartenoptionen
  * „Alle Vulkane“ ein und wartet auf die Gruppen; sonst bleibt sie im Startmodus „Bekannteste Vulkane“.
  * Mit `reduceMotion` richtet sich die Karte ohne Animation aus.
+ *
+ * Die Reliefkacheln bleiben aus, siehe `holdRelief`. Tests, die das Relief brauchen oder selbst abfangen, setzen `relief`.
  */
-export async function openMap(page: Page, { reduceMotion = false, allVolcanoes = true } = {}): Promise<void> {
+export async function openMap(page: Page, { reduceMotion = false, allVolcanoes = true, relief = false } = {}): Promise<void> {
+  if (!relief) await holdRelief(page);
   if (reduceMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/map');
   // WebGL läuft in Software; bei paralleler Last braucht der erste Aufbau mitunter deutlich länger als 5 s.

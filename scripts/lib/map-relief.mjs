@@ -136,7 +136,8 @@ export function lakeMask(colorAt, sea, width) {
 }
 
 const LIGHT = [-0.52, -0.6, 0.61];
-const WATER_EDGE = [86, 98, 62];
+/** Farbe unscharfer Ufer im Satellitenbild. */
+export const WATER_EDGE = [86, 98, 62];
 const ICE = [205, 218, 230];
 const SHELF = [150, 166, 180];
 const LOWLAND = [74, 92, 46];
@@ -164,9 +165,10 @@ export function bilinear(at, u, v) {
  * @param slope Höhenänderung je Meter nach Osten und Süden
  * @param ice Eisbedecktes Gebiet: Land erscheint als Schnee und Eis
  * @param shelf Schelfeis: schwimmendes Eis ohne eigenes Relief
- * @param haze Dunst und Wolkenreste im Satellitenbild durch Grün ersetzen
+ * @param haze Dunst und Wolkenreste im Satellitenbild durch Grün ersetzen (`true` oder ein Anteil von 0 bis 1)
+ * @param lowland Das Grün dafür
  */
-export function shade({ elevation, slope, color, sea, lake, shelf = false, ice = false, haze = false }) {
+export function shade({ elevation, slope, color, sea, lake, shelf = false, ice = false, haze = false, lowland = LOWLAND }) {
   const steep = sea ? 7 : lake || shelf ? 0 : 4.5;
   const [nx, ny] = [-slope[0] * steep, -slope[1] * steep];
   const light = Math.max(0, (nx * LIGHT[0] + ny * LIGHT[1] + LIGHT[2]) / Math.hypot(nx, ny, 1));
@@ -179,7 +181,7 @@ export function shade({ elevation, slope, color, sea, lake, shelf = false, ice =
   } else if (lake) {
     result = [30, 78, 104];
   } else {
-    const clear = haze ? color.map((v, k) => mix(v, LOWLAND[k], hazeShare(elevation))) : color;
+    const clear = haze ? color.map((v, k) => mix(v, lowland[k], haze * hazeShare(elevation))) : color;
     const base = ice ? ICE : isBlue(clear) ? WATER_EDGE : clear;
     const grey = 0.3 * base[0] + 0.59 * base[1] + 0.11 * base[2];
     const rock = ice ? 0 : 0.22 + 0.25 * smoothstep(900, 2600, elevation);

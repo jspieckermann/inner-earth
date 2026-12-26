@@ -8,7 +8,8 @@ import { VolcanoStatus, VolcanoType } from '../core/volcanoes/volcano';
  * Lavadom = gerundete Kuppe auf Sockel, Vulkanfeld = drei kleine Kegel, Unterseevulkan = Kegel unter einer Welle,
  * Vulkankomplex = Kegel mit Punkt. Vulkane mit Detailseite (`detail`) tragen einen kräftigeren hellen Rand.
  * Kontraste (Grafik, ≥ 3:1): heller Rand ink #f2ede6 gegen Ozean #0f3354 ≈ 11:1 und gegen Land #6e6152 ≈ 5,3:1;
- * Zeichen basalt-950 auf lava-500 ≈ 7:1, auf ember-600 ≈ 4,3:1; ink-subtle auf basalt-900 ≈ 10:1.
+ * Zeichen basalt-950 auf lava-500 ≈ 7:1, auf ember-600 ≈ 4,3:1; ink-subtle auf basalt-900 ≈ 10:1;
+ * roter Ring ember-600 #d9381e gegen seine dunkle Einfassung basalt-950 ≈ 4,1:1, unabhängig vom Untergrund.
  * Ohne Status (Typ-Legende) neutral, ohne Typ (Status-Legende) ohne Zeichen.
  */
 @Component({
@@ -24,6 +25,7 @@ import { VolcanoStatus, VolcanoType } from '../core/volcanoes/volcano';
       [class]="'status-' + (status() ?? 'none') + (detail() ? ' detail' : '')"
     >
       @if (status() === 'active') {
+        <circle class="halo-edge" cx="12" cy="12" r="11" />
         <circle class="halo" cx="12" cy="12" r="11" />
       }
       <circle class="body" cx="12" cy="12" r="8.5" />
@@ -66,6 +68,12 @@ import { VolcanoStatus, VolcanoType } from '../core/volcanoes/volcano';
     }
     .detail .body {
       stroke-width: 2.4;
+    }
+    /* Dunkle Einfassung: Auf hellem Land hätte der rote Ring allein zu wenig Kontrast. */
+    .halo-edge {
+      fill: none;
+      stroke: var(--color-basalt-950);
+      stroke-width: 3.5;
     }
     .halo {
       fill: none;
