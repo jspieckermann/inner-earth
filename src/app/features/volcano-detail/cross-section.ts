@@ -10,7 +10,7 @@ import { labelFill, labelSize, labelWeight } from './svg-label-class';
 /**
  * Beschrifteter Querschnitt: fertiges Bild (`scripts/render-cross-sections.mjs`), darüber deckungsgleich ein SVG mit
  * Klickflächen, Hervorhebung, Nummern und Beschriftungen. Ein Teil wird über die Schalter unter dem Bild (Tastatur,
- * Screenreader) oder per Klick ins Bild gewählt; die Hervorhebung ist ein gestrichelter heller Umriss plus invertierte
+ * Screenreader) oder per Klick auf Fläche oder Nummer im Bild gewählt; die Hervorhebung ist ein gestrichelter heller Umriss plus invertierte
  * Nummer, nicht nur Farbe. Ohne Wahl ist der erste Teil aktiv.
  */
 @Component({
@@ -57,7 +57,16 @@ import { labelFill, labelSize, labelWeight } from './svg-label-class';
           }
         </g>
         @for (part of data().parts; track part.id; let i = $index) {
-          <g aria-hidden="true" font-family="Inter, system-ui, sans-serif" font-size="17" font-weight="700" text-anchor="middle">
+          <g
+            aria-hidden="true"
+            font-family="Inter, system-ui, sans-serif"
+            font-size="17"
+            font-weight="700"
+            text-anchor="middle"
+            class="cursor-pointer select-none"
+            [attr.data-number]="part.id"
+            (click)="select(part.id)"
+          >
             <circle
               [attr.cx]="part.marker[0]"
               [attr.cy]="part.marker[1]"

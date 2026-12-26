@@ -299,7 +299,7 @@ describe('detail page sections', () => {
       expect(el.querySelector('[data-part-text]')?.textContent).toContain('Eis über dem Gipfel.');
     });
 
-    it('selects a part by button and by clicking the picture', async () => {
+    it('selects a part by button and by clicking its area or its number in the picture', async () => {
       const fixture = await render(CrossSectionView, { volcanoId: 'santorini', data: SANTORINI.structure });
       const el = fixture.nativeElement as HTMLElement;
       (el.querySelector('button[data-part="kameni"]') as HTMLButtonElement).click();
@@ -314,6 +314,10 @@ describe('detail page sections', () => {
       await fixture.whenStable();
       expect(el.querySelector('button[data-part="sea"]')?.getAttribute('aria-pressed')).toBe('true');
       expect(el.querySelector('[aria-live="polite"]')?.textContent).toContain('Ring aus Inseln');
+
+      el.querySelector('g[data-number="magma"] text')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await fixture.whenStable();
+      expect(el.querySelector('button[data-part="magma"]')?.getAttribute('aria-pressed')).toBe('true');
     });
   });
 

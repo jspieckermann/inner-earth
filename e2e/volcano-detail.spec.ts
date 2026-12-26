@@ -454,6 +454,11 @@ test.describe('Detailseiten Nordatlantik und Mitteleuropa', () => {
       'd',
       (await aufbau(page).locator('path[data-part="glacier"]').getAttribute('d'))!,
     );
+
+    // Echter Klick auf eine Nummer: Sie liegt über den Flächen und muss selbst wählen.
+    const magma = crossSectionParts(page).filter({ hasText: 'Magma in der Kruste' });
+    await aufbau(page).locator('g[data-number="magma"]').click();
+    await expect(magma).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('Laacher See mit See', async ({ page }) => {
