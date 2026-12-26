@@ -131,6 +131,8 @@ export const MOUNT_ST_HELENS: VolcanoDetailContent = {
           shape: {
             d: 'M140 288L220 272L300 240L360 200L410 150L436 118L448 110L458 116L470 140L482 160L500 166L540 168L580 166L600 172L630 190L670 218L720 244L780 262L820 269C650 339 310 358 140 288Z',
             material: 'strata',
+            // Die Schichten stammen vom Kegel vor 1980; der Krater schneidet sie an
+            layers: 'M140 288L220 272L300 240L360 200L410 150L448 110L474 70L500 66L540 104L580 146L630 190L670 218L720 244L780 262L820 269',
           },
           marker: [300, 266],
         },

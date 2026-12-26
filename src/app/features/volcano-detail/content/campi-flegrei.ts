@@ -158,10 +158,10 @@ export const CAMPI_FLEGREI: VolcanoDetailContent = {
           en: 'Today no magma reaches the surface, but hot gases and steam do. They escape mainly at the Solfatara.',
         },
         shape: {
-          d: 'M600 374C603 330 604 300 606 264L610 264C612 300 613 330 616 374Z',
+          d: 'M600 374C603 360 605 348 606 334L610 334C611 348 613 360 616 374Z',
           material: 'conduit',
         },
-        marker: [608, 340],
+        marker: [640, 346],
       },
       caldera: {
         label: { de: 'Caldera mit Golf von Pozzuoli', en: 'Caldera with the Gulf of Pozzuoli' },
@@ -188,7 +188,7 @@ export const CAMPI_FLEGREI: VolcanoDetailContent = {
             de: 'Ein Teil der Caldera liegt an Land, hier stehen Pozzuoli und Teile von Neapel. Der Boden hebt und senkt sich langsam. Das nennt man Bradyseismos. Von 2005 bis Oktober 2026 hob er sich in Pozzuoli um rund 1,7 m.',
             en: 'Part of the caldera is on land, where Pozzuoli and parts of Naples stand. The ground slowly rises and falls. This is called bradyseism. Between 2005 and October 2026 it rose by about 1.7 m in Pozzuoli.',
           },
-          shape: { d: 'M540 318L556 284L686 284L680 318Z', material: 'strata' },
+          shape: { d: 'M540 318L556 284L686 284L680 318Z', material: 'strata', layers: 'flat' },
           marker: [662, 301],
         },
       },

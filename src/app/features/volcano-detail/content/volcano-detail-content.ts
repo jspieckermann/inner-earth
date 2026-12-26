@@ -65,8 +65,6 @@ export interface SvgLabel {
  */
 export interface PlateMapGeo {
   readonly viewBox: string;
-  /** Küsten (Natural Earth), auf den Ausschnitt zugeschnitten. */
-  readonly land: string;
   /** Gradnetz. */
   readonly graticule: string;
   /** Subduktionszone: Linie und Zacken auf der Seite der oberen Platte; fehlt, wenn es im Ausschnitt keine gibt. */
@@ -110,12 +108,26 @@ export interface PlateMap {
   readonly caption: Localized;
 }
 
-/** Material eines Teils im Querschnitt; die Komponente zeichnet jedes Material einheitlich. */
+/** Material eines Teils im Querschnitt; jedes Material wird im Bild einheitlich gezeichnet. */
 export type CrossSectionMaterial = 'magma' | 'water' | 'strata' | 'lava' | 'ice' | 'conduit';
+
+/**
+ * Zeichenreihenfolge der Materialien von hinten nach vorn: Gestein liegt über Wasser, Eis (Gletscher) über Gestein und
+ * Lava, der Schlot ganz vorn. Gilt für das Bild (`scripts/render-cross-sections.mjs`) und die Klickflächen darüber.
+ */
+export const MATERIAL_ORDER: readonly CrossSectionMaterial[] = ['magma', 'water', 'strata', 'lava', 'ice', 'conduit'];
+
+/** Vulkantypen mit eigener Querschnitt-Vorlage; Vulkankomplexe nutzen die Vorlage ihres vorherrschenden Typs. */
+export type CrossSectionTemplate = 'stratovolcano' | 'shield' | 'caldera' | 'lava-dome' | 'volcanic-field' | 'submarine';
 
 export interface CrossSectionShape {
   readonly d: string;
   readonly material: CrossSectionMaterial;
+  /**
+   * Verlauf der Schichten im Bild: `'flat'` = waagrecht, sonst ein Linienzug (`M x y L …`, x aufsteigend), dem sie folgen.
+   * Standard: die Oberkante des Teils.
+   */
+  readonly layers?: 'flat' | `M${string}`;
 }
 
 export interface CrossSectionPart {
@@ -130,6 +142,8 @@ export interface CrossSectionPart {
 /** Beschrifteter Querschnitt: Gelände ohne Auswahl, darüber die wählbaren Teile. */
 export interface CrossSection {
   readonly viewBox: string;
+  /** Vorlage, aus der der Querschnitt stammt; sie bestimmt, wie Gelände und erstarrte Lava im Bild aussehen. */
+  readonly template: CrossSectionTemplate;
   readonly title: Localized;
   /** Höhe des Wasserspiegels (Meer oder See) im Bild, falls der Querschnitt Wasser zeigt. */
   readonly seaLevelY?: number;

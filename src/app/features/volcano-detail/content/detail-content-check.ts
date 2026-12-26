@@ -1,4 +1,5 @@
 import { Localized, Volcano } from '../../../core/volcanoes/volcano';
+import { ELEVATION_SOURCE_URL, SATELLITE_SOURCE_URL } from './common-sources';
 import { DETAIL_SECTIONS, DetailSourceRole, VolcanoDetailContent } from './volcano-detail-content';
 
 /** Höchstlänge der Kurzbeschreibung im Kopfbereich (Zeichen). */
@@ -10,6 +11,11 @@ const REQUIRED_SOURCES: readonly { readonly role: DetailSourceRole; readonly nam
   { role: 'volcano-data', name: 'Vulkandaten' },
   { role: 'image', name: 'Kopfbild' },
   { role: 'map', name: 'Kartengrundlage' },
+];
+
+const REQUIRED_MAP_SOURCES: readonly { readonly url: string; readonly name: string }[] = [
+  { url: ELEVATION_SOURCE_URL, name: 'Höhendaten der Mini-Karte' },
+  { url: SATELLITE_SOURCE_URL, name: 'Satellitenfarben der Mini-Karte' },
 ];
 
 /** Sammelt alle zweisprachigen Texte eines Inhalts, egal wie tief sie liegen. */
@@ -84,6 +90,9 @@ function sourceProblems(content: VolcanoDetailContent): string[] {
   }
   for (const { role, name } of REQUIRED_SOURCES) {
     if (!content.sources.some((s) => s.role === role)) problems.push(`Quelle fehlt: ${name}`);
+  }
+  for (const { url, name } of REQUIRED_MAP_SOURCES) {
+    if (!content.sources.some((s) => s.url === url)) problems.push(`Quelle fehlt: ${name}`);
   }
   return problems;
 }

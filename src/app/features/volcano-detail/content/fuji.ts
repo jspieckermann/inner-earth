@@ -184,7 +184,7 @@ export const FUJI: VolcanoDetailContent = {
             en: 'Inside lies Old Fuji (the large shape). The even older Komitake lies beneath the northern flank (the smaller shape on the left). Both are buried beneath today’s cone. The shapes are strongly simplified.',
           },
           shape: {
-            d: 'M260 292L300 258L360 205L420 150L480 100L540 150L600 205L660 258L700 292Z M215 292L255 275L300 236L345 197L385 160L430 195L470 235L520 292Z',
+            d: 'M232 317L260 292L300 258L360 205L420 150L480 100L540 150L600 205L660 258L700 292L728 317L700 322L594 337L480 341L366 337L260 322Z M200 309L215 292L255 275L300 236L345 197L385 160L430 195L470 235L520 292L561 339L480 341L366 337L260 322Z',
             material: 'strata',
           },
           marker: [432, 252],

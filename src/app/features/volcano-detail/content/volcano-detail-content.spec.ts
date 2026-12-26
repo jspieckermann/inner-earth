@@ -75,6 +75,8 @@ describe('detail page content', () => {
         'Quelle ohne Lizenz: Bild',
         'Quelle fehlt: Vulkandaten',
         'Quelle fehlt: Kartengrundlage',
+        'Quelle fehlt: Höhendaten der Mini-Karte',
+        'Quelle fehlt: Satellitenfarben der Mini-Karte',
         'Datum ungültig: zuletzt geprüft',
         'Datum in der Zukunft: Stand',
       ]);

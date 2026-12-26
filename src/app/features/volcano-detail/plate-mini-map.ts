@@ -1,111 +1,138 @@
+import { IMAGE_LOADER, NgOptimizedImage } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { mapImageLoader } from '../../shared/detail-image-loader';
 import { PlateMap } from './content/volcano-detail-content';
 import { labelFill, labelSize, labelSpacing, labelTransform, labelWeight } from './svg-label-class';
 
 let nextId = 0;
 
 /**
- * Mini-Karte der Plattensituation aus echten Geodaten (Küsten, Plattengrenzen, Vulkane, gegebenenfalls Hotspot), mit Legende. Die sichtbare
+ * Mini-Karte der Plattensituation aus echten Geodaten: Reliefbild von Land und Meeresboden
+ * (`scripts/render-map-relief.mjs`), darüber deckungsgleich Plattengrenzen, Vulkane und gegebenenfalls Hotspot, dazu
+ * eine Legende. Linien und Texte haben einen dunklen Rand, damit sie auf jedem Untergrund lesbar sind. Die sichtbare
  * Bildunterschrift ist zugleich die Textalternative der Karte.
  */
 @Component({
   selector: 'app-plate-mini-map',
-  imports: [LocalizePipe, TranslatePipe],
+  imports: [LocalizePipe, TranslatePipe, NgOptimizedImage],
+  providers: [{ provide: IMAGE_LOADER, useValue: mapImageLoader }],
   template: `
     <figure class="m-0 flex flex-col gap-2">
-      <svg [attr.viewBox]="geo().viewBox" role="img" [attr.aria-labelledby]="uid + '-caption'" class="block h-auto w-full rounded-xl">
-        <defs>
-          <linearGradient [attr.id]="uid + '-sea'" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#103250" />
-            <stop offset="1" stop-color="#0a2035" />
-          </linearGradient>
-          <linearGradient [attr.id]="uid + '-land'" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#5a4f44" />
-            <stop offset="1" stop-color="#463d35" />
-          </linearGradient>
-          <marker [attr.id]="uid + '-head'" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M0 0L10 5L0 10Z" fill="#ffd2b3" />
-          </marker>
-        </defs>
-        <rect width="100%" height="100%" [attr.fill]="'url(#' + uid + '-sea)'" />
-        <path [attr.d]="geo().graticule" fill="none" stroke="#ffffff" stroke-opacity="0.07" />
-        <path [attr.d]="geo().land" [attr.fill]="'url(#' + uid + '-land)'" stroke="#8a7a68" stroke-width="0.8" stroke-linejoin="round" />
-        <path [attr.d]="geo().boundaries" fill="none" stroke="#c9c0b4" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="5 4" />
-        @if (geo().arc; as arc) {
-          <path [attr.d]="arc" fill="none" stroke="#ff9a5c" stroke-opacity="0.18" stroke-width="10" stroke-linecap="round" />
-          <path [attr.d]="arc" fill="none" stroke="#ff9a5c" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" />
-        }
-        @if (geo().subduction; as subduction) {
-          <path [attr.d]="subduction.line" fill="none" stroke="#f2ede6" stroke-width="2.2" stroke-linejoin="round" />
-          <path [attr.d]="subduction.teeth" fill="#f2ede6" data-teeth />
-        }
-        @if (geo().spreading; as spreading) {
-          <path [attr.d]="spreading.line" fill="none" stroke="#f2ede6" stroke-width="2.2" stroke-linejoin="round" />
-          <path
-            [attr.d]="spreading.arrows"
-            fill="none"
-            stroke="#f2ede6"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            data-spreading
-          />
-        }
-        @if (geo().hotspot; as hotspot) {
-          @if (hotspot.track; as track) {
-            <path [attr.d]="track" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="0.1 6" stroke-linecap="round" data-hotspot-track />
-          }
-          <g fill="none" stroke="#ffd166" data-hotspot>
-            <circle [attr.cx]="hotspot.at[0]" [attr.cy]="hotspot.at[1]" r="18" stroke-width="1.6" stroke-dasharray="4 3" />
-            <circle [attr.cx]="hotspot.at[0]" [attr.cy]="hotspot.at[1]" r="9" stroke-width="2.2" fill="#ffd166" fill-opacity="0.25" />
+      <div class="relative overflow-hidden rounded-xl bg-ocean-900">
+        <img
+          [ngSrc]="'images/volcanoes/' + volcanoId() + '/map'"
+          ngSrcset="640w, 1280w"
+          sizes="(min-width: 1040px) 760px, 100vw"
+          [width]="width() * 2"
+          [height]="height() * 2"
+          alt=""
+          class="block h-auto w-full"
+        />
+        <svg [attr.viewBox]="geo().viewBox" role="img" [attr.aria-labelledby]="uid + '-caption'" class="absolute inset-0 h-full w-full">
+          <defs>
+            <marker [attr.id]="uid + '-head'" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M0 0L10 5L0 10Z" fill="#ffd2b3" stroke="#0b2236" stroke-width="1" />
+            </marker>
+          </defs>
+          <path [attr.d]="geo().graticule" fill="none" stroke="#ffffff" stroke-opacity="0.1" />
+          <g fill="none" stroke="#0b2236" stroke-opacity="0.75" stroke-linecap="round" stroke-linejoin="round" data-casing>
+            <path [attr.d]="geo().boundaries" stroke-width="3.5" />
+            @if (geo().arc; as arc) {
+              <path [attr.d]="arc" stroke-width="4" />
+            }
+            @if (geo().subduction; as subduction) {
+              <path [attr.d]="subduction.line + subduction.teeth" stroke-width="5" />
+            }
+            @if (geo().spreading; as spreading) {
+              <path [attr.d]="spreading.line + spreading.arrows" stroke-width="5" />
+            }
+            @if (geo().hotspot; as hotspot) {
+              @if (hotspot.track; as track) {
+                <path [attr.d]="track" stroke-width="5" />
+              }
+              <circle [attr.cx]="hotspot.at[0]" [attr.cy]="hotspot.at[1]" r="18" stroke-width="4" />
+              <circle [attr.cx]="hotspot.at[0]" [attr.cy]="hotspot.at[1]" r="9" stroke-width="5" />
+            }
+            <path [attr.d]="motionPath()" stroke-width="6.5" />
           </g>
-        }
-        <path [attr.d]="motionPath()" stroke="#ffd2b3" stroke-width="3.5" stroke-linecap="round" [attr.marker-end]="'url(#' + uid + '-head)'" />
-        @for (v of volcanoes(); track v.id) {
-          @if (v.main) {
-            <circle [attr.cx]="v.x" [attr.cy]="v.y" r="13" fill="none" stroke="#ffb380" stroke-width="2" />
+          <path [attr.d]="geo().boundaries" fill="none" stroke="#e6ddd0" stroke-width="1.5" stroke-dasharray="5 4" />
+          @if (geo().arc; as arc) {
+            <path [attr.d]="arc" fill="none" stroke="#ffb380" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" />
           }
-          <path [attr.d]="v.triangle" fill="#ff7a2f" stroke="#0b2236" stroke-width="1.2" [attr.data-volcano]="v.id" />
-        }
-        <g font-family="Inter, system-ui, sans-serif" paint-order="stroke" stroke="#0b2236" stroke-width="4" stroke-linejoin="round">
+          @if (geo().subduction; as subduction) {
+            <path [attr.d]="subduction.line" fill="none" stroke="#f2ede6" stroke-width="2.2" stroke-linejoin="round" />
+            <path [attr.d]="subduction.teeth" fill="#f2ede6" data-teeth />
+          }
+          @if (geo().spreading; as spreading) {
+            <path [attr.d]="spreading.line" fill="none" stroke="#f2ede6" stroke-width="2.2" stroke-linejoin="round" />
+            <path
+              [attr.d]="spreading.arrows"
+              fill="none"
+              stroke="#f2ede6"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              data-spreading
+            />
+          }
+          @if (geo().hotspot; as hotspot) {
+            @if (hotspot.track; as track) {
+              <path [attr.d]="track" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="0.1 6" stroke-linecap="round" data-hotspot-track />
+            }
+            <g fill="none" stroke="#ffd166" data-hotspot>
+              <circle [attr.cx]="hotspot.at[0]" [attr.cy]="hotspot.at[1]" r="18" stroke-width="1.6" stroke-dasharray="4 3" />
+              <circle [attr.cx]="hotspot.at[0]" [attr.cy]="hotspot.at[1]" r="9" stroke-width="2.2" fill="#ffd166" fill-opacity="0.25" />
+            </g>
+          }
+          <path [attr.d]="motionPath()" stroke="#ffd2b3" stroke-width="3.5" stroke-linecap="round" [attr.marker-end]="'url(#' + uid + '-head)'" />
           @for (v of volcanoes(); track v.id) {
-            <text
-              [attr.x]="v.x + v.labelOffset[0]"
-              [attr.y]="v.y + v.labelOffset[1]"
-              [attr.text-anchor]="v.labelAnchor ?? 'start'"
-              [attr.font-size]="v.main ? 16 : 12"
-              [attr.font-weight]="v.main ? 700 : 400"
-              [attr.fill]="v.main ? '#f2ede6' : '#d9d1c6'"
-            >
-              {{ v.name | loc }}
-            </text>
+            @if (v.main) {
+              <circle [attr.cx]="v.x" [attr.cy]="v.y" r="13" fill="none" stroke="#0b2236" stroke-opacity="0.75" stroke-width="5" />
+              <circle [attr.cx]="v.x" [attr.cy]="v.y" r="13" fill="none" stroke="#ffb380" stroke-width="2" />
+            }
+            <path [attr.d]="v.triangle" fill="#ff7a2f" stroke="#0b2236" stroke-width="1.2" [attr.data-volcano]="v.id" />
           }
-          @for (label of labels(); track $index) {
-            <text
-              [attr.x]="label.x"
-              [attr.y]="label.y"
-              [attr.text-anchor]="label.anchor ?? 'start'"
-              [attr.fill]="fill(label)"
-              [attr.font-weight]="weight(label)"
-              [attr.font-size]="size(label)"
-              [attr.letter-spacing]="spacing(label)"
-              [style.text-transform]="transform(label)"
-            >
-              {{ label.text | loc }}
-            </text>
-          }
-        </g>
-        <g font-family="Inter, system-ui, sans-serif" font-size="11" fill="#c9c0b4" aria-hidden="true">
-          <path [attr.d]="scaleBar()" stroke="#c9c0b4" stroke-width="1.5" fill="none" />
-          <text [attr.x]="26 + geo().km100" [attr.y]="scaleY() + 4">100 km</text>
-          <g [attr.transform]="'translate(' + (width() - 28) + ' 30)'">
-            <path d="M0 -14L6 6L0 2L-6 6Z" fill="#f2ede6" />
-            <text y="20" text-anchor="middle" font-weight="600" fill="#f2ede6">N</text>
+          <g font-family="Inter, system-ui, sans-serif" paint-order="stroke" stroke="#0b2236" stroke-width="4" stroke-linejoin="round">
+            @for (v of volcanoes(); track v.id) {
+              <text
+                [attr.x]="v.x + v.labelOffset[0]"
+                [attr.y]="v.y + v.labelOffset[1]"
+                [attr.text-anchor]="v.labelAnchor ?? 'start'"
+                [attr.font-size]="v.main ? 16 : 12"
+                [attr.font-weight]="v.main ? 700 : 400"
+                [attr.fill]="v.main ? '#f2ede6' : '#d9d1c6'"
+              >
+                {{ v.name | loc }}
+              </text>
+            }
+            @for (label of labels(); track $index) {
+              <text
+                [attr.x]="label.x"
+                [attr.y]="label.y"
+                [attr.text-anchor]="label.anchor ?? 'start'"
+                [attr.fill]="fill(label)"
+                [attr.font-weight]="weight(label)"
+                [attr.font-size]="size(label)"
+                [attr.letter-spacing]="spacing(label)"
+                [style.text-transform]="transform(label)"
+              >
+                {{ label.text | loc }}
+              </text>
+            }
           </g>
-        </g>
-      </svg>
+          <g font-family="Inter, system-ui, sans-serif" font-size="11" fill="#f2ede6" stroke-linejoin="round" aria-hidden="true">
+            <path [attr.d]="scaleBar()" stroke="#0b2236" stroke-width="4" fill="none" />
+            <path [attr.d]="scaleBar()" stroke="#f2ede6" stroke-width="1.5" fill="none" />
+            <text [attr.x]="26 + geo().km100" [attr.y]="scaleY() + 4" paint-order="stroke" stroke="#0b2236" stroke-width="3.5">100 km</text>
+            <g [attr.transform]="'translate(' + (width() - 28) + ' 30)'">
+              <path d="M0 -14L6 6L0 2L-6 6Z" fill="#f2ede6" stroke="#0b2236" stroke-width="3" paint-order="stroke" />
+              <text y="20" text-anchor="middle" font-weight="600" paint-order="stroke" stroke="#0b2236" stroke-width="3.5">N</text>
+            </g>
+          </g>
+        </svg>
+      </div>
       <ul class="m-0 flex list-none flex-wrap gap-x-[18px] gap-y-1.5 p-0 text-[13px] text-ink-muted">
         @if (geo().subduction) {
           <li class="inline-flex items-center gap-1.5">
@@ -138,7 +165,7 @@ let nextId = 0;
         @if (geo().arc) {
           <li class="inline-flex items-center gap-1.5">
             <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
-              <path d="M0 6H30" stroke="#ff9a5c" stroke-width="1.6" stroke-dasharray="2 4" />
+              <path d="M1 6H30" stroke="#ffb380" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" />
             </svg>
             {{ 'detail.legend.arc' | t }}
           </li>
@@ -150,7 +177,7 @@ let nextId = 0;
         @if (geo().boundaries) {
           <li class="inline-flex items-center gap-1.5">
             <svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true">
-              <path d="M0 6H30" stroke="#c9c0b4" stroke-width="1.5" stroke-dasharray="5 4" />
+              <path d="M0 6H30" stroke="#e6ddd0" stroke-width="1.5" stroke-dasharray="5 4" />
             </svg>
             {{ boundaryLegend() | t }}
           </li>
@@ -161,9 +188,10 @@ let nextId = 0;
   `,
 })
 export class PlateMiniMap {
+  readonly volcanoId = input.required<string>();
   readonly map = input.required<PlateMap>();
 
-  /** Eindeutiger Präfix für IDs (Verläufe, Pfeilspitze, Bildunterschrift), falls die Karte mehrfach vorkommt. */
+  /** Eindeutiger Präfix für IDs (Pfeilspitze, Bildunterschrift), falls die Karte mehrfach vorkommt. */
   protected readonly uid = `plate-map-${nextId++}`;
 
   protected readonly geo = computed(() => this.map().geo);
@@ -189,7 +217,8 @@ export class PlateMiniMap {
     return { width, height };
   });
   protected readonly width = computed(() => this.dimensions().width);
-  protected readonly scaleY = computed(() => this.dimensions().height - 22);
+  protected readonly height = computed(() => this.dimensions().height);
+  protected readonly scaleY = computed(() => this.height() - 22);
   protected readonly scaleBar = computed(() => {
     const [y, length] = [this.scaleY(), this.geo().km100];
     return `M20 ${y}h${length}M20 ${y - 5}v10M${20 + length} ${y - 5}v10`;

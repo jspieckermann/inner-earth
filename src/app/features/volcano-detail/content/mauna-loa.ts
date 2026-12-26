@@ -165,7 +165,11 @@ export const MAUNA_LOA: VolcanoDetailContent = {
             de: 'Mauna Loa ist so schwer, dass er den Meeresboden unter sich um rund 8.000 m nach unten gedrückt hat. Vom eingedrückten Boden bis zum Gipfel misst der Vulkan rund 17.000 m.',
             en: 'Mauna Loa is so heavy that it has pushed the seafloor beneath it down by about 8,000 m. From this pressed-down floor to the summit the volcano measures about 17,000 m.',
           },
-          shape: { d: 'M40 300L920 300C760 356 200 356 40 300Z', material: 'lava' },
+          shape: {
+            d: 'M40 300L920 300C760 356 200 356 40 300Z',
+            material: 'lava',
+            layers: 'M40 300L117 318L222 331L350 340L480 342L610 340L738 331L843 318L920 300',
+          },
           marker: [300, 324],
         },
       },

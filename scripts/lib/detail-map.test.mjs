@@ -6,6 +6,7 @@ import {
   buildMapGeo,
   clip,
   clipLine,
+  landPath,
   mainVolcanoCoordinates,
   mapModule,
   mapVolcanoIds,
@@ -322,8 +323,14 @@ describe('mainVolcanoCoordinates', () => {
   });
 });
 
+describe('landPath', () => {
+  it('draws the coast in the pixels of the map', () => {
+    assert.match(landPath(LAND, MAP, projection(MAP).project), /^M-?\d+ -?\d+L.*Z$/);
+  });
+});
+
 describe('buildMapGeo', () => {
-  const data = { land: LAND, plates: PLATES, volcanoData: VOLCANO_DATA };
+  const data = { plates: PLATES, volcanoData: VOLCANO_DATA };
 
   it('builds a map without subduction zone and arc', () => {
     const geo = buildMapGeo(MAP, data);
@@ -332,7 +339,7 @@ describe('buildMapGeo', () => {
     assert.equal(geo.arc, undefined);
     assert.equal(geo.boundaries.match(/M/g).length, 2);
     assert.deepEqual(Object.keys(geo.volcanoes), ['alpha']);
-    assert.match(geo.land, /^M.*Z$/);
+    assert.equal(geo.land, undefined);
     assert.ok(geo.km100 > 0);
   });
 

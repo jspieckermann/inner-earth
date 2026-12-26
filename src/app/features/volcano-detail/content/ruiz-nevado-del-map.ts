@@ -1,11 +1,10 @@
 // Erzeugt von scripts/prepare-detail-maps.mjs – nicht von Hand ändern.
-// Küsten: Natural Earth (gemeinfrei); Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
+// Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
 // Vulkanpositionen: Global Volcanism Program. Koordinaten in Bildpunkten des viewBox.
 import type { PlateMapGeo } from './volcano-detail-content';
 
 export const RUIZ_NEVADO_DEL_MAP_GEO: PlateMapGeo = {
   viewBox: '0 0 640 480',
-  land: 'M650 -10L650 490L277 490L285 489L291 473L301 457L323 414L316 414L311 420L299 416L300 396L296 394L285 410L276 394L276 384L280 375L279 368L264 374L264 367L273 361L279 355L287 348L289 339L295 305L292 297L288 289L284 257L285 238L284 225L280 212L263 195L291 177L300 163L288 134L271 110L271 95L275 98L280 96L285 67L284 56L275 42L263 42L253 21L247 17L243 5L232 -10Z',
   graticule: 'M200 0V480M466.7 0V480M0 0H640M0 133.9H640M0 267.8H640M0 401.7H640',
   subduction: {
     line: 'M-280 1371L-286.7 1338.8L-270.7 1263.9L-280 1179.5L-230.7 974.7L-105.3 729.7L112 483.3L154.7 392.3L212 199.5L198.7 132.5',

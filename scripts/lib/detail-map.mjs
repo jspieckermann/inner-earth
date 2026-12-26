@@ -21,6 +21,8 @@ export function projection(map) {
   return {
     scale,
     project: ([lon, lat]) => [(lon - map.west) * cos * scale, (map.north - lat) * scale],
+    /** Umkehrung von `project`: Bildpunkt → [Länge, Breite]. */
+    unproject: ([x, y]) => [map.west + x / (cos * scale), map.north - y / scale],
     /** Bildpunkte je 100 km (1° Breite ≈ 111,2 km). */
     km100: (100 / 111.2) * scale,
   };
@@ -78,9 +80,10 @@ export function area(points) {
   return Math.abs(sum / 2);
 }
 
+/** Küsten als Pfad im Bildraster; ordnet im Relief Meer und Land zu (scripts/render-map-relief.mjs). */
 export function landPath(land, map, project) {
   let d = '';
-  for (const feature of land.features) {
+  for (const feature of land.features.filter(({ geometry }) => geometry)) {
     const polygons = feature.geometry.type === 'Polygon' ? [feature.geometry.coordinates] : feature.geometry.coordinates;
     for (const ring of polygons.flat()) {
       const clipped = clip(ring.map(project), -10, -10, map.width + 10, map.height + 10);
@@ -319,10 +322,10 @@ export function mainVolcanoCoordinates(id, records, curated = []) {
 }
 
 /**
- * Baut die Geodaten einer Karte (Struktur von `PlateMapGeo`) aus Küsten, Plattengrenzen und Vulkandaten. `curated` ist
+ * Baut die Geodaten einer Karte (Struktur von `PlateMapGeo`) aus Plattengrenzen und Vulkandaten. `curated` ist
  * die Startauswahl (Kennung, GVP-Nummer, Lage), für Hauptvulkane außerhalb der Vulkandaten.
  */
-export function buildMapGeo(map, { land, plates, volcanoData, curated = [] }) {
+export function buildMapGeo(map, { plates, volcanoData, curated = [] }) {
   const records = new Map(volcanoData.volcanoes.map((v) => [v.id, v]));
   const ids = mapVolcanoIds(map, new Set(records.keys()));
   const { project, km100 } = projection(map);
@@ -343,7 +346,6 @@ export function buildMapGeo(map, { land, plates, volcanoData, curated = [] }) {
   const volcanoes = Object.fromEntries(ids.map((id) => [id, project(coordinates(id)).map(round)]));
   return {
     viewBox: `0 0 ${map.width} ${map.height}`,
-    land: landPath(land, map, project),
     graticule: graticule(map, project),
     ...(subductions.length > 0 && {
       subduction: {
@@ -392,7 +394,7 @@ function nearestBoundary(boundaries, [nx, ny]) {
 export function mapModule(id, geo) {
   const name = id.toUpperCase().replace(/-/g, '_') + '_MAP_GEO';
   return `// Erzeugt von scripts/prepare-detail-maps.mjs – nicht von Hand ändern.
-// Küsten: Natural Earth (gemeinfrei); Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
+// Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
 // Vulkanpositionen: Global Volcanism Program. Koordinaten in Bildpunkten des viewBox.
 import type { PlateMapGeo } from './volcano-detail-content';
 

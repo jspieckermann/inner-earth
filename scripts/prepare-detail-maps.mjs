@@ -4,9 +4,10 @@
 // prepare-volcano-data). Die Ausschnitte stehen in scripts/detail-maps.config.mjs, die Rechenlogik in scripts/lib/.
 //
 // Quellen sind die Daten der Weltkarte in public/data/ (Herkunft und Lizenzen siehe public/data/README.md):
-// Küsten aus Natural Earth (gemeinfrei), Plattengrenzen aus PB2002 (Bird 2003, ODC-BY 1.0), Vulkanpositionen aus dem
-// GVP (Hauptvulkane außerhalb dieser Daten aus der Startauswahl, src/app/core/volcanoes/volcanoes.ts). Die Küsten werden auf den Kartenausschnitt zugeschnitten und vereinfacht; Koordinaten sind Bildpunkte im
-// viewBox der Karte (abstandstreue Zylinderprojektion mit Breitenkorrektur).
+// Plattengrenzen aus PB2002 (Bird 2003, ODC-BY 1.0), Vulkanpositionen aus dem
+// GVP (Hauptvulkane außerhalb dieser Daten aus der Startauswahl, src/app/core/volcanoes/volcanoes.ts). Koordinaten sind Bildpunkte
+// im viewBox der Karte (abstandstreue Zylinderprojektion mit Breitenkorrektur). Küsten und Gelände zeigt das Reliefbild
+// aus scripts/render-map-relief.mjs.
 import { readFile, writeFile } from 'node:fs/promises';
 import { DETAIL_MAPS } from './detail-maps.config.mjs';
 import { VOLCANOES } from '../src/app/core/volcanoes/volcanoes.ts';
@@ -19,18 +20,18 @@ if (maps.length === 0) {
   process.exit(1);
 }
 
-const [land, plates, volcanoData] = await Promise.all(
-  ['public/data/land.geojson', 'public/data/plates.json', 'public/data/volcanoes.json'].map(async (file) =>
+const [plates, volcanoData] = await Promise.all(
+  ['public/data/plates.json', 'public/data/volcanoes.json'].map(async (file) =>
     JSON.parse(await readFile(file, 'utf8')),
   ),
 );
 
 try {
   for (const map of maps) {
-    const geo = buildMapGeo(map, { land, plates, volcanoData, curated: VOLCANOES });
+    const geo = buildMapGeo(map, { plates, volcanoData, curated: VOLCANOES });
     const output = `src/app/features/volcano-detail/content/${map.id}-map.ts`;
     await writeFile(output, mapModule(map.id, geo));
-    console.log(`${output}: ${geo.land.length} Zeichen Küste, Vulkane ${Object.keys(geo.volcanoes).join(', ')}`);
+    console.log(`${output}: Vulkane ${Object.keys(geo.volcanoes).join(', ')}`);
   }
 } catch (error) {
   console.error(error.message);

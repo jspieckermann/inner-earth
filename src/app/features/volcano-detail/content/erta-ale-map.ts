@@ -1,11 +1,10 @@
 // Erzeugt von scripts/prepare-detail-maps.mjs – nicht von Hand ändern.
-// Küsten: Natural Earth (gemeinfrei); Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
+// Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
 // Vulkanpositionen: Global Volcanism Program. Koordinaten in Bildpunkten des viewBox.
 import type { PlateMapGeo } from './volcano-detail-content';
 
 export const ERTA_ALE_MAP_GEO: PlateMapGeo = {
   viewBox: '0 0 640 480',
-  land: 'M233 -10L240 -2L262 6L288 8L310 14L326 25L360 54L436 78L496 157L532 210L650 290L650 490L-10 490L-10 -10Z',
   graticule: 'M200 0V480M600 0V480M0 0H640M0 205.9H640M0 411.9H640',
   spreading: {
     line: 'M60 -830L118 -704.3L198 -607.5L266 -467.5L234 -267.7L134 -158.6L156 -28.8L322 259.5L218 368.6L302 494.3L442 657L530 578.7L606 704.3',

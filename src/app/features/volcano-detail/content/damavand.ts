@@ -122,7 +122,7 @@ export const DAMAVAND: VolcanoDetailContent = {
             de: 'Im Inneren stecken die Reste eines älteren, abgetragenen Vulkans. Die Form ist stark vereinfacht.',
             en: 'The remains of an older, eroded volcano lie inside. The shape is strongly simplified.',
           },
-          shape: { d: 'M280 290L350 248L420 204L480 190L540 204L610 248L680 290Z', material: 'strata' },
+          shape: { d: 'M252 320L280 290L350 248L420 204L480 190L540 204L610 248L680 290L708 320L594 337L480 341L366 337Z', material: 'strata' },
           marker: [570, 250],
         },
       },

@@ -1,11 +1,10 @@
 // Erzeugt von scripts/prepare-detail-maps.mjs – nicht von Hand ändern.
-// Küsten: Natural Earth (gemeinfrei); Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
+// Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
 // Vulkanpositionen: Global Volcanism Program. Koordinaten in Bildpunkten des viewBox.
 import type { PlateMapGeo } from './volcano-detail-content';
 
 export const VILLARRICA_MAP_GEO: PlateMapGeo = {
   viewBox: '0 0 640 480',
-  land: 'M650 -10L650 490L274 490L273 473L281 457L298 393L303 360L311 331L311 312L335 295L343 285L363 226L366 194L335 99L330 81L329 59L336 21L337 6L331 -10Z',
   graticule: 'M24.6 0V480M270.8 0V480M516.9 0V480M0 0H640M0 159.3H640M0 318.5H640M0 477.8H640',
   subduction: {
     line: 'M23.4 1220L46.8 1091L51.7 963.6L70.2 899.9L98.5 681.7L99.7 536.8L124.3 455.5L129.2 248.5L190.8 22.3L216.6 -203.9L238.8 -293.1L283.1 -385.4L311.4 -495.3L401.2 -662.6L411.1 -739L407.4 -837.8L423.4 -904.7L440.6 -1121.3L448 -1347.5L464 -1449.4L521.8 -1632.6L576 -2056.2L601.8 -2554.8',

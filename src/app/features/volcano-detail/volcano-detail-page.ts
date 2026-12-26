@@ -85,10 +85,10 @@ import { PlateMiniMap } from './plate-mini-map';
                         @for (paragraph of c.formation.paragraphs; track $index) {
                           <p class="m-0">{{ paragraph | loc }}</p>
                         }
-                        <app-plate-mini-map class="mt-1" [map]="c.formation.map" />
+                        <app-plate-mini-map class="mt-1" [volcanoId]="c.id" [map]="c.formation.map" />
                       }
                       @case ('structure') {
-                        <app-cross-section [data]="c.structure" />
+                        <app-cross-section [volcanoId]="c.id" [data]="c.structure" />
                       }
                       @case ('history') {
                         <app-eruption-timeline [timeline]="c.timeline" />

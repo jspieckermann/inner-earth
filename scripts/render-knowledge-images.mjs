@@ -10,57 +10,9 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
-import { fragment, SCENES, VERTEX } from './lib/knowledge-scenes.mjs';
-
-/** Läuft im Browser: zeichnet die Szene in Kacheln, damit ein Software-Renderer nicht in die Zeitgrenze läuft. */
-async function draw({ vertex, fragment, size, width, uniforms, earth }) {
-  const canvas = document.createElement('canvas');
-  const scale = width / size[0];
-  canvas.width = width;
-  canvas.height = Math.round(size[1] * scale);
-  const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true });
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw new Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.bindAttribLocation(program, 0, 'a');
-  gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
-  if (earth) {
-    const image = new Image();
-    image.src = earth;
-    await image.decode();
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-  }
-  for (const [name, value] of Object.entries({ ...uniforms, size, scale: [scale] })) {
-    gl[`uniform${value.length}fv`](gl.getUniformLocation(program, name), value);
-  }
-  gl.enable(gl.SCISSOR_TEST);
-  const tile = 200;
-  for (let y = 0; y < canvas.height; y += tile) {
-    for (let x = 0; x < canvas.width; x += tile) {
-      gl.scissor(x, y, tile, tile);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.finish();
-    }
-  }
-  return canvas.toDataURL('image/png');
-}
+import { SCENES } from './lib/knowledge-scenes.mjs';
+import { drawScene } from './lib/scene-renderer.mjs';
+import { fragment, VERTEX } from './lib/shader.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -89,11 +41,11 @@ try {
         ? `data:image/jpeg;base64,${(await readFile(values.earth)).toString('base64')}`
         : undefined;
     const page = await browser.newPage();
-    const url = await page.evaluate(draw, {
+    const url = await page.evaluate(drawScene, {
       ...options,
       vertex: VERTEX,
       fragment: fragment(scene),
-      earth,
+      textures: earth ? [{ name: 'earth', image: earth }] : [],
     });
     await page.close();
     const png = Buffer.from(url.split(',')[1], 'base64');

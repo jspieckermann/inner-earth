@@ -207,7 +207,7 @@ export const FOURNAISE_PITON_DE_LA: VolcanoDetailContent = {
             de: 'Der Piton de la Fournaise wuchs an der Flanke eines älteren Vulkans, des Piton des Neiges (3.069 m). Der tauchte vor rund 2 Millionen Jahren aus dem Meer auf und bricht seit mehr als 20.000 Jahren nicht mehr aus.',
             en: 'Piton de la Fournaise grew on the flank of an older volcano, Piton des Neiges (3,069 m). That one rose out of the sea about 2 million years ago and has not erupted for more than 20,000 years.',
           },
-          shape: { d: 'M0 208L250 208L296 216L334 232L262 300L0 300Z', material: 'strata' },
+          shape: { d: 'M0 208L250 208L296 216L334 232L400 300L0 300Z', material: 'strata' },
           marker: [110, 252],
         },
       },

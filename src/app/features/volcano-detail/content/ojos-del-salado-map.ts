@@ -1,11 +1,10 @@
 // Erzeugt von scripts/prepare-detail-maps.mjs – nicht von Hand ändern.
-// Küsten: Natural Earth (gemeinfrei); Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
+// Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
 // Vulkanpositionen: Global Volcanism Program. Koordinaten in Bildpunkten des viewBox.
 import type { PlateMapGeo } from './volcano-detail-content';
 
 export const OJOS_DEL_SALADO_MAP_GEO: PlateMapGeo = {
   viewBox: '0 0 640 480',
-  land: 'M650 -10L650 490L154 490L152 470L155 461L168 450L177 435L181 414L191 397L196 354L203 321L207 310L219 296L222 292L224 281L224 254L225 238L236 206L237 192L248 160L250 136L255 124L254 111L256 79L249 61L248 51L257 20L274 -3L276 -10Z',
   graticule: 'M94.8 0V480M331.9 0V480M568.9 0V480M0 79.9H640M0 213H640M0 346.2H640M0 479.3H640',
   subduction: {
     line: 'M-380.4 2697.3L-357.9 2589.5L-353.2 2483L-335.4 2429.7L-308.1 2247.3L-307 2126.2L-283.3 2058.3L-278.5 1885.2L-219.3 1696.1L-194.4 1507.1L-173 1432.5L-130.4 1355.3L-103.1 1263.5L-16.6 1123.7L-7.1 1059.8L-10.7 977.2L4.7 921.3L21.3 740.2L28.4 551.2L43.9 466L99.6 312.9L151.7 -41.3L176.6 -458',

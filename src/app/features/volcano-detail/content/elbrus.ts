@@ -139,7 +139,7 @@ export const ELBRUS: VolcanoDetailContent = {
             de: 'Der Elbrus trug 2017 noch rund 112 km² Eis. Bei einem Ausbruch könnte es schmelzen und Schlammströme auslösen.',
             en: 'In 2017 Elbrus still carried about 112 km² of ice. In an eruption it could melt and set off mudflows.',
           },
-          shape: { d: 'M330 202L360 174L410 109L436 72L442 82L416 120L366 185L334 213Z', material: 'ice' },
+          shape: { d: 'M330 193L360 165L410 100L440 58L456 43L470 58L480 62L490 58L504 43L520 58L526 67L548 55L566 53L590 83L624 135L646 179L646 188L624 144L590 92L566 62L548 64L526 76L520 67L504 52L490 67L480 71L470 67L456 52L440 67L410 109L360 174L330 202Z', material: 'ice' },
           marker: [356, 140],
         },
       },

@@ -133,7 +133,7 @@ const SECTION = crossSectionFromTemplate('shield', {
           de: 'Kīlauea liegt an der Südostflanke des viel größeren Mauna Loa. Von dort aus gesehen ist er nur eine Beule am Hang, aber ein eigener Vulkan.',
           en: 'Kīlauea lies on the south-east flank of the much larger Mauna Loa. Seen from there, it is only a bulge on the slope, but it is a volcano of its own.',
         },
-        shape: { d: 'M0 168L140 190L260 210L390 217L300 245L160 281L0 300Z', material: 'strata' },
+        shape: { d: 'M0 168L140 190L260 210L340 214L390 217L412 244L428 272L440 300L0 300Z', material: 'strata' },
         marker: [110, 236],
       },
     },

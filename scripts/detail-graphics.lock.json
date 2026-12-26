@@ -1,0 +1,202 @@
+{
+  "agung": {
+    "cross-section": "299ecbd8313d4f9e",
+    "map": "f94ee40b75118079"
+  },
+  "aira": {
+    "cross-section": "03eeea7755533a4b",
+    "map": "351074c022c9da41"
+  },
+  "ararat": {
+    "cross-section": "e53e667d9224dc60",
+    "map": "87b9d98d938c6a5a"
+  },
+  "arenal": {
+    "cross-section": "6e9b3598d99b3344",
+    "map": "54fb31e1cce6b92e"
+  },
+  "cameroon": {
+    "cross-section": "e67d0aac582db433",
+    "map": "ed1f490154e60c7c"
+  },
+  "campi-flegrei": {
+    "cross-section": "73b279b8015ab5ce",
+    "map": "671de74768df8800"
+  },
+  "chimborazo": {
+    "cross-section": "bcfbc60f71a88adc",
+    "map": "0304689055128553"
+  },
+  "cotopaxi": {
+    "cross-section": "798123cd1e60005c",
+    "map": "0304689055128553"
+  },
+  "damavand": {
+    "cross-section": "9544d9a78f5b2bb6",
+    "map": "0d70bf808c2f7e6b"
+  },
+  "elbrus": {
+    "cross-section": "b3f9b0b98292073b",
+    "map": "5945571c307488a6"
+  },
+  "erebus": {
+    "cross-section": "4487688f6287db99",
+    "map": "a10244412a58a60f"
+  },
+  "erta-ale": {
+    "cross-section": "70162d02190678ba",
+    "map": "b7f9d6573646f4d6"
+  },
+  "etna": {
+    "cross-section": "d5ecb7f8c3e290d7",
+    "map": "f6d63c7e8fe3ef9b"
+  },
+  "eyjafjallajokull": {
+    "cross-section": "ef7dbdd319908335",
+    "map": "ce13078bac7eba93"
+  },
+  "fournaise-piton-de-la": {
+    "cross-section": "dcd754be2a14c4f9",
+    "map": "26ed827f8173821c"
+  },
+  "fuego": {
+    "cross-section": "3e96c6f6e298e229",
+    "map": "562d44a6ee3667ae"
+  },
+  "fuji": {
+    "cross-section": "c06a920d03ed208c",
+    "map": "eef543e46b0ec912"
+  },
+  "grimsvotn": {
+    "cross-section": "f2d7a6a180a2318a",
+    "map": "e91bb711c8c11437"
+  },
+  "hekla": {
+    "cross-section": "68d3031fd2fcabe1",
+    "map": "ce13078bac7eba93"
+  },
+  "hunga-tonga-hunga-ha-apai": {
+    "cross-section": "4a5529b692860a4d",
+    "map": "93a81b85e1a02fe1"
+  },
+  "kilauea": {
+    "cross-section": "55f75d5e47ec0eb1",
+    "map": "1e02bf4aaac241fb"
+  },
+  "kilimanjaro": {
+    "cross-section": "c012c31c6a801925",
+    "map": "be59cf02929a9f19"
+  },
+  "klyuchevskoy": {
+    "cross-section": "b79f61c9092d1145",
+    "map": "019d7bc563d58f8c"
+  },
+  "krakatau": {
+    "cross-section": "064b4def014f073f",
+    "map": "b6f4bb8e04a07cd8"
+  },
+  "la-palma": {
+    "cross-section": "d8d4892afd51a29e",
+    "map": "d066c41621f7b2c9"
+  },
+  "laacher-see": {
+    "cross-section": "68b0ec12e9da9d61",
+    "map": "628089a04784b89e"
+  },
+  "mauna-loa": {
+    "cross-section": "d3a429c7ad85a4e5",
+    "map": "1e02bf4aaac241fb"
+  },
+  "mayon": {
+    "cross-section": "b387ab6829f05061",
+    "map": "3626e7a952e515dd"
+  },
+  "merapi": {
+    "cross-section": "b6502ece014ee1c4",
+    "map": "b6f4bb8e04a07cd8"
+  },
+  "mount-st-helens": {
+    "cross-section": "c24c2b5fa5030ca8",
+    "map": "547b86cb517166e4"
+  },
+  "novarupta": {
+    "cross-section": "073d01fad9fd26da",
+    "map": "b67cdea6340ef6da"
+  },
+  "nyiragongo": {
+    "cross-section": "c07ab430da4829bd",
+    "map": "e8fcff608021dc59"
+  },
+  "ojos-del-salado": {
+    "cross-section": "755f6864538f92db",
+    "map": "41cda6645ea91a9a"
+  },
+  "pelee": {
+    "cross-section": "32b337047b6108f4",
+    "map": "754a7d78c8bba784"
+  },
+  "pinatubo": {
+    "cross-section": "534f225ccc21e8fa",
+    "map": "3626e7a952e515dd"
+  },
+  "popocatepetl": {
+    "cross-section": "88d9af6cfe39277b",
+    "map": "d23b95429a8e8115"
+  },
+  "rainier": {
+    "cross-section": "6046c4fdbec4297c",
+    "map": "547b86cb517166e4"
+  },
+  "reykjanes": {
+    "cross-section": "1ed2f6861030eed5",
+    "map": "3ba5659a205e95d4"
+  },
+  "ruapehu": {
+    "cross-section": "45ca0e05a15441d7",
+    "map": "88b27a2d1782586d"
+  },
+  "ruiz-nevado-del": {
+    "cross-section": "4d59a5053bef9188",
+    "map": "71b78508cffb593d"
+  },
+  "santorini": {
+    "cross-section": "4baef8bbe648b8a2",
+    "map": "c3846f3783308a70"
+  },
+  "soufriere-hills": {
+    "cross-section": "4229ccd5614b6bf9",
+    "map": "754a7d78c8bba784"
+  },
+  "stromboli": {
+    "cross-section": "a3d4ae8362841489",
+    "map": "f6d63c7e8fe3ef9b"
+  },
+  "taal": {
+    "cross-section": "dab665a09d9d0d8b",
+    "map": "3626e7a952e515dd"
+  },
+  "tambora": {
+    "cross-section": "7b02c117f1fd7f7b",
+    "map": "f94ee40b75118079"
+  },
+  "taupo": {
+    "cross-section": "b9ea58dcb26b29bd",
+    "map": "88b27a2d1782586d"
+  },
+  "teide": {
+    "cross-section": "8ceefefbf57c102b",
+    "map": "d066c41621f7b2c9"
+  },
+  "vesuvius": {
+    "cross-section": "905ea82d96a40035",
+    "map": "671de74768df8800"
+  },
+  "villarrica": {
+    "cross-section": "52162d2ccda5216b",
+    "map": "dfc29a3e4a3093d5"
+  },
+  "yellowstone": {
+    "cross-section": "13d6812404d6c7a3",
+    "map": "bbf20b17632e4210"
+  }
+}

@@ -1,9 +1,8 @@
 import { SvgLabel } from './content/volcano-detail-content';
 
 /**
- * Schriftfarbe einer Beschriftung in Illustrationen. Alle Töne erfüllen ≥ 4,5:1 auf dem Meer der Mini-Karte
- * (#0a2035–#103250) und dem Himmel bzw. Gestein des Querschnitts; Beschriftungen über Land haben zusätzlich einen Rand
- * in Meeresfarbe.
+ * Schriftfarbe einer Beschriftung in Illustrationen. Alle Texte haben einen dunklen Rand (Karte #0b2236, Querschnitt
+ * #12110f), gegen den jeder Ton ≥ 4,5:1 erreicht; so sind sie auf jedem Relief und Gestein lesbar.
  */
 export const LABEL_FILL: Record<NonNullable<SvgLabel['tone']>, string> = {
   land: '#f2ede6',

@@ -15,6 +15,13 @@
 //             abgeschnitten
 // arc         optional: Vulkane des Vulkanbogens in ihrer Reihenfolge entlang des Bogens; der Bogen verbindet sie
 // volcanoes   optional: weitere Nachbarvulkane ohne Bogen
+// ice         optional: true für eisbedecktes Gebiet; die Höhendaten zeigen dort den Fels unter dem Eis, das Relief
+//             zeichnet darum alles innerhalb der Küstenlinie und das Schelfeis als Eis
+// seabed      optional: false, wenn die Höhendaten für das Meer im Ausschnitt fehlerhaft sind (Kaspisches Meer); es
+//             erscheint dann als glatte Fläche
+// lakes       optional: Punkte [[Länge, Breite], …] in Seen, die Natural Earth und Satellitenbild nicht zeigen; gefüllt
+//             wird die ebene Fläche um den Punkt
+// haze        optional: true, wenn das Satellitenbild im Tiefland Wolkenreste zeigt, die wie Schnee aussähen
 // Gemeinsame Ausschnitte: Vulkane derselben Region teilen Ausschnitt und Plattensituation, damit ihre Karten nicht
 // auseinanderlaufen. Jeder Vulkan braucht trotzdem einen eigenen Eintrag (er selbst ist der hervorgehobene Hauptvulkan).
 
@@ -254,6 +261,7 @@ const LUZON = {
 // Bogen: Vulkanbogen der Nordanden (GVP-Region „Northern Andean Volcanic Arc“) von Nord nach Süd über die Hauptvulkane
 // beider Seiten; Ecuador hat zwei Vulkanreihen (West- und Ostkordillere), der Bogen deutet sie nur als eine Kurve an.
 const ECUADOR_ANDES = {
+  haze: true,
   west: -82.2,
   east: -77.7,
   north: 0.6,
@@ -270,6 +278,7 @@ const ECUADOR_ANDES = {
 // ohne Zacken. Ausschnitt gegenüber dem Richtwert (79° bis 74,2° West) um 0,5° nach Westen verschoben, damit vor dem
 // Graben Platz für Beschriftung und Pfeil bleibt. Kein Bogen: Die Nachbarn liegen auf rund 70 km dicht beieinander.
 const COLOMBIA_CENTRAL_CORDILLERA = {
+  haze: true,
   west: -79.5,
   east: -74.7,
   north: 7.0,
@@ -344,6 +353,7 @@ const COSTA_RICA = {
   width: 640,
   height: 480,
   refLat: 10.3,
+  lakes: [[-84.88, 10.51]], // Arenal-See
   subduction: { near: [-86.1, 9.9], upperPlate: [-85.0, 10.6] },
 };
 
@@ -423,7 +433,7 @@ export const DETAIL_MAPS = [
   // zusammenstoßen und keine ozeanische Platte mehr abtaucht.
   { id: 'ararat', west: 40.2, east: 47.6, north: 41.6, width: 640, height: 480, refLat: 39.4, volcanoes: ['nemrut-dagi', 'tenduruk-dagi', 'aragats'] },
   // Elburs-Gebirge. Keine Plattengrenze und kein weiterer GVP-Vulkan im Ausschnitt (nächste PB2002-Grenze rund 530 km).
-  { id: 'damavand', west: 48.5, east: 55.7, north: 38.2, width: 640, height: 480, refLat: 36.0 },
+  { id: 'damavand', west: 48.5, east: 55.7, north: 38.2, width: 640, height: 480, refLat: 36.0, seabed: false },
   // Tonga. Subduktionszone: PB2002-Grenze 35 (Pazifische Platte taucht nach Westen ab, Tongagraben).
   {
     id: 'hunga-tonga-hunga-ha-apai',
@@ -437,7 +447,7 @@ export const DETAIL_MAPS = [
     arc: ['hunga-tonga-hunga-ha-apai', 'tofua', 'late'],
   },
   // Rossinsel. Keine Plattengrenze im Ausschnitt: Die nächste PB2002-Grenze ist mehr als 1.300 km entfernt.
-  { id: 'erebus', west: 160.5, east: 174.5, north: -76.6, width: 640, height: 480, refLat: -77.7, volcanoes: ['royal-society-range', 'morning'] },
+  { id: 'erebus', west: 160.5, east: 174.5, north: -76.6, width: 640, height: 480, refLat: -77.7, ice: true, seabed: false, volcanoes: ['royal-society-range', 'morning'] },
   // Golf von Guinea: Kamerunberg, Bioko (Pico Basilé) und Tombel-Graben. Keine Plattengrenze und kein Hotspot im
   // Ausschnitt: Die nächste PB2002-Grenze ist mehr als 2.300 km entfernt. Der Ursprung der Kamerun-Linie ist umstritten
   // (Mantelaufstieg unter einer „Hot Line“ gegenüber Randströmung im oberen Mantel), deshalb zeigt die Karte keinen
@@ -614,6 +624,7 @@ export const DETAIL_MAPS = [
     width: 640,
     height: 480,
     refLat: 13.8,
+    lakes: [[40.9, 13.28]], // Afrera-See
     spreading: { near: [40.5, 13.6], segment: { from: [40.61, 13.7], to: [40.4, 12.6] } },
     volcanoes: ['alu-dalafilla', 'hayli-gubbi', 'dallol', 'afdera', 'nabro'],
   },

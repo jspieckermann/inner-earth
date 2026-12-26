@@ -93,8 +93,8 @@ export const ARARAT: VolcanoDetailContent = {
       crater: {
         label: { de: 'Großer Ararat', en: 'Greater Ararat' },
         text: {
-          de: 'Der Hauptgipfel. Eine Eiskappe bedeckt ihn; das Eis zieht sich zurück.',
-          en: 'The main summit. An ice cap covers it; the ice is retreating.',
+          de: 'Der Hauptgipfel ist über 5.100 m hoch.',
+          en: 'The main summit is more than 5,100 m high.',
         },
         marker: [430, 34],
       },
@@ -108,6 +108,22 @@ export const ARARAT: VolcanoDetailContent = {
     extraParts: [
       {
         after: 'crater',
+        part: {
+          id: 'glacier',
+          label: { de: 'Eiskappe', en: 'Ice cap' },
+          text: {
+            de: 'Eine Eiskappe bedeckt den Hauptgipfel; das Eis zieht sich zurück.',
+            en: 'An ice cap covers the main summit; the ice is retreating.',
+          },
+          shape: {
+            d: 'M360 174L410 109L440 67L456 52L470 67L480 71L490 67L504 52L520 67L550 109L600 174L600 165L550 100L520 58L504 43L490 58L480 62L470 58L456 43L440 58L410 100L360 165Z',
+            material: 'ice',
+          },
+          marker: [392, 122],
+        },
+      },
+      {
+        after: 'glacier',
         part: {
           id: 'little-ararat',
           label: { de: 'Kleiner Ararat', en: 'Little Ararat' },

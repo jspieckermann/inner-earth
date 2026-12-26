@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, Page, test } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
 import { DETAIL_PAGE_IDS } from '../src/app/core/volcanoes/detail-pages';
 import { TOP_VOLCANOES } from '../src/app/core/volcanoes/famous-volcanoes';
 import { mainNav, marker, openMap, openOptions, optionsPanel, showAllSwitch } from './support/map';
@@ -151,6 +151,68 @@ test.describe('Beschrifteter Querschnitt', () => {
   });
 });
 
+/** Querschnitt und Mini-Karte: Reliefbild (ohne eigenen Namen, `alt=""`) und das SVG mit Namen darüber. */
+const GRAPHICS = [
+  { heading: 'Aufbau', svgName: /Santorin/, file: 'cross-section' },
+  { heading: 'Entstehung', svgName: /Ägäische Platte/, file: 'map' },
+] as const;
+
+/** Bild des Abschnitts, ins Sichtfeld gescrollt (es lädt verzögert) und fertig geladen. */
+async function loadedImage(page: Page, heading: string): Promise<Locator> {
+  const image = section(page, heading).locator('img');
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0))).toBeGreaterThan(0);
+  return image;
+}
+
+/** Die vom Browser aus `srcset` gewählte Bilddatei. */
+const currentSrc = (image: Locator) => image.evaluate((img: HTMLImageElement) => img.currentSrc);
+
+test.describe('Realistische Bilder aus den Daten der Seite', () => {
+  test(
+    'Bild und Umriss passen zusammen: beide Bilder laden deckungsgleich, ohne fremde Server',
+    { tag: '@layout' },
+    async ({ page, baseURL }) => {
+      const foreign: string[] = [];
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        if (url.protocol.startsWith('http') && url.origin !== new URL(baseURL!).origin) foreign.push(url.href);
+      });
+      await openSantorini(page);
+
+      for (const { heading, svgName, file } of GRAPHICS) {
+        const image = await loadedImage(page, heading);
+        await expect(image).toHaveJSProperty('alt', '');
+        expect(await currentSrc(image)).toMatch(new RegExp(`/images/volcanoes/santorini/${file}-\\d+\\.webp$`));
+        const overlay = section(page, heading).getByRole('img', { name: svgName });
+        const [picture, svg] = [(await image.boundingBox())!, (await overlay.boundingBox())!];
+        for (const key of ['x', 'y', 'width', 'height'] as const) {
+          expect(Math.abs(picture[key] - svg[key]), `${file}: ${key}`).toBeLessThan(1);
+        }
+      }
+      expect(foreign).toEqual([]);
+    },
+  );
+
+  // Die Dateiwahl hängt von Breite und Pixeldichte ab; beides ist hier fest vorgegeben, ein Lauf genügt.
+  for (const { screen, viewport, deviceScaleFactor, widths } of [
+    { screen: 'Smartphone', viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, widths: [800, 640] },
+    { screen: 'großer Bildschirm', viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, widths: [1600, 1280] },
+  ]) {
+    test.describe(screen, () => {
+      test.use({ viewport, deviceScaleFactor });
+
+      test(`Neuer Vulkan: beide Bilder in der Größe für ${screen}`, async ({ page }) => {
+        await openSantorini(page);
+        for (const [i, { heading, file }] of GRAPHICS.entries()) {
+          const image = await loadedImage(page, heading);
+          expect(await currentSrc(image)).toContain(`/santorini/${file}-${widths[i]}.webp`);
+        }
+      });
+    });
+  }
+});
+
 test.describe('Wissens-Brücken, Heute und Quellen', () => {
   test('Brücke Caldera; Stand und Überwachungsstelle; Quellen zugeklappt; Quellen Santorin', async ({
     page,
@@ -174,7 +236,7 @@ test.describe('Wissens-Brücken, Heute und Quellen', () => {
     // Quellen: zu Beginn zugeklappt, Überschrift, Anzahl und Datum sichtbar.
     const sources = section(page, 'Quellen');
     const toggle = sources.locator('summary');
-    await expect(toggle).toContainText('7 Einträge · Zuletzt geprüft: 17. Dezember 2026');
+    await expect(toggle).toContainText('9 Einträge · Zuletzt geprüft: 17. Dezember 2026');
     await expect(sources.getByText(/Global Volcanism Program/)).toBeHidden();
     await toggle.focus();
     await page.keyboard.press('Enter');
@@ -224,7 +286,7 @@ test.describe('Zweisprachiger Inhalt', () => {
     await expect(entries.first()).toContainText('c. 1600 BCE');
     await expect(entries.last()).toContainText('1950');
     await expect(section(page, 'Profile').getByText('36.40° N, 25.40° E', { exact: true })).toBeVisible();
-    await expect(section(page, 'Sources').locator('summary')).toContainText('7 entries · Last checked: December 17, 2026');
+    await expect(section(page, 'Sources').locator('summary')).toContainText('9 entries · Last checked: December 17, 2026');
   });
 });
 
@@ -374,15 +436,24 @@ test.describe('Detailseiten Nordatlantik und Mitteleuropa', () => {
     await expect(legend(page).filter({ hasText: 'Rücken: Platten driften auseinander' })).toHaveCount(1);
   });
 
-  test('Eyjafjallajökull unter dem Gletscher', async ({ page }) => {
+  test('Teil im Bild wählen: Eyjafjallajökull unter dem Gletscher', async ({ page }) => {
     await page.goto('/volcano/eyjafjallajokull');
     const glacier = crossSectionParts(page).filter({ hasText: 'Gletscher' });
-    await expect(glacier).toHaveCount(1);
-    await glacier.click();
+    await expect(glacier).toHaveAttribute('aria-pressed', 'false');
+
+    // Klick ins Bild auf die Eiskappe (Punkt 480/101 im viewBox 960 × 440), neben den Nummern.
+    const picture = aufbau(page).getByRole('img');
+    await picture.scrollIntoViewIfNeeded();
+    const { width, height } = (await picture.boundingBox())!;
+    await picture.click({ position: { x: (480 / 960) * width, y: (101 / 440) * height } });
+
     await expect(glacier).toHaveAttribute('aria-pressed', 'true');
     await expect(aufbau(page).getByText(/^Eine Eiskappe/)).toBeVisible();
-    // Eis mit eigener Kontur, unterscheidbar von Wasser und Gestein.
-    await expect(aufbau(page).locator('path[data-ice-outline]')).toHaveCount(1);
+    // Der Umriss folgt genau der Fläche des Eises.
+    await expect(aufbau(page).locator('path[data-highlight]')).toHaveAttribute(
+      'd',
+      (await aufbau(page).locator('path[data-part="glacier"]').getAttribute('d'))!,
+    );
   });
 
   test('Laacher See mit See', async ({ page }) => {
@@ -419,7 +490,6 @@ test.describe('Detailseiten Nordatlantik und Mitteleuropa', () => {
     await expect(crossSectionParts(page).filter({ hasText: 'Calderarand' })).toHaveCount(1);
     await expect(crossSectionParts(page).filter({ hasText: 'Eis des Vatnajökull' })).toHaveCount(1);
     await expect(crossSectionParts(page).filter({ hasText: 'See unter dem Eis' })).toHaveCount(1);
-    await expect(aufbau(page).locator('path[data-ice-outline]')).toHaveCount(1);
   });
 
   test('Reykjanes bei Grindavík', async ({ page }) => {

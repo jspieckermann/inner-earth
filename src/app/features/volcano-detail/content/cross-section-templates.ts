@@ -3,12 +3,10 @@ import {
   CrossSection,
   CrossSectionMaterial,
   CrossSectionPart,
+  CrossSectionShape,
+  CrossSectionTemplate,
   SvgLabel,
 } from './volcano-detail-content';
-
-/** Vulkantypen mit eigener Querschnitt-Vorlage; Vulkankomplexe nutzen die Vorlage ihres vorherrschenden Typs. */
-export type CrossSectionTemplate =
-  'stratovolcano' | 'shield' | 'caldera' | 'lava-dome' | 'volcanic-field' | 'submarine';
 
 export const CROSS_SECTION_TEMPLATES: readonly CrossSectionTemplate[] = [
   'stratovolcano',
@@ -244,9 +242,9 @@ function part(
   d: string,
   material: CrossSectionMaterial,
   marker: Point,
-  partId: string = id,
+  { partId = id, layers }: { partId?: string; layers?: CrossSectionShape['layers'] } = {},
 ): CrossSectionPart {
-  return { id: partId, ...TEXT[id], shape: { d, material }, marker };
+  return { id: partId, ...TEXT[id], shape: { d, material, ...(layers && { layers }) }, marker };
 }
 
 /** Skaliert Höhen um die Grundlinie `base` und Kraterpunkte (|x − cx| < inner) um die Mitte. */
@@ -430,6 +428,7 @@ const caldera: Builder = (o) => {
           ]),
         'strata',
         [236, r(surfaceAt(s, 236)) + 62],
+        { layers: 'flat' },
       ),
       part('sea', '', 'water', [52, (o.seaY ?? 0) + 26]),
     ],
@@ -544,7 +543,7 @@ const submarine: Builder = (o) => {
         380,
         r(surfaceAt(s, 380)) + 20,
       ]),
-      part('ocean', '', 'water', [120, (o.seaY ?? 0) + 60], 'sea'),
+      part('ocean', '', 'water', [120, (o.seaY ?? 0) + 60], { partId: 'sea' }),
     ],
     water: () => 'sea',
   };
@@ -651,6 +650,7 @@ export function crossSectionFromTemplate(
 
   return {
     viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
+    template,
     title: options.title,
     ...(seaY !== undefined && { seaLevelY: seaY }),
     ground: 'M' + geometry.surface.map(([x, y]) => `${r(x)} ${r(y)}`).join('L') + `V${HEIGHT}H0Z`,

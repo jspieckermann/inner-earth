@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { VOLCANOES } from '../../core/volcanoes/volcanoes';
-import { detailImageLoader } from '../../shared/detail-image-loader';
+import { detailImageLoader, mapImageLoader } from '../../shared/detail-image-loader';
 import { DetailSources } from '../../shared/detail-sources';
 import { SANTORINI } from './content/santorini';
 import { CrossSectionView } from './cross-section';
@@ -70,6 +70,9 @@ describe('detail page sections', () => {
       expect(detailImageLoader({ src: 'a/b', width: 640 })).toBe('a/b-800.webp');
       expect(detailImageLoader({ src: 'a/b', width: 1200 })).toBe('a/b-1600.webp');
       expect(detailImageLoader({ src: 'a/b' })).toBe('a/b-1600.webp');
+      expect(mapImageLoader({ src: 'a/map', width: 640 })).toBe('a/map-640.webp');
+      expect(mapImageLoader({ src: 'a/map', width: 1080 })).toBe('a/map-1280.webp');
+      expect(mapImageLoader({ src: 'a/map' })).toBe('a/map-1280.webp');
     });
   });
 
@@ -98,7 +101,7 @@ describe('detail page sections', () => {
 
   describe('PlateMiniMap', () => {
     it('is an image named by its visible caption, with labels in the active language', async () => {
-      const fixture = await render(PlateMiniMap, { map: SANTORINI.formation.map });
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: SANTORINI.formation.map });
       const el = fixture.nativeElement as HTMLElement;
       const svg = el.querySelector('svg')!;
       expect(svg.getAttribute('role')).toBe('img');
@@ -122,10 +125,37 @@ describe('detail page sections', () => {
       expect(el.querySelector('li')?.textContent?.trim()).toBe('Subduction zone');
     });
 
+    it('lies on the relief of the volcano, which loads only when needed', async () => {
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: SANTORINI.formation.map });
+      const img = (fixture.nativeElement as HTMLElement).querySelector('img')!;
+      expect(img.getAttribute('src')).toBe('images/volcanoes/santorini/map-1280.webp');
+      expect(img.getAttribute('srcset')).toBe(
+        'images/volcanoes/santorini/map-640.webp 640w, images/volcanoes/santorini/map-1280.webp 1280w',
+      );
+      expect(img.getAttribute('loading')).toBe('lazy');
+      // Die Aussage der Karte steht in der Bildunterschrift; das Relief allein ist Hintergrund.
+      expect(img.getAttribute('alt')).toBe('');
+    });
+
+    it('draws a dark outline under every line so that it stays readable on the relief', async () => {
+      const map = SANTORINI.formation.map;
+      const geo = { ...map.geo, hotspot: { at: [300, 200] as const, track: 'M0 120L300 200' }, spreading: { line: 'M0 9L9 9', arrows: 'M1 1L2 2' } };
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: { ...map, geo } });
+      const casing = [...(fixture.nativeElement as HTMLElement).querySelectorAll('[data-casing] path')].map((p) => p.getAttribute('d'));
+      expect(casing).toEqual([
+        map.geo.boundaries,
+        map.geo.arc,
+        map.geo.subduction!.line + map.geo.subduction!.teeth,
+        'M0 9L9 9M1 1L2 2',
+        'M0 120L300 200',
+        expect.stringMatching(/^M[\d. ]+L[\d. ]+$/),
+      ]);
+    });
+
     it('calls the only boundary plain "Plattengrenze" when nothing is highlighted', async () => {
       const map = SANTORINI.formation.map;
       const geo = { ...map.geo, subduction: undefined, spreading: undefined, arc: undefined, boundaries: 'M0 100L400 100' };
-      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: { ...map, geo } });
       const el = fixture.nativeElement as HTMLElement;
       expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan', 'Plattengrenze']);
       english();
@@ -136,7 +166,7 @@ describe('detail page sections', () => {
     it('leaves out subduction zone and arc, with their legend entries, when the region has none', async () => {
       const map = SANTORINI.formation.map;
       const geo = { ...map.geo, subduction: undefined, arc: undefined };
-      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: { ...map, geo } });
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelector('[data-teeth]')).toBeNull();
       expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan', 'Plattengrenze']);
@@ -151,7 +181,7 @@ describe('detail page sections', () => {
         boundaries: '',
         hotspot: { at: [300, 200] as const, track: 'M0 120L300 200' },
       };
-      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: { ...map, geo } });
       const el = fixture.nativeElement as HTMLElement;
       const rings = [...el.querySelectorAll('[data-hotspot] circle')];
       expect(rings.map((c) => [c.getAttribute('cx'), c.getAttribute('cy')])).toEqual([
@@ -169,7 +199,7 @@ describe('detail page sections', () => {
     it('draws a hotspot without track when the entry names none', async () => {
       const map = SANTORINI.formation.map;
       const geo = { ...map.geo, hotspot: { at: [300, 200] as const } };
-      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: { ...map, geo } });
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelectorAll('[data-hotspot] circle').length).toBe(2);
       expect(el.querySelector('path[data-hotspot-track]')).toBeNull();
@@ -178,7 +208,7 @@ describe('detail page sections', () => {
     it('draws a ridge with arrows and its legend entry when plates move apart', async () => {
       const map = SANTORINI.formation.map;
       const geo = { ...map.geo, subduction: undefined, spreading: { line: 'M0 100L400 100', arrows: 'M50 96L50 80M50 104L50 120' } };
-      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: { ...map, geo } });
       const el = fixture.nativeElement as HTMLElement;
       expect(el.querySelector('path[data-spreading]')?.getAttribute('d')).toBe('M50 96L50 80M50 104L50 120');
       expect(el.querySelector('[data-teeth]')).toBeNull();
@@ -196,14 +226,14 @@ describe('detail page sections', () => {
     it('leaves out the legend entry for other plate boundaries when the region has none', async () => {
       const map = SANTORINI.formation.map;
       const geo = { ...map.geo, subduction: undefined, arc: undefined, boundaries: '' };
-      const fixture = await render(PlateMiniMap, { map: { ...map, geo } });
+      const fixture = await render(PlateMiniMap, { volcanoId: 'santorini', map: { ...map, geo } });
       const el = fixture.nativeElement as HTMLElement;
       expect([...el.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual(['Vulkan']);
     });
 
     it('gives each map its own IDs', async () => {
-      const first = await render(PlateMiniMap, { map: SANTORINI.formation.map });
-      const second = await render(PlateMiniMap, { map: SANTORINI.formation.map });
+      const first = await render(PlateMiniMap, { volcanoId: 'santorini', map: SANTORINI.formation.map });
+      const second = await render(PlateMiniMap, { volcanoId: 'santorini', map: SANTORINI.formation.map });
       const label = (f: ComponentFixture<PlateMiniMap>) =>
         (f.nativeElement as HTMLElement).querySelector('svg')?.getAttribute('aria-labelledby');
       expect(label(first)).not.toBe(label(second));
@@ -212,7 +242,7 @@ describe('detail page sections', () => {
 
   describe('CrossSectionView', () => {
     it('preselects the first part and shows its explanation', async () => {
-      const fixture = await render(CrossSectionView, { data: SANTORINI.structure });
+      const fixture = await render(CrossSectionView, { volcanoId: 'santorini', data: SANTORINI.structure });
       const el = fixture.nativeElement as HTMLElement;
       const buttons = [...el.querySelectorAll('button')];
       expect(buttons.map((b) => b.textContent?.replace(/\d/g, '').trim())).toEqual([
@@ -239,7 +269,17 @@ describe('detail page sections', () => {
       ]);
     });
 
-    it('draws ice with its own pattern and outline above the rock, selectable like every part', async () => {
+    it('lies on the finished picture, named by the graphic on top', async () => {
+      const fixture = await render(CrossSectionView, { volcanoId: 'santorini', data: SANTORINI.structure });
+      const img = (fixture.nativeElement as HTMLElement).querySelector('img')!;
+      expect(img.getAttribute('src')).toBe('images/volcanoes/santorini/cross-section-1600.webp');
+      expect(img.getAttribute('srcset')).toContain('images/volcanoes/santorini/cross-section-800.webp 800w');
+      expect(img.getAttribute('loading')).toBe('lazy');
+      expect(img.getAttribute('alt')).toBe('');
+      expect((fixture.nativeElement as HTMLElement).querySelector('svg')?.getAttribute('role')).toBe('img');
+    });
+
+    it('places ice above the rock and below the conduit, selectable like every part', async () => {
       const glacier = {
         id: 'glacier',
         label: { de: 'Gletscher', en: 'Glacier' },
@@ -248,13 +288,8 @@ describe('detail page sections', () => {
         marker: [480, 75] as const,
       };
       const data = { ...SANTORINI.structure, parts: [...SANTORINI.structure.parts, glacier] };
-      const fixture = await render(CrossSectionView, { data });
+      const fixture = await render(CrossSectionView, { volcanoId: 'santorini', data });
       const el = fixture.nativeElement as HTMLElement;
-      const ice = el.querySelector('svg path[data-part="glacier"]')!;
-      const patternId = /url\(#(.+)\)/.exec(ice.getAttribute('fill') ?? '')?.[1];
-      expect(patternId).toMatch(/-ice$/);
-      expect(el.querySelector(`pattern[id="${patternId}"] path`)).not.toBeNull();
-      expect(el.querySelector('[data-ice-outline]')?.getAttribute('d')).toBe(glacier.shape.d);
       const order = [...el.querySelectorAll('svg path[data-part]')].map((p) => p.getAttribute('data-part'));
       expect(order.indexOf('glacier')).toBeGreaterThan(order.indexOf('wall'));
       expect(order.indexOf('glacier')).toBeLessThan(order.indexOf('conduit'));
@@ -265,7 +300,7 @@ describe('detail page sections', () => {
     });
 
     it('selects a part by button and by clicking the picture', async () => {
-      const fixture = await render(CrossSectionView, { data: SANTORINI.structure });
+      const fixture = await render(CrossSectionView, { volcanoId: 'santorini', data: SANTORINI.structure });
       const el = fixture.nativeElement as HTMLElement;
       (el.querySelector('button[data-part="kameni"]') as HTMLButtonElement).click();
       await fixture.whenStable();
@@ -346,11 +381,11 @@ describe('detail page sections', () => {
       const summary = el.querySelector('summary')!;
       expect(summary.querySelector('h2')?.id).toBe('sources-title');
       expect(summary.querySelector('h2')?.textContent?.trim()).toBe('Quellen');
-      expect(summary.textContent).toContain('7 Einträge · Zuletzt geprüft: 17. Dezember 2026');
+      expect(summary.textContent).toContain('9 Einträge · Zuletzt geprüft: 17. Dezember 2026');
 
       english();
       await fixture.whenStable();
-      expect(summary.textContent).toContain('7 entries · Last checked: December 17, 2026');
+      expect(summary.textContent).toContain('9 entries · Last checked: December 17, 2026');
     });
 
     it('lists sources with external links and licenses once opened', async () => {

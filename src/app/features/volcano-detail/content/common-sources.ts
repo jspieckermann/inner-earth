@@ -1,9 +1,32 @@
 import type { DetailSource } from './volcano-detail-content';
 
-/** Kartengrundlage und Plattengrenzen der Mini-Karte sowie die eigene Illustration; auf jeder Seite gleich. */
+/** Herkunft von Relief und Farben der Mini-Karte; die Qualitätsprüfung verlangt beide auf jeder Seite. */
+export const ELEVATION_SOURCE_URL = 'https://registry.opendata.aws/terrain-tiles/';
+export const SATELLITE_SOURCE_URL = 'https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg';
+
+/** Relief, Satellitenfarben, Küsten und Plattengrenzen der Mini-Karte sowie die eigene Illustration; auf jeder Seite gleich. */
 export const COMMON_SOURCES: readonly DetailSource[] = [
+  // Der Satz zu EU-DEM ist als Quellennennung vorgeschrieben und bleibt deshalb in beiden Sprachen englisch.
   {
-    title: { de: 'Kartengrundlage der Mini-Karte: Natural Earth', en: 'Base map of the mini map: Natural Earth' },
+    title: { de: 'Relief der Mini-Karte, bearbeitet aus: Terrain Tiles', en: 'Relief of the mini map, adapted from: Terrain Tiles' },
+    publisher: {
+      de: 'SRTM, GMTED2010: U.S. Geological Survey; ETOPO1: NOAA; Produced using Copernicus data and information funded by the European Union - EU-DEM layers',
+      en: 'SRTM, GMTED2010: U.S. Geological Survey; ETOPO1: NOAA; Produced using Copernicus data and information funded by the European Union - EU-DEM layers',
+    },
+    url: ELEVATION_SOURCE_URL,
+    role: 'map',
+    license: { de: 'gemeinfrei; EU-DEM: frei mit Quellenangabe', en: 'public domain; EU-DEM: free with attribution' },
+    licenseUrl: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
+  },
+  {
+    title: { de: 'Satellitenfarben der Mini-Karte: Blue Marble', en: 'Satellite colours of the mini map: Blue Marble' },
+    publisher: { de: 'NASA Goddard Space Flight Center, Reto Stöckli', en: 'NASA Goddard Space Flight Center, Reto Stöckli' },
+    url: SATELLITE_SOURCE_URL,
+    role: 'map',
+    license: { de: 'gemeinfrei', en: 'public domain' },
+  },
+  {
+    title: { de: 'Küsten und Seen der Mini-Karte: Natural Earth', en: 'Coastlines and lakes of the mini map: Natural Earth' },
     publisher: { de: 'Natural Earth', en: 'Natural Earth' },
     url: 'https://www.naturalearthdata.com/',
     role: 'map',

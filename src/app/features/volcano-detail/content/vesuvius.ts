@@ -183,8 +183,10 @@ export const VESUVIUS: VolcanoDetailContent = {
             en: 'The older volcano. Its layers reach deep beneath the northern flank. Its summit collapsed bit by bit during large eruptions. What is left is a half-ring wall that surrounds the young cone to the north. Between the wall and the cone lies a valley, the Atrio del Cavallo. The wall steers lava and glowing avalanches mainly to the south and west.',
           },
           shape: {
-            d: 'M170 281L250 256L290 200L316 132L334 112L348 122L364 148L376 160L386 228L394 320C320 334 230 316 170 281Z',
+            d: 'M170 281L250 256L290 200L316 132L334 112L348 122L364 148L380 160L390 228L398 322C320 334 230 316 170 281Z',
             material: 'strata',
+            // Rest eines höheren Kegels: Die Schichten fallen nach Norden ab
+            layers: 'M170 281L250 256L290 200L316 132L334 100L380 40',
           },
           marker: [318, 210],
         },

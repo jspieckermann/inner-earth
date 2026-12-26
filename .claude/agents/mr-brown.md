@@ -35,12 +35,15 @@ For each volcano:
 5. **Sources**: give every source a title and origin. Use roles as follows:
    - `role: 'volcano-data'` for the GVP entry
    - `role: 'image'` for the header image
-   - `role: 'map'` for Natural Earth and PB2002, copied from Santorini
-   - `role: 'illustration'` for the own cross-section illustration
+   - `COMMON_SOURCES` for relief, satellite colours, coastlines, plate boundaries and the own illustration, as in Santorini
 6. **Register** the page:
    - add the id to `DETAIL_PAGE_IDS` in `src/app/core/volcanoes/detail-pages.ts`
    - add the loader to `DETAIL_CONTENT` in `src/app/features/volcano-detail/content/index.ts`
-7. **Check**: run `npm test`. The quality check must report no problems for any page. Also run `npm run test:scripts` and `npm run lint`.
+7. **Images of cross-section and mini map**: both are rendered from the page data; never draw or edit them by hand. Render them once the page is registered, and again after every change to a cross-section outline or map extent:
+   - `node scripts/render-cross-sections.mjs <id>`
+   - `node scripts/render-map-relief.mjs --color <Blue Marble file> <id>`; the script header names the file to download. It stops when an elevation tile has a source that the page does not credit; report that instead of working around it.
+   - Look at both images. In the cross-section, parts must be distinguishable; in the relief, land must not appear as sea or the other way round. For ice sheets, faulty sea depths and cloud remains, the map config has the options `ice`, `seabed` and `haze`.
+8. **Check**: run `npm test`. The quality check must report no problems for any page. Also run `npm run test:scripts`, which reports missing and outdated images by volcano, and `npm run lint`.
 
 ## Hand-over
 

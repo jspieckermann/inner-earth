@@ -1,11 +1,10 @@
 // Erzeugt von scripts/prepare-detail-maps.mjs – nicht von Hand ändern.
-// Küsten: Natural Earth (gemeinfrei); Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
+// Plattengrenzen: PB2002, Bird (2003), Daten Hugo Ahlenius, Nordpil (ODC-BY 1.0);
 // Vulkanpositionen: Global Volcanism Program. Koordinaten in Bildpunkten des viewBox.
 import type { PlateMapGeo } from './volcano-detail-content';
 
 export const HUNGA_TONGA_HUNGA_HA_APAI_MAP_GEO: PlateMapGeo = {
   viewBox: '0 0 640 480',
-  land: 'M1 -2L-3 -1L-7 -5L-4 -7L0 -5ZM20 21L20 23L15 20L13 18L20 17ZM64 -5L59 -4L55 -7L57 -10L61 -10L64 -6ZM328 289L329 289L330 286L335 285L335 288L328 297L324 294L312 288L311 284L314 280L314 283L316 284L322 284L328 287L324 288ZM431 58L428 64L426 64L421 58L427 52L429 52L433 54L433 56ZM349 301L348 315L344 308L344 305L348 301ZM39 107L34 105L35 102L38 101L38 102L36 103L39 106Z',
   graticule: 'M85.3 0V480M256 0V480M426.7 0V480M597.3 0V480M0 0H640M0 91.2H640M0 182.3H640M0 273.5H640M0 364.6H640M0 455.8H640',
   subduction: {
     line: 'M343 524.2L430.9 356.4L493.2 200.6L565.8 -66.5L571.7 -178.7L567.5 -222.4L546.1 -259.8L477 -311.8',

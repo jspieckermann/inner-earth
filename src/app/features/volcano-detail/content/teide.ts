@@ -190,8 +190,9 @@ export const TEIDE: VolcanoDetailContent = {
             en: 'A huge basin, about 16 km long and 9 km wide. To the south its wall rises up to several hundred metres above the floor. How it formed is disputed: some think the northern flank slid into the sea, others that the top collapsed into emptied magma chambers. A more recent review thinks both played a part.',
           },
           shape: {
-            d: 'M572 145L640 145L652 116L664 114L690 150L720 205L738 250L698 250L660 232L600 180Z',
+            d: 'M572 145L640 145L652 116L664 114L690 150L720 205L738 250L765 276L820 288L764 307L733 315L718 319L700 292L660 232L600 180Z',
             material: 'strata',
+            layers: 'flat',
           },
           marker: [662, 92],
         },
