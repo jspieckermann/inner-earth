@@ -381,6 +381,8 @@ export const CAMEROON: VolcanoDetailContent = {
         en: 'A stratovolcano grows as lava and ash pile up in layers over many eruptions. Mount Cameroon is a giant example, whose lava tends to flow rather than explode.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
   ],
   sources: [

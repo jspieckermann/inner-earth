@@ -397,6 +397,8 @@ export const SANTORINI: VolcanoDetailContent = {
         en: 'A caldera is a large basin. It forms when a huge eruption empties the magma chamber and the volcano above it collapses. Santorini shows this especially clearly because the sea has filled the basin.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
   ],
   sources: [

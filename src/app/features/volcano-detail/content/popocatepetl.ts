@@ -398,6 +398,8 @@ export const POPOCATEPETL: VolcanoDetailContent = {
         en: 'When lava is very sticky, it hardly flows. It piles up over the conduit into a mound, the lava dome. In Popocatépetl’s crater such domes have grown and broken apart again and again since 1996.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'cones-and-domes',
     },
     {
       section: 'today',

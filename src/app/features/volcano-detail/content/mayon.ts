@@ -359,6 +359,8 @@ export const MAYON: VolcanoDetailContent = {
         en: 'A stratovolcano builds up from alternating layers of lava and ash. This creates tall, steep cones like Mayon.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
     {
       section: 'famous',

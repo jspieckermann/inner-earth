@@ -279,8 +279,8 @@ export const YELLOWSTONE: VolcanoDetailContent = {
         en: 'As the magma came close to the surface, the gases expanded all at once. Glowing avalanches of pumice, ash and gas raced across the land in every direction. Ash rose high into the air. It can still be found today in Iowa, Louisiana and California.',
       },
       {
-        de: 'Weil so viel Magma auf einmal ausbrach, sackte der Boden darüber ein. So entstand die Yellowstone-Caldera, rund 45 mal 85 km groß. Der Ausbruch war rund 2.500-mal größer als der des Mount St. Helens 1980.',
-        en: 'Because so much magma erupted at once, the ground above it sank. That is how the Yellowstone Caldera formed, about 45 by 85 km across. The eruption was about 2,500 times larger than that of Mount St. Helens in 1980.',
+        de: 'Weil so viel Magma auf einmal ausbrach, sackte der Boden darüber ein. So entstand die Yellowstone-Caldera, rund 45 mal 85 km groß. Der Ausbruch war rund 1.000-mal größer als der des Mount St. Helens 1980.',
+        en: 'Because so much magma erupted at once, the ground above it sank. That is how the Yellowstone Caldera formed, about 45 by 85 km across. The eruption was about 1,000 times larger than that of Mount St. Helens in 1980.',
       },
     ],
     note: {
@@ -405,6 +405,8 @@ export const YELLOWSTONE: VolcanoDetailContent = {
         en: 'A caldera is a large basin. It forms when a huge eruption empties the magma chamber and the ground above collapses. At Yellowstone the basin is so large that you can hardly see it as a whole from the ground.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
     {
       section: 'today',

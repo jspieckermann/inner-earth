@@ -83,6 +83,8 @@ test.describe('Weltkarte', () => {
   });
 
   test('Globus bleibt beim Herauszoomen und am Pol in erkennbarer Größe', async ({ page }) => {
+    // WebGL läuft in Software; im vollen Lauf reichen 30 s nicht immer.
+    test.setTimeout(60_000);
     await openMap(page, { allVolcanoes: false });
     const width = async () => (await glow(page).boundingBox())!.width;
     const start = await width();
@@ -102,6 +104,8 @@ test.describe('Weltkarte', () => {
   });
 
   test('ist per Tastatur bedienbar', async ({ page }) => {
+    // WebGL läuft in Software; im vollen Lauf reichen 30 s nicht immer.
+    test.setTimeout(60_000);
     await openMap(page, { allVolcanoes: false });
     const canvas = mapCanvas(page);
     await canvas.focus();

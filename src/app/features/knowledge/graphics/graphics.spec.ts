@@ -4,9 +4,11 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { EarthHeatGraphic } from './earth-heat-graphic';
 import { EARTH_CENTER, EARTH_LAYERS, EARTH_RADIUS, WEDGE } from './earth-layers';
 import { EarthLayersGraphic } from './earth-layers-graphic';
+import { HOW_VOLCANOES_ERUPT_GRAPHICS } from './how-volcanoes-erupt-graphics';
 import { HOW_VOLCANOES_FORM_GRAPHICS } from './how-volcanoes-form-graphics';
 import { LabeledGraphic, LabeledGraphicContent } from './labeled-graphic';
 import { MagmaLavaGraphic } from './magma-lava-graphic';
+import { VOLCANO_TYPES_GRAPHICS } from './volcano-types-graphics';
 
 async function render<T>(component: Type<T>) {
   const fixture = TestBed.createComponent(component);
@@ -145,6 +147,55 @@ describe('chapter graphics', () => {
       expect(names(el)[0]).toMatch(/section through/i);
       expect(texts('text')).toContain(en);
       expect(el.textContent).toContain('Not to scale');
+    });
+
+    it.each([
+      ['shield', 'Dünnflüssige Lava', 'Runny lava'],
+      ['stratovolcano', 'Ascheschichten', 'Layers of ash'],
+      ['cones-and-domes', 'Lavadom', 'Lava dome'],
+      ['caldera', 'Eingestürzte Decke', 'Collapsed roof'],
+      ['fissures', 'Spalte', 'Fissure'],
+      ['submarine', 'Kissenlava', 'Pillow lava'],
+    ] as const)('labels the section of the type %s in both languages and says that it is not to scale', async (id, de, en) => {
+      const { el, english, texts } = await show(VOLCANO_TYPES_GRAPHICS[id]);
+      expect(names(el)[0]).toMatch(/^Schnitt durch/);
+      expect(texts('text')).toContain(de);
+      expect(el.textContent).toContain('Nicht maßstäblich');
+      await english();
+      expect(names(el)[0]).toMatch(/^Section through/);
+      expect(texts('text')).toContain(en);
+      expect(el.textContent).toContain('Not to scale');
+    });
+
+    it('compares runny and sticky magma', async () => {
+      const { el, english, texts } = await show(HOW_VOLCANOES_ERUPT_GRAPHICS['magma-and-gas']);
+      expect(names(el)[0]).toContain('Zwei Vulkane im Vergleich');
+      expect(texts('text')).toEqual(expect.arrayContaining(['Dünnflüssiges Magma', 'Zähes Magma', 'Gasblasen']));
+      await english();
+      expect(texts('text')).toEqual(expect.arrayContaining(['Runny magma', 'Sticky magma', 'Gas bubbles']));
+    });
+
+    it('names the four types of eruption from calm to violent', async () => {
+      const { english, texts } = await show(HOW_VOLCANOES_ERUPT_GRAPHICS['eruption-types']);
+      const types = () => texts('[data-names] li').map((name) => name?.split(':')[0]);
+      expect(types()).toEqual(['Hawaiianisch', 'Strombolianisch', 'Vulkanianisch', 'Plinianisch']);
+      await english();
+      expect(types()).toEqual(['Hawaiian', 'Strombolian', 'Vulcanian', 'Plinian']);
+    });
+
+    it('gives a real eruption for each step of the VEI', async () => {
+      const { el, english, texts } = await show(HOW_VOLCANOES_ERUPT_GRAPHICS['eruption-size']);
+      expect(texts('text')).toEqual(['4', '5', '6', '7', '8']);
+      expect(texts('[data-facts] li')).toEqual([
+        'VEI 4: mindestens 0,1 km³, z. B. Eyjafjallajökull 2010',
+        'VEI 5: mindestens 1 km³, z. B. Mount St. Helens 1980',
+        'VEI 6: mindestens 10 km³, z. B. Pinatubo 1991',
+        'VEI 7: mindestens 100 km³, z. B. Tambora 1815',
+        'VEI 8: mindestens 1.000 km³, z. B. Taupō vor rund 25.500 Jahren',
+      ]);
+      expect(el.textContent).toContain('wie viel Material ein Ausbruch dieser Stufe mindestens auswirft');
+      await english();
+      expect(texts('[data-facts] li')[4]).toBe('VEI 8: at least 1,000 km³, e.g. Taupō about 25,500 years ago');
     });
 
     it('draws the tip of an arrow at its target', async () => {

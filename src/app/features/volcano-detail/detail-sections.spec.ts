@@ -5,6 +5,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { VOLCANOES } from '../../core/volcanoes/volcanoes';
 import { detailImageLoader, mapImageLoader } from '../../shared/detail-image-loader';
 import { DetailSources } from '../../shared/detail-sources';
+import { AGUNG } from './content/agung';
 import { SANTORINI } from './content/santorini';
 import { CrossSectionView } from './cross-section';
 import { DetailCards } from './detail-cards';
@@ -340,28 +341,26 @@ describe('detail page sections', () => {
 
   describe('KnowledgeBridge', () => {
     it('explains the term and names the topic without a link while the article is missing', async () => {
-      const fixture = await render(KnowledgeBridge, { bridge: SANTORINI.bridges[1] });
-      expect(text(fixture)).toContain('Mehr verstehen: Was ist eine Caldera?');
-      expect(text(fixture)).toContain('Thema: Vulkantypen (Artikel folgt)');
+      const bridge = AGUNG.bridges.find((b) => b.topic.de === 'Vulkanüberwachung');
+      const fixture = await render(KnowledgeBridge, { bridge });
+      expect(text(fixture)).toContain('Mehr verstehen: Wie man Vulkane überwacht');
+      expect(text(fixture)).toContain('Thema: Vulkanüberwachung (Artikel folgt)');
       expect((fixture.nativeElement as HTMLElement).querySelector('a')).toBeNull();
     });
 
-    it('links to the article once it exists', async () => {
+    it('links to the start of the article without a section', async () => {
       english();
-      const fixture = await render(KnowledgeBridge, {
-        bridge: { ...SANTORINI.bridges[1], articlePath: '/knowledge/volcano-types' },
-      });
+      const fixture = await render(KnowledgeBridge, { bridge: { ...SANTORINI.bridges[1], articleSection: undefined } });
       const link = (fixture.nativeElement as HTMLElement).querySelector('a');
       expect(link?.getAttribute('href')).toBe('/knowledge/volcano-types');
       expect(link?.textContent).toBe('Topic: Types of volcanoes');
     });
 
     it('links to the section that explains the term', async () => {
-      const fixture = await render(KnowledgeBridge, {
-        bridge: { ...SANTORINI.bridges[0], articlePath: '/knowledge/how-volcanoes-form', articleSection: 'subduction' },
-      });
+      const fixture = await render(KnowledgeBridge, { bridge: SANTORINI.bridges[1] });
+      expect(text(fixture)).toContain('Mehr verstehen: Was ist eine Caldera?');
       const link = (fixture.nativeElement as HTMLElement).querySelector('a');
-      expect(link?.getAttribute('href')).toBe('/knowledge/how-volcanoes-form#subduction');
+      expect(link?.getAttribute('href')).toBe('/knowledge/volcano-types#caldera');
     });
   });
 

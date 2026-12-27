@@ -338,6 +338,8 @@ export const MERAPI: VolcanoDetailContent = {
         en: 'When lava is very sticky, it hardly flows. It piles up over the conduit into a mound, the lava dome. On Merapi’s steep summit such domes break off again and again.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'cones-and-domes',
     },
     {
       section: 'famous',

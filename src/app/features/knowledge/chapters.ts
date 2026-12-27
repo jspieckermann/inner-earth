@@ -31,11 +31,13 @@ export const KNOWLEDGE_CHAPTERS: readonly KnowledgeChapter[] = [
     id: 'volcano-types',
     title: { de: 'Vulkantypen', en: 'Types of volcanoes' },
     summary: { de: 'Vom flachen Schildvulkan bis zur riesigen Caldera.', en: 'From the flat shield volcano to the giant caldera.' },
+    article: { minutes: 5, load: () => import('./content/volcano-types').then((m) => m.VOLCANO_TYPES) },
   },
   {
     id: 'how-volcanoes-erupt',
     title: { de: 'Wie ein Vulkan ausbricht', en: 'How a volcano erupts' },
     summary: { de: 'Warum manche Vulkane explodieren und andere fließen.', en: 'Why some volcanoes explode and others flow.' },
+    article: { minutes: 5, load: () => import('./content/how-volcanoes-erupt').then((m) => m.HOW_VOLCANOES_ERUPT) },
   },
   {
     id: 'what-volcanoes-eject',

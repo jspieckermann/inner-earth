@@ -24,7 +24,7 @@ Der Wissensbereich erklärt Vulkane allgemein, in kurzen Kapiteln mit vielen Bil
 **3. Vulkantypen**
 - Schildvulkan
 - Schichtvulkan (Stratovulkan)
-- Schlackenkegel
+- Schlackenkegel und Lavadom
 - Caldera / Supervulkan
 - Spaltenvulkan
 - Unterwasservulkan

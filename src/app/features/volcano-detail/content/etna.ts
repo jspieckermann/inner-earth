@@ -395,6 +395,8 @@ export const ETNA: VolcanoDetailContent = {
         en: 'A stratovolcano grows from many layers of lava and ash. Etna is an especially broad stratovolcano because its lava is fairly runny and flows a long way.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
   ],
   sources: [

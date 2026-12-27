@@ -4,9 +4,10 @@ operations:
   apply:
     guidance:
       - Unit-Tests are written and running with a line coverage of 85%
-      - After all tasks are implemented, run the mr-orange subagent to write and run the e2e tests for the change's specs (replaces writing e2e tests yourself)
+      - After all tasks are implemented, run the mr-orange subagent to write and run the e2e tests for the change's specs (replaces writing e2e tests yourself); tell it to run only the affected e2e test files, never the full suite
       - Then run the mr-pink subagent to review the code of the change
       - Fix every "must" finding from mr-pink and every spec mismatch reported by mr-orange, then re-run the affected unit and e2e tests; report "should" and "could" findings to the user without fixing them
+      - After the review and all fixes, the main agent runs the full e2e suite (npx playwright test) once; if tests fail, fix them and re-run only those tests, and repeat the full run only if the fix can affect other tests or the failure appears only in the full run
       - Linting (npm run lint) passes with zero errors; warnings are non-blocking
   archive:
     guidance:

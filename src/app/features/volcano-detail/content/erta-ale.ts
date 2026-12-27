@@ -334,6 +334,8 @@ export const ERTA_ALE: VolcanoDetailContent = {
         en: 'Runny lava flows far before it solidifies. Many flows build a low, broad mountain like a shield. Erta Ale is an example.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'shield',
     },
   ],
   sources: [

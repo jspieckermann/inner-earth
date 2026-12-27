@@ -338,7 +338,9 @@ export const LAACHER_SEE: VolcanoDetailContent = {
         de: 'Eine Caldera ist ein großer Kessel in einem Vulkan. Sie entsteht, wenn sich die Magmakammer bei einem Ausbruch leert und die Decke darüber einbricht.',
         en: 'A caldera is a large basin in a volcano. It forms when the magma chamber empties during an eruption and the roof above it collapses.',
       },
-      topic: { de: 'Aufbau eines Vulkans', en: 'How a volcano is built' },
+      topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
   ],
   sources: [

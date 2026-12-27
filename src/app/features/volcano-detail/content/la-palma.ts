@@ -435,7 +435,9 @@ export const LA_PALMA: VolcanoDetailContent = {
         de: 'Nicht jeder Vulkan ist ein runder Kegel. Bricht Magma immer wieder entlang derselben Spalten aus, wächst ein langer Rücken mit vielen kleinen Kegeln.',
         en: 'Not every volcano is a round cone. When magma erupts again and again along the same fissures, a long ridge with many small cones grows.',
       },
-      topic: { de: 'Aufbau eines Vulkans', en: 'How a volcano is built' },
+      topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'fissures',
     },
     {
       section: 'famous',

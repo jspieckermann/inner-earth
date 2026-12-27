@@ -324,7 +324,9 @@ export const NYIRAGONGO: VolcanoDetailContent = {
         de: 'In manchen Kratern steigt so viel heißes Magma auf, dass es nicht erstarrt, sondern als See stehen bleibt. Der Spiegel steigt und fällt mit dem Magma darunter. Wenige Vulkane haben einen dauerhaften Lavasee.',
         en: 'In some craters so much hot magma rises that it does not solidify but stays as a lake. The surface rises and falls with the magma beneath. Few volcanoes have a lava lake that lasts.',
       },
-      topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      topic: { de: 'Ausbruchsarten', en: 'Types of eruptions' },
+      articlePath: '/knowledge/how-volcanoes-erupt',
+      articleSection: 'eruption-types',
     },
   ],
   sources: [

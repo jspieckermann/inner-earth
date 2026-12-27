@@ -1,3 +1,4 @@
+import { HOW_VOLCANOES_FORM_GRAPHICS } from '../graphics/how-volcanoes-form-graphics';
 import type { KnowledgeChapterContent } from '../knowledge-content';
 import { HOW_VOLCANOES_FORM_IMAGE, HOW_VOLCANOES_FORM_IMAGE_SOURCE } from './how-volcanoes-form-image';
 import { literature } from './literature';
@@ -32,7 +33,7 @@ export const HOW_VOLCANOES_FORM: KnowledgeChapterContent = {
           en: 'The plates move by a few centimetres every year, about as fast as fingernails grow. The map shows what this has to do with volcanoes: most of them lie along the plate boundaries.',
         },
       ],
-      graphic: 'plate-map',
+      graphic: HOW_VOLCANOES_FORM_GRAPHICS['plate-map'],
       after: [
         {
           de: 'Schwimmen die Platten also auf Magma? Nein. Unter ihnen liegt der Erdmantel, und der ist überwiegend fest. Er ist aber so heiß, dass er sich über Millionen Jahre langsam verformt. Nur an bestimmten Orten schmilzt ein kleiner Teil davon. Drei solche Orte sind besonders wichtig: wo Platten auseinanderdriften, wo eine Platte abtaucht und über Hotspots.',
@@ -59,7 +60,7 @@ export const HOW_VOLCANOES_FORM: KnowledgeChapterContent = {
           en: 'Iceland gets about two centimetres wider every year. The island lies on the boundary between the North American and the Eurasian Plate, and the two are moving away from each other.',
         },
       ],
-      graphic: 'rift',
+      graphic: HOW_VOLCANOES_FORM_GRAPHICS.rift,
       after: [
         {
           de: 'Zwischen den Platten steigt heißes Gestein aus dem Mantel auf. In der Tiefe sorgt der gewaltige Druck dafür, dass es fest bleibt. Weiter oben lässt der Druck nach, und ein Teil des Gesteins schmilzt. Dieses Magma dringt in die Spalten und erstarrt zu neuem Boden. Manchmal fließt es als Lava aus.',
@@ -90,7 +91,7 @@ export const HOW_VOLCANOES_FORM: KnowledgeChapterContent = {
           en: 'Off Japan and off the Andes in South America, plates move towards each other. The heavy oceanic plate pushes beneath the other one and sinks into the mantle. Experts call this subduction.',
         },
       ],
-      graphic: 'subduction',
+      graphic: HOW_VOLCANOES_FORM_GRAPHICS.subduction,
       after: [
         {
           de: 'Die abtauchende Platte bringt Wasser mit, das in ihrem Gestein steckt. In etwa 100 Kilometern Tiefe ist ein großer Teil davon herausgepresst und steigt in den heißen Mantel darüber. Dort wirkt es wie Salz auf Eis: Das Gestein schmilzt schon bei einer niedrigeren Temperatur. Das Magma entsteht also vor allem im Mantel über der Platte, nicht aus der Platte selbst.',
@@ -125,7 +126,7 @@ export const HOW_VOLCANOES_FORM: KnowledgeChapterContent = {
           en: 'Hawaii lies in the middle of the Pacific Plate, more than 3,000 kilometres from the nearest plate boundary. Yet some of the most active volcanoes on Earth stand there. The reason is probably a hotspot: a place where unusually hot rock rises from the depths. Beneath the plate the pressure drops, and part of it melts.',
         },
       ],
-      graphic: 'hotspot',
+      graphic: HOW_VOLCANOES_FORM_GRAPHICS.hotspot,
       after: [
         {
           de: 'Stell dir vor, du ziehst ein Blatt Papier langsam über eine Kerze. Die Kerze bleibt stehen, aber auf dem Papier entsteht eine Reihe von Brandflecken. So ähnlich wandert die Platte über den Hotspot. Ein Vulkan wächst, wird von der Magmaquelle weggetragen und erlischt. Daneben wächst der nächste. Deshalb sind die Inseln Hawaiis nach Nordwesten hin immer älter.',

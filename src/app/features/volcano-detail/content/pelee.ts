@@ -256,6 +256,8 @@ export const PELEE: VolcanoDetailContent = {
         en: 'Very sticky lava does not flow away but piles up above the conduit. If such a dome breaks off, it can set off a glowing avalanche.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'cones-and-domes',
     },
     {
       section: 'famous',

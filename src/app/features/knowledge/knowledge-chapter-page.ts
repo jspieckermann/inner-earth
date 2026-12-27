@@ -11,7 +11,6 @@ import { HeaderImage } from '../../shared/header-image';
 import { findArticle } from './chapters';
 import { EarthHeatGraphic } from './graphics/earth-heat-graphic';
 import { EarthLayersGraphic } from './graphics/earth-layers-graphic';
-import { HOW_VOLCANOES_FORM_GRAPHICS } from './graphics/how-volcanoes-form-graphics';
 import { LabeledGraphic } from './graphics/labeled-graphic';
 import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
 
@@ -81,7 +80,8 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
                 @for (paragraph of section.intro; track $index) {
                   <p class="m-0">{{ paragraph | loc }}</p>
                 }
-                @switch (section.graphic) {
+                @let graphic = section.graphic;
+                @switch (graphic) {
                   @case ('earth-layers') {
                     <app-earth-layers-graphic />
                   }
@@ -91,17 +91,8 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
                   @case ('magma-lava') {
                     <app-magma-lava-graphic />
                   }
-                  @case ('plate-map') {
-                    <app-labeled-graphic [graphic]="graphics['plate-map']" />
-                  }
-                  @case ('rift') {
-                    <app-labeled-graphic [graphic]="graphics.rift" />
-                  }
-                  @case ('subduction') {
-                    <app-labeled-graphic [graphic]="graphics.subduction" />
-                  }
-                  @case ('hotspot') {
-                    <app-labeled-graphic [graphic]="graphics.hotspot" />
+                  @default {
+                    <app-labeled-graphic [graphic]="graphic" />
                   }
                 }
                 @for (paragraph of section.after; track $index) {
@@ -155,7 +146,6 @@ export class KnowledgeChapterPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Abschnitt aus der Adresse. */
   private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
-  protected readonly graphics = HOW_VOLCANOES_FORM_GRAPHICS;
 
   /** Kennung aus der Adresse `/knowledge/:chapter`; die Route lässt nur fertige Kapitel durch. */
   readonly chapter = input.required<string>();

@@ -80,6 +80,8 @@ test.describe('Darstellung einer Gruppe', () => {
 
 test.describe('Vorschau einer Gruppe', () => {
   test('Überfahren einer Gruppe; Gruppe ohne Vulkan der Startauswahl', async ({ page }) => {
+    // WebGL läuft in Software; im vollen Lauf reichen 30 s nicht immer.
+    test.setTimeout(60_000);
     await openMap(page, { reduceMotion: true });
 
     // Indonesien liegt beim Start auf der Rückseite: Globus per Ziehen nach Osten drehen.

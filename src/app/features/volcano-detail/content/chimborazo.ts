@@ -377,6 +377,8 @@ export const CHIMBORAZO: VolcanoDetailContent = {
         en: 'Stratovolcanoes grow steeply upwards and can become unstable. If an entire flank breaks away, an avalanche of rock debris races into the valley. Its deposits can still be found tens of thousands of years later.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
   ],
   sources: [

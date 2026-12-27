@@ -91,8 +91,8 @@ export const PINATUBO: VolcanoDetailContent = {
     overrides: {
       magma: {
         text: {
-          de: 'Unter dem Pinatubo lag in einigen Kilometern Tiefe zähes, gasreiches Magma. 1991 drang Magma aus über 30 km Tiefe nach und brachte es in Bewegung. Am 15. Juni 1991 kamen mehr als 5 km³ Gestein und Asche heraus.',
-          en: 'Sticky, gas-rich magma lay a few kilometres beneath Pinatubo. In 1991 magma from more than 30 km down pushed up into it and set it moving. On 15 June 1991 more than 5 km³ of rock and ash came out.',
+          de: 'Unter dem Pinatubo lag in einigen Kilometern Tiefe zähes, gasreiches Magma. 1991 drang Magma aus über 30 km Tiefe nach und brachte es in Bewegung. Am 15. Juni 1991 kamen rund 10 km³ Asche, Bims und Gestein heraus.',
+          en: 'Sticky, gas-rich magma lay a few kilometres beneath Pinatubo. In 1991 magma from more than 30 km down pushed up into it and set it moving. On 15 June 1991 about 10 km³ of ash, pumice and rock came out.',
         },
       },
       conduit: {

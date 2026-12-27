@@ -359,6 +359,8 @@ export const TAAL: VolcanoDetailContent = {
         en: 'A caldera is a large basin. It forms when a huge eruption empties the magma chamber and the volcano above it collapses. Often the basin later fills with water, as at Taal.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
     {
       section: 'famous',

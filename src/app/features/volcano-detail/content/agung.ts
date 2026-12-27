@@ -321,6 +321,8 @@ export const AGUNG: VolcanoDetailContent = {
         en: 'A stratovolcano grows from many layers of lava and ash laid down one on top of another in eruptions. This creates tall, steep cones like Mount Agung.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
     {
       section: 'today',

@@ -444,6 +444,8 @@ export const REYKJANES: VolcanoDetailContent = {
         en: 'Not every volcano is a mountain. In a volcanic field new fissures keep opening. Lava flows out of them, leaving rows of small craters behind.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'fissures',
     },
     {
       section: 'famous',

@@ -218,6 +218,8 @@ export const TAUPO: VolcanoDetailContent = {
         en: 'When a huge eruption empties the magma chamber, the ground above it collapses. The basin is called a caldera. At Taupō a lake has filled it.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
     {
       section: 'essentials',
@@ -227,6 +229,8 @@ export const TAUPO: VolcanoDetailContent = {
         en: 'This is the name for volcanoes that have thrown out more than 1,000 km³ of material at least once. Taupō is one of them.',
       },
       topic: { de: 'Ausbruchsstärke', en: 'Size of eruptions' },
+      articlePath: '/knowledge/how-volcanoes-erupt',
+      articleSection: 'eruption-size',
     },
   ],
   sources: [

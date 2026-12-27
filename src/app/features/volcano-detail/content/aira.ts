@@ -395,6 +395,8 @@ export const AIRA: VolcanoDetailContent = {
         en: 'A caldera is a large basin. It forms when a huge eruption empties the magma chamber and the land above collapses. A new volcano can later grow inside the caldera, like Sakurajima in the Aira caldera.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
     {
       section: 'structure',
@@ -403,7 +405,9 @@ export const AIRA: VolcanoDetailContent = {
         de: 'Magma sammelt sich oft nicht in einer einzigen Kammer, sondern in mehreren Speichern in verschiedener Tiefe. Am Sakurajima gibt es einen tiefen und einen flachen. Sie lassen sich über Bodenbewegungen und Beben nachweisen.',
         en: 'Magma often does not collect in a single chamber but in several reservoirs at different depths. At Sakurajima there are a deep one and a shallow one. They can be traced by ground movements and earthquakes.',
       },
-      topic: { de: 'Aufbau eines Vulkans', en: 'How a volcano is built' },
+      topic: { de: 'Ausbruchsarten', en: 'Types of eruptions' },
+      articlePath: '/knowledge/how-volcanoes-erupt',
+      articleSection: 'magma-and-gas',
     },
     {
       section: 'today',

@@ -334,6 +334,8 @@ export const RAINIER: VolcanoDetailContent = {
         en: 'A stratovolcano grows into a steep cone from alternating layers of lava and ash. High stratovolcanoes like Mount Rainier often carry glaciers – which makes them especially dangerous in eruptions.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
     {
       section: 'famous',

@@ -24,7 +24,7 @@ describe('KNOWLEDGE_CHAPTERS', () => {
 
   it('finds only finished chapters by address', () => {
     expect(findArticle('inside-the-earth')?.title.en).toBe('Inside the Earth');
-    expect(findArticle('volcano-types')).toBeUndefined();
+    expect(findArticle('what-volcanoes-eject')).toBeUndefined();
     expect(findArticle('gibt-es-nicht')).toBeUndefined();
   });
 
@@ -36,15 +36,23 @@ describe('KNOWLEDGE_CHAPTERS', () => {
     },
   );
 
-  it('has an article for every bridge about plate tectonics, and every linked section exists', async () => {
+  it('has an article for every bridge about a finished topic, and every linked section exists', async () => {
     const details = await Promise.all(Object.values(DETAIL_CONTENT).map((load) => load()));
     const bridges = details.flatMap((c) => c.bridges.map((bridge) => ({ volcano: c.id, ...bridge })));
-    const plates = bridges.filter((b) => b.topic.de === 'Plattentektonik');
-    expect(plates).toHaveLength(45);
-    for (const { volcano, articlePath, articleSection } of plates) {
-      expect(articlePath, volcano).toBe('/knowledge/how-volcanoes-form');
-      expect(articleSection, volcano).toBeDefined();
+    for (const [topics, path, count] of [
+      [['Plattentektonik'], '/knowledge/how-volcanoes-form', 45],
+      [['Vulkantypen'], '/knowledge/volcano-types', 36],
+      [['Ausbruchsarten', 'Ausbruchsstärke'], '/knowledge/how-volcanoes-erupt', 6],
+    ] as const) {
+      const about = bridges.filter((b) => topics.some((topic) => topic === b.topic.de));
+      expect(about, path).toHaveLength(count);
+      for (const { volcano, articlePath, articleSection } of about) {
+        expect(articlePath, volcano).toBe(path);
+        expect(articleSection, volcano).toBeDefined();
+      }
     }
+    // Themen späterer Kapitel
+    expect(bridges.filter((b) => !b.articlePath)).toHaveLength(43);
     for (const { volcano, articlePath, articleSection } of bridges) {
       if (!articleSection) continue;
       const chapter = await findArticle(articlePath!.replace('/knowledge/', ''))!.article!.load();

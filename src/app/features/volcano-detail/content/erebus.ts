@@ -245,7 +245,9 @@ export const EREBUS: VolcanoDetailContent = {
         de: 'In einem Lavasee liegt Schmelze offen im Krater. Er bleibt nur flüssig, wenn ständig heißes Magma von unten nachkommt.',
         en: 'In a lava lake molten rock lies open in the crater. It only stays liquid if hot magma keeps arriving from below.',
       },
-      topic: { de: 'Vulkanische Erscheinungen', en: 'Volcanic phenomena' },
+      topic: { de: 'Ausbruchsarten', en: 'Types of eruptions' },
+      articlePath: '/knowledge/how-volcanoes-erupt',
+      articleSection: 'eruption-types',
     },
     {
       section: 'formation',

@@ -249,6 +249,8 @@ export const DAMAVAND: VolcanoDetailContent = {
         en: 'Stratovolcanoes grow from layers of sticky lava and ash. The result is a steep cone like that of Damavand.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
   ],
   sources: [

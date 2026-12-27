@@ -378,6 +378,8 @@ export const CAMPI_FLEGREI: VolcanoDetailContent = {
         en: 'A caldera is a large basin. It forms when a huge eruption empties the magma chamber and the ground above it collapses. At Campi Flegrei this happened twice.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
     {
       section: 'today',

@@ -7,6 +7,8 @@ const PAGES = [
   '/knowledge',
   '/knowledge/inside-the-earth',
   '/knowledge/how-volcanoes-form',
+  '/knowledge/volcano-types',
+  '/knowledge/how-volcanoes-erupt',
   '/discover',
   '/settings',
   // Fertige Detailseiten prüft der datengetriebene Test in volcano-detail.spec.ts.

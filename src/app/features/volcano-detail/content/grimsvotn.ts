@@ -417,6 +417,8 @@ export const GRIMSVOTN: VolcanoDetailContent = {
         en: 'A caldera is a large basin. It forms when the roof above an emptied magma chamber collapses. At Grímsvötn the basin lies beneath the ice and holds a lake.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
     {
       section: 'famous',

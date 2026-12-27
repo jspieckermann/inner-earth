@@ -141,7 +141,8 @@ test.describe('Laden aller Vulkane bei Bedarf', () => {
     await page.route(VOLCANO_DATA, (route) => route.fulfill({ status: 503, body: '' }));
     await openMap(page, { allVolcanoes: false });
     await openOptions(page);
-    await showAllSwitch(page).check();
+    // click statt check: Der Schalter springt beim Fehlschlag zurück, unter Umständen noch bevor check() ihn prüft.
+    await showAllSwitch(page).click();
     await expect(mapHint(page)).toContainText('bekanntesten Vulkane');
     await expect(switchHint(page)).toContainText('bekanntesten Vulkane');
     await expect(showAllSwitch(page)).not.toBeChecked();

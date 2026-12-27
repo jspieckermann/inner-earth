@@ -371,6 +371,8 @@ export const MAUNA_LOA: VolcanoDetailContent = {
         en: 'Runny lava flows a long way before it cools. This builds low, broad volcanoes that look like a shield lying on the ground. Mauna Loa is the largest active one.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'shield',
     },
     {
       section: 'famous',

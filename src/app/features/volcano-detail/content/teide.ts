@@ -383,10 +383,12 @@ export const TEIDE: VolcanoDetailContent = {
       section: 'structure',
       title: { de: 'Was ist eine Caldera?', en: 'What is a caldera?' },
       text: {
-        de: 'Eine Caldera ist ein großer Kessel in einem Vulkan. Sie entsteht, wenn der Boden über einer geleerten Magmakammer einbricht oder ein Teil des Berges abrutscht.',
-        en: 'A caldera is a large basin in a volcano. It forms when the ground collapses into an emptied magma chamber or part of the mountain slides away.',
+        de: 'Eine Caldera ist ein großer Kessel in einem Vulkan. Meist entsteht sie, wenn der Boden über einer geleerten Magmakammer einbricht. Ob das auch bei Las Cañadas so war oder ob dort eine Bergflanke abrutschte, ist umstritten.',
+        en: 'A caldera is a large basin in a volcano. It usually forms when the ground above an emptied magma chamber collapses. Whether this also happened at Las Cañadas, or whether a flank of the mountain slid away there, is disputed.',
       },
-      topic: { de: 'Aufbau eines Vulkans', en: 'How a volcano is built' },
+      topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
   ],
   sources: [

@@ -382,6 +382,8 @@ export const HEKLA: VolcanoDetailContent = {
         en: 'A stratovolcano grows from many layers of lava and ash. Usually magma rises through one conduit and a cone forms. At Hekla it comes out of a long fissure. That is why it is a ridge.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'fissures',
     },
   ],
   sources: [

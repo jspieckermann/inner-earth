@@ -379,6 +379,8 @@ export const VESUVIUS: VolcanoDetailContent = {
         en: 'A stratovolcano grows into a steep cone from alternating layers of lava and ash. Its magma is often sticky and rich in gas, so such volcanoes often erupt explosively – like Vesuvius.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
     {
       section: 'famous',

@@ -419,6 +419,8 @@ export const KILAUEA: VolcanoDetailContent = {
         en: 'A volcano does not only erupt at its summit. Magma can travel sideways through cracks in the mountain and reach the surface far away, as in Leilani Estates in 2018.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'shield',
     },
     {
       section: 'famous',
@@ -428,6 +430,8 @@ export const KILAUEA: VolcanoDetailContent = {
         en: 'When a lot of magma drains from a reservoir, the rock above loses its support and collapses. This creates a large basin, a caldera. In 2018 the caldera on Kīlauea’s summit collapsed further in this way.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
   ],
   sources: [

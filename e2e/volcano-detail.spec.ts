@@ -219,12 +219,11 @@ test.describe('Wissens-Brücken, Heute und Quellen', () => {
   }) => {
     await openSantorini(page);
 
-    // Wissens-Brücken: mindestens zwei, die zur Caldera nennt „Vulkantypen“ ohne Link.
+    // Wissens-Brücken: mindestens zwei, die zur Caldera verlinkt auf den Abschnitt in „Vulkantypen“.
     const bridges = page.getByText(/^Mehr verstehen: /);
     await expect.poll(() => bridges.count()).toBeGreaterThanOrEqual(2);
-    const topic = page.getByText('Thema: Vulkantypen (Artikel folgt)');
-    await expect(topic).toBeVisible();
-    await expect(topic.getByRole('link')).toHaveCount(0);
+    const topic = page.getByRole('link', { name: 'Thema: Vulkantypen' });
+    await expect(topic).toHaveAttribute('href', '/knowledge/volcano-types#caldera');
 
     const today = section(page, 'Heute');
     await expect(today.getByText('Stand: 17. Dezember 2026')).toBeVisible();
@@ -271,6 +270,43 @@ test.describe('Wissens-Brücken in einen Abschnitt', () => {
     const title = page.getByRole('heading', { level: 2, name: 'Über einem Hotspot' });
     await expect(title).toBeFocused();
     await expect(title).toBeInViewport();
+  });
+
+  for (const { scenario, volcano, topic, path, chapter, section: target } of [
+    {
+      scenario: 'Brücke Caldera',
+      volcano: 'santorini',
+      topic: 'Vulkantypen',
+      path: '/knowledge/volcano-types#caldera',
+      chapter: 'Vulkantypen',
+      section: 'Caldera und Supervulkan: der eingestürzte Riese',
+    },
+    {
+      scenario: 'Brücke zur Ausbruchsstärke',
+      volcano: 'taupo',
+      topic: 'Ausbruchsstärke',
+      path: '/knowledge/how-volcanoes-erupt#eruption-size',
+      chapter: 'Wie ein Vulkan ausbricht',
+      section: 'Wie stark ist ein Ausbruch?',
+    },
+  ]) {
+    test(scenario, async ({ page }) => {
+      await page.goto(`/volcano/${volcano}`);
+      await page.getByRole('link', { name: `Thema: ${topic}` }).click();
+      await expect(page).toHaveURL((url) => url.pathname + url.hash === path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(chapter);
+      const title = page.getByRole('heading', { level: 2, name: target });
+      await expect(title).toBeFocused();
+      await expect(title).toBeInViewport();
+    });
+  }
+
+  test('Thema ohne Kapitel', async ({ page }) => {
+    await page.goto('/volcano/agung');
+    const topic = page.getByText('Thema: Vulkanüberwachung (Artikel folgt)');
+    await expect(topic).toBeVisible();
+    await expect(topic.getByRole('link')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Vulkanüberwachung/ })).toHaveCount(0);
   });
 });
 

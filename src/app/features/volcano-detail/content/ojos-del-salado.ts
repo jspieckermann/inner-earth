@@ -336,7 +336,9 @@ export const OJOS_DEL_SALADO: VolcanoDetailContent = {
         de: 'Leert sich eine Magmakammer bei einem großen Ausbruch, sackt der Boden darüber ein. Es entsteht ein weiter Kessel, eine Caldera. Unter dem Ojos del Salado liegt eine, die fast ganz verschüttet ist.',
         en: 'When a magma chamber empties in a large eruption, the ground above it sinks. A wide basin forms, called a caldera. There is one beneath Ojos del Salado, almost completely buried.',
       },
-      topic: { de: 'Vulkantypen', en: 'Volcano types' },
+      topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
     {
       section: 'today',

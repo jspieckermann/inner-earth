@@ -382,6 +382,8 @@ export const FUJI: VolcanoDetailContent = {
         en: 'A stratovolcano grows from many layers of lava and ash into a cone. Its slopes are gentle at the bottom and steep at the top. Fuji is an especially regular example.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
     {
       section: 'famous',

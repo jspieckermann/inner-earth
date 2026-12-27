@@ -1,4 +1,3 @@
-import type { ChapterGraphic } from '../knowledge-content';
 import type { LabeledGraphicContent } from './labeled-graphic';
 
 const FOLDER = 'images/knowledge/how-volcanoes-form';
@@ -108,4 +107,4 @@ export const HOW_VOLCANOES_FORM_GRAPHICS = {
   rift: RIFT,
   subduction: SUBDUCTION,
   hotspot: HOTSPOT,
-} satisfies Partial<Record<ChapterGraphic, LabeledGraphicContent>>;
+};

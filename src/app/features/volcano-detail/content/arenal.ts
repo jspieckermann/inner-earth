@@ -345,7 +345,9 @@ export const ARENAL: VolcanoDetailContent = {
         de: 'Ein Schichtvulkan wächst aus abwechselnden Lagen von Lava und Asche. So entsteht ein steiler, oft sehr ebenmäßiger Kegel wie der des Arenal.',
         en: 'A stratovolcano grows from alternating layers of lava and ash. This creates a steep, often very even cone like Arenal’s.',
       },
-      topic: { de: 'Vulkantypen', en: 'Volcano types' },
+      topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'stratovolcano',
     },
     {
       section: 'today',

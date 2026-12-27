@@ -1,6 +1,7 @@
 // GLSL-Szenen für scripts/render-knowledge-images.mjs. Jede Szene liefert `vec3 scene(vec2 p)`; `p` sind Pixel im
 // `viewBox` der Grafik (Ursprung oben links), damit Beschriftungen und Klickflächen im SVG genau darauf passen.
 import { ROCK } from './shader.mjs';
+import { SIZE as VEI_SIZE, veiSpheres } from './vei-spheres.mjs';
 
 /**
  * Erde mit ausgeschnittenem Keil, von vorn und ohne Perspektive. Die Schnittflächen stehen 65° rechts und 35° links
@@ -388,6 +389,145 @@ vec3 scene(vec2 p){
   return c;
 }`;
 
+/** Bausteine der Ausbrüche in Kapitel 4: Aschewolken, Blasen und glühende Fetzen. */
+const ERUPTION = `${ROCK}
+// Quellende Wolke; e 0 in der Mitte bis 1 am Rand, light hellt sie auf
+vec4 cloud(vec2 p,float e,float light,float seed){
+  float puff=fbm(vec3(p*.045,seed)+.9*fbm(vec3(p*.07,seed+3.)));
+  float edge=smoothstep(1.12,.72,e+(.5-puff)*1.1);
+  float shade=smoothstep(.25,.75,fbm(vec3(p*.06+vec2(3.,5.),seed)+.8*fbm(vec3(p*.10,seed+7.))));
+  return vec4(mix(vec3(.13,.115,.115),vec3(.60,.53,.50),shade)*light,edge);
+}
+// Kegel mit rauer Haut
+vec3 slope(vec2 p){ return mix(vec3(.06,.05,.047),vec3(.21,.165,.14),fbm(vec3(p*.11,1.)))*(.55+.9*fbm(vec3(p*.3,4.))); }
+vec3 plain(vec2 p,float horizon){ return mix(vec3(.20,.155,.13),vec3(.09,.07,.06),clamp((p.y-horizon)/70.,0.,1.))*(.6+.8*fbm(vec3(p*vec2(.05,.2),2.))); }`;
+
+/** Zwei Schlote: links entweicht das Gas aus dünnflüssigem Magma, rechts zerreißt es zähes Magma zu Asche. */
+const MAGMA_AND_GAS = `${ERUPTION}
+// Gasblasen im Schlot: x Deckung, y Helligkeit; size Abstand der Blasen, grow Anteil des Radius
+vec2 bubbles(vec2 p,float size,float grow){
+  vec2 c=floor(p/size), o=vec2(0.);
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+    vec2 b=c+vec2(i,j); vec2 at=(b+.5+.42*(vec2(hash(vec3(b,1.)),hash(vec3(b,2.)))-.5))*size;
+    float r=size*grow*(.55+.45*hash(vec3(b,3.))), d=length(p-at);
+    float in1=smoothstep(r+.5,r-.5,d); if(in1>o.x) o=vec2(in1,.78-.42*smoothstep(r*.55,r,d)+.45*smoothstep(r*.45,0.,length(p-at+r*.32)));
+  }
+  return o;
+}
+float ground(float x){
+  float l=abs(x-150.), r=abs(x-450.);
+  return 214.-34.*pow(max(0.,1.-l/150.),1.1)-88.*pow(max(0.,1.-r/142.),1.35)+2.5*(fbm(vec3(x*.05,1.,1.))-.5);
+}
+vec3 scene(vec2 p){
+  float x=p.x,y=p.y,g=ground(x),side=step(300.,x),dx=x-mix(150.,450.,side); vec3 c;
+  float top=mix(182.,130.,side), wide=mix(31.,29.,side)+2.*sin(y*.05+side*2.);
+  if(y<g){
+    c=dusk(p,214.);
+    if(side<.5){
+      // Niedrige Lavafontäne und entweichendes Gas
+      float h=top+4.-y, w=9.+h*.17, steam=fbm(vec3(p*.035,2.)+.7*fbm(vec3(p*.06,5.)));
+      c=mix(c,vec3(.72,.60,.55),.42*smoothstep(1.2,.2,abs(dx+h*.18)/(20.+h*.34)+(.5-steam)*1.4)*smoothstep(150.,40.,h)*smoothstep(0.,30.,h));
+      float jet=smoothstep(1.,.35,abs(dx)/w+.9*(fbm(vec3(x*.22,y*.10,2.))-.35))*smoothstep(62.,30.,h+14.*noise(vec3(x*.2,1.,1.)));
+      c=mix(c,glow(.86-h*.006),jet); c+=vec3(1.,.36,.08)*.55*exp(-length(vec2(dx,h-10.))/30.);
+    } else {
+      float h=top+6.-y, w=20.+h*.46; vec4 k=cloud(p,abs(dx-4.*sin(h*.04))/w,.95,2.);
+      c=mix(c,k.rgb+vec3(1.,.32,.06)*.9*exp(-h/13.),k.a*smoothstep(-6.,4.,h));
+      vec2 q=floor(p/9.), at=(q+.5+.5*(vec2(hash(vec3(q,4.)),hash(vec3(q,6.)))-.5))*9.;
+      c=mix(c,glow(.72)*1.05,smoothstep(1.9,.9,length(p-at))*step(.80,hash(vec3(q,8.)))*smoothstep(1.35,.7,abs(dx)/(w+14.))*smoothstep(78.,20.,h));
+    }
+  } else {
+    float d=y-g; c=mix(slope(p),rock(p,smoothstep(214.,400.,y)*.7),smoothstep(4.,8.,d));
+    float t=abs(dx)-wide; float in1=smoothstep(.8,-.8,t);
+    c=mix(c,c*vec3(1.7,.75,.5)+vec3(.80,.19,.03)*.4,exp(-max(t,0.)/mix(9.,6.,side))*.8);
+    float up=clamp((420.-y)/(420.-top),0.,1.);       // 0 unten bis 1 an der Öffnung
+    vec3 m=side<.5?magma(p*1.1,.80)*1.08:magma(p*vec2(1.5,.8),.44)*.92;
+    vec2 b=side<.5?bubbles(p+vec2(0.,3.),mix(26.,30.,up),mix(.05,.40,up*up)):bubbles(p,13.,mix(.10,.56,up));
+    vec3 gas=mix(vec3(.30,.10,.05),vec3(1.,.90,.74),clamp(b.y,0.,1.))*mix(1.,.86,side);
+    m=mix(m,gas,b.x*.92);
+    // Rechts reißt das Magma nahe der Öffnung in Stücke
+    m=mix(m,vec3(.17,.13,.12)*(.5+fbm(vec3(p*.2,3.))),side*smoothstep(.10,.0,cells(vec3(p*.11,2.)).y)*smoothstep(.70,.92,up));
+    c=mix(c,m,in1);
+  }
+  // Links fließt Lava über den Hang ab
+  if(side<.5&&dx>8.&&x<292.){
+    float th=7.*smoothstep(8.,24.,dx)*smoothstep(292.,262.,x), e=y-(g-th);
+    if(e>0.&&e<th*1.7) c=mix(c,glow(.74-.0016*dx+(fbm(vec3(p*.12,3.))-.5)*.7),smoothstep(0.,1.5,e)*smoothstep(th*1.7,th*1.3,e));
+    else if(e<=0.) c+=vec3(1.,.36,.08)*.35*exp(e/7.)*smoothstep(292.,262.,x)*smoothstep(8.,24.,dx);
+  }
+  return c;
+}`;
+
+/** Vier Ausbruchsarten von ruhig (links) bis heftig (rechts). */
+const ERUPTION_TYPES = `${ERUPTION}
+float ground(float x,float k){
+  float dx=abs(x-75.-150.*k), h=k<.5?30.:k<1.5?62.:k<2.5?78.:92., reach=k<.5?74.:70.;
+  return 356.-h*pow(max(0.,1.-dx/reach),k<.5?.9:1.25)+5.*exp(-pow(dx/6.,2.))+1.5*(fbm(vec3(x*.08,1.,1.))-.5);
+}
+vec3 scene(vec2 p){
+  float x=p.x,y=p.y,k=min(floor(x/150.),3.),dx=x-75.-150.*k,g=ground(x,k); vec3 c=dusk(p,356.);
+  float top=k<.5?330.:k<1.5?298.:k<2.5?282.:268., h=top-y;
+  // Der Schirm der plinianischen Säule reicht über sein Feld hinaus
+  float ex=x-525., eh=273.-y, w=12.+eh*.11+16.*smoothstep(120.,205.,eh);
+  float column=abs(ex-3.*sin(eh*.05))/w, cap=length(vec2((ex-6.)/104.,(y-48.)/27.));
+  vec4 ash=cloud(p*1.1,eh>0.?min(column+step(228.,eh)*9.,cap):cap,.98,6.);
+  if(x>395.) c=mix(c,ash.rgb+vec3(1.,.32,.06)*.8*exp(-max(eh,0.)/11.)*step(cap,99.),ash.a*step(y,277.));
+  if(y<g){
+    if(k<.5){                                             // hawaiianisch: Lavafontäne
+      float wide=5.+h*.15, jet=smoothstep(1.,.3,abs(dx)/wide+.9*(fbm(vec3(x*.30,y*.12,2.))-.35))*smoothstep(78.,44.,h+16.*noise(vec3(x*.22,1.,1.)));
+      c=mix(c,glow(.88-h*.0055),jet); c+=vec3(1.,.36,.08)*.5*exp(-length(vec2(dx,h-22.))/30.);
+    } else if(k<1.5){                                     // strombolianisch: einzelne Fetzen auf Wurfbahnen
+      float puff=fbm(vec3(p*.05,2.)+.7*fbm(vec3(p*.08,5.)));
+      c=mix(c,mix(vec3(.22,.19,.19),vec3(.55,.47,.44),puff),.7*smoothstep(1.1,.3,abs(dx-h*.16)/(8.+h*.20)+(.5-puff)*1.4)*smoothstep(120.,50.,h)*smoothstep(0.,14.,h));
+      for(int i=0;i<26;i++){
+        float n=float(i), a=(hash(vec3(n,1.,1.))-.5)*1.25, v=.72+.5*hash(vec3(n,2.,1.)), s=.25+1.15*hash(vec3(n,3.,1.));
+        for(int j=0;j<4;j++){
+          float q=s-float(j)*.055; vec2 at=vec2(sin(a)*v*62.*q,(cos(a)*v*150.*q-78.*q*q)); float r=(3.3-.6*float(j));
+          c=mix(c,glow(.80-.10*float(j)),smoothstep(r,r-1.2,length(vec2(dx,h)-at))*step(0.,at.y)*(1.-.18*float(j)));
+        }
+      }
+      c+=vec3(1.,.36,.08)*.5*exp(-length(vec2(dx,h-4.))/17.);
+    } else if(k<2.5){                                     // vulkanianisch: kurze, dichte Aschewolke mit Brocken
+      float e=min(abs(dx)/(9.+h*.17),length(vec2(dx/40.,(h-104.)/40.))); e=h>104.?length(vec2(dx/40.,(h-104.)/40.)):e;
+      vec4 a=cloud(p*1.2,e,.62,11.); c=mix(c,a.rgb+vec3(1.,.32,.06)*.8*exp(-h/9.),a.a*step(0.,h+3.));
+      vec2 q=floor(p/11.), at=(q+.5+.6*(vec2(hash(vec3(q,4.)),hash(vec3(q,6.)))-.5))*11.;
+      c=mix(c,vec3(.055,.045,.042),smoothstep(2.9,2.,length(p-at))*step(.72,hash(vec3(q,8.)))*smoothstep(66.,40.,abs(dx))*step(30.,abs(dx)+.1*h)*smoothstep(120.,80.,h)*step(18.,h));
+    }
+  } else {
+    c=mix(slope(p),plain(p,356.),smoothstep(354.,360.,y));
+    c=mix(c,vec3(.05,.04,.038),.5*exp(-pow((y-g)/1.6,2.)));
+    if(k<.5&&abs(dx)<70.){                                // Lavaströme auf beiden Seiten
+      float f=fbm(vec3(p*vec2(.10,.22),3.)); c=mix(c,glow(.70+(f-.5)*.8),smoothstep(7.+3.*f,3.,y-g)*smoothstep(70.,56.,abs(dx)));
+    }
+    c+=vec3(1.,.34,.07)*(k<2.5?.55:.35)*exp(-length(vec2(dx,(y-top)*1.4))/12.);
+  }
+  // Trennlinien zwischen den vier Feldern
+  float edge=abs(mod(x+75.,150.)-75.); if(x>75.&&x<525.) c=mix(c,vec3(.95,.92,.88),.16*smoothstep(1.,.3,edge));
+  return c;
+}`;
+
+/** Fünf Kugeln: Ihr Rauminhalt zeigt die Mindestmenge von VEI 4 (links) bis VEI 8 (rechts). */
+const ERUPTION_SIZE = `${ERUPTION}
+uniform vec3 vei4, vei5, vei6, vei7, vei8;
+void ball(inout vec3 c,vec2 p,vec3 s){
+  vec2 q=(p-s.xy)/s.z; float d=length(q), aa=1./s.z;
+  float floorY=s.y+s.z, shadow=exp(-pow((p.x-s.x-.25*s.z)/(s.z*.95),2.)-pow((p.y-floorY-1.)/(1.5+s.z*.05),2.));
+  c*=1.-.6*shadow*step(1.,d);
+  if(d<1.+aa){
+    vec3 n=vec3(q,sqrt(max(0.,1.-d*d))), P=n*1.7+s.x*.01; float k=min(s.z,60.)/14.;
+    float f=fbm(P*k*.8);
+    vec3 b=mix(vec3(.27,.26,.26),vec3(.66,.64,.61),f)*(.55+.8*fbm(P*k*3.));
+    b*=.22+1.05*max(dot(n,normalize(vec3(-.55,-.60,.62))),0.);
+    b+=vec3(.75,.30,.10)*.22*pow(1.-n.z,3.);
+    c=mix(c,b,smoothstep(1.+aa,1.-aa,d));
+  }
+}
+vec3 scene(vec2 p){
+  vec3 c=p.y<270.?dusk(p+vec2(0.,40.),330.)*.62:plain(p,270.);
+  c=mix(c,plain(p,270.),smoothstep(266.,274.,p.y));
+  ball(c,p,vei8); ball(c,p,vei7); ball(c,p,vei6); ball(c,p,vei5); ball(c,p,vei4);
+  return c;
+}`;
+
 /** Bildgröße in `viewBox`-Einheiten; `width` ist die Bildbreite, `responsive` schreibt `-800` und `-1600`. */
 export const SCENES = {
   'earth-layers': { scene: EARTH_CUTAWAY, size: [600, 440], width: 1600, responsive: true, uniforms: { center: [240, 220], radius: [200], shells: [188, 109, 38, 0] } },
@@ -401,4 +541,14 @@ export const SCENES = {
   rift: { scene: RIFT, size: [600, 420], width: 1600, responsive: true },
   'subduction-section': { scene: SUBDUCTION_LARGE, size: [600, 420], width: 1600, responsive: true },
   hotspot: { scene: HOTSPOT, size: [600, 420], width: 1600, responsive: true },
+  // Kapitel „Wie ein Vulkan ausbricht“ (--out public/images/knowledge/how-volcanoes-erupt)
+  'magma-and-gas': { scene: MAGMA_AND_GAS, size: [600, 420], width: 1600, responsive: true },
+  'eruption-types': { scene: ERUPTION_TYPES, size: [600, 420], width: 1600, responsive: true },
+  'eruption-size': {
+    scene: ERUPTION_SIZE,
+    size: VEI_SIZE,
+    width: 1600,
+    responsive: true,
+    uniforms: Object.fromEntries(veiSpheres().map(({ vei, x, y, r }) => [`vei${vei}`, [x, y, r]])),
+  },
 };

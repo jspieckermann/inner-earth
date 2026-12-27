@@ -278,6 +278,8 @@ export const ARARAT: VolcanoDetailContent = {
         en: 'When water meets hot rock, it flashes to steam and blasts the ground apart. No fresh lava needs to come out at all.',
       },
       topic: { de: 'Ausbruchsarten', en: 'Types of eruptions' },
+      articlePath: '/knowledge/how-volcanoes-erupt',
+      articleSection: 'eruption-types',
     },
   ],
   sources: [

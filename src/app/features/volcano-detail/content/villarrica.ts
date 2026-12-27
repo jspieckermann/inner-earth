@@ -398,7 +398,9 @@ export const VILLARRICA: VolcanoDetailContent = {
         de: 'Ein Lavasee entsteht, wenn der Schlot offen bleibt und ständig frisches Magma nachströmt. Die Oberfläche kühlt ab, wird aber immer wieder aufgerissen.',
         en: 'A lava lake forms when the conduit stays open and fresh magma keeps welling up. The surface cools but is torn open again and again.',
       },
-      topic: { de: 'Ausbruchsarten', en: 'Eruption styles' },
+      topic: { de: 'Ausbruchsarten', en: 'Types of eruptions' },
+      articlePath: '/knowledge/how-volcanoes-erupt',
+      articleSection: 'eruption-types',
     },
     {
       section: 'people',

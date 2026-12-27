@@ -55,6 +55,8 @@ export interface LabeledGraphicContent {
   readonly arrows?: readonly GraphicArrow[];
   readonly markers?: readonly GraphicMarker[];
   readonly legend?: readonly GraphicLegendEntry[];
+  /** Liste unter dem Bild, z. B. ein Beispiel je Stufe. */
+  readonly facts?: readonly Localized[];
 }
 
 /** Umriss eines Pfeils mit Spitze bei `to`. */
@@ -68,7 +70,7 @@ function arrowOutline({ from, to, water }: GraphicArrow): string {
   return `M${[at(0, -4), at(neck, -4), at(neck, -12), at(length, 0), at(neck, 12), at(neck, 4), at(0, 4)].join('L')}Z`;
 }
 
-/** Gerendertes Bild, darüber als SVG Beschriftungen, Zeigestriche, Pfeile und Nummern, darunter Legende und Hinweis. */
+/** Gerendertes Bild, darüber als SVG Beschriftungen, Zeigestriche, Pfeile und Nummern, darunter Legende, Listen und Hinweis. */
 @Component({
   selector: 'app-labeled-graphic',
   imports: [NgOptimizedImage, LocalizePipe],
@@ -165,6 +167,13 @@ function arrowOutline({ from, to, water }: GraphicArrow): string {
           <li>{{ marker.name | loc }}</li>
         }
       </ol>
+    }
+    @if (graphic().facts; as facts) {
+      <ul class="m-0 flex list-none flex-col gap-0.5 p-0 text-[15px]" data-facts>
+        @for (fact of facts; track $index) {
+          <li>{{ fact | loc }}</li>
+        }
+      </ul>
     }
     <p class="m-0 text-[13px] text-ink-subtle">{{ graphic().note | loc }}</p>
   `,

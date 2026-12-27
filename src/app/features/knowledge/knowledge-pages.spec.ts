@@ -48,7 +48,12 @@ describe('KnowledgeOverviewPage', () => {
     expect(entries[0].textContent).not.toContain('folgt');
     expect(entries[1].querySelector('a')?.getAttribute('href')).toBe('/knowledge/how-volcanoes-form');
     expect(entries[1].textContent).toContain('Lesezeit: etwa 5 Minuten');
-    for (const entry of entries.slice(2)) {
+    for (const [i, id] of ['volcano-types', 'how-volcanoes-erupt'].entries()) {
+      expect(entries[i + 2].querySelector('a')?.getAttribute('href')).toBe(`/knowledge/${id}`);
+      expect(entries[i + 2].textContent).toContain('Lesezeit: etwa 5 Minuten');
+      expect(entries[i + 2].textContent).not.toContain('folgt');
+    }
+    for (const entry of entries.slice(4)) {
       expect(entry.querySelector('a')).toBeNull();
       expect(entry.textContent).toContain('folgt');
     }
@@ -58,7 +63,7 @@ describe('KnowledgeOverviewPage', () => {
     expect(texts(el, 'h1')).toEqual(['Volcano knowledge']);
     expect(entries[0].textContent).toContain('Reading time: about 4 minutes');
     expect(entries[2].textContent).toContain('Types of volcanoes');
-    expect(entries[2].textContent).toContain('coming soon');
+    expect(entries[4].textContent).toContain('coming soon');
   });
 });
 
@@ -161,6 +166,69 @@ describe('KnowledgeChapterPage', () => {
     ]);
   });
 
+  /** Text eines Abschnitts ohne seine Vertiefung. */
+  function basicText(el: Element, id: string): string {
+    const section = el.querySelector(`#${id}`)!.cloneNode(true) as Element;
+    section.querySelector('details')!.remove();
+    return section.textContent ?? '';
+  }
+
+  it('shows chapter 3 with a section and a graphic for each type', async () => {
+    const { fixture, el } = await render(KnowledgeChapterPage, { chapter: 'volcano-types' });
+    expect(texts(el, 'h1')).toEqual(['Vulkantypen']);
+    expect(texts(el, 'h2')).toEqual([
+      'Das Wichtigste',
+      'Schildvulkan: flach und breit',
+      'Schichtvulkan: hoch und steil',
+      'Schlackenkegel und Lavadom: klein, aber eigen',
+      'Caldera und Supervulkan: der eingestürzte Riese',
+      'Spaltenvulkan: Vulkan ohne Berg',
+      'Unterwasservulkan: verborgen im Meer',
+      'Beispiele auf der Karte',
+      'Quellen',
+    ]);
+    expect([...el.querySelectorAll('app-labeled-graphic img')].map((img) => img.getAttribute('src'))).toEqual(
+      ['shield', 'stratovolcano', 'cones-and-domes', 'caldera', 'fissures', 'submarine'].map((name) => expect.stringContaining(`volcano-types/${name}-`)),
+    );
+    expect(texts(el, 'ul li')).toContain('Viele Vulkane sind Mischformen und passen nicht genau zu einem Typ.');
+    expect(basicText(el, 'caldera')).toContain('kein eigener Bautyp');
+    expect(basicText(el, 'caldera')).toContain('sehr selten');
+
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(texts(el, 'h1')).toEqual(['Types of volcanoes']);
+    expect(texts(el, 'h2').slice(1, 7)).toEqual([
+      'Shield volcano: flat and wide',
+      'Stratovolcano: tall and steep',
+      'Cinder cone and lava dome: small but distinctive',
+      'Caldera and supervolcano: the collapsed giant',
+      'Fissure volcano: a volcano without a mountain',
+      'Submarine volcano: hidden in the sea',
+    ]);
+  });
+
+  it('shows chapter 4 with its sections, one graphic each', async () => {
+    const { fixture, el } = await render(KnowledgeChapterPage, { chapter: 'how-volcanoes-erupt' });
+    expect(texts(el, 'h1')).toEqual(['Wie ein Vulkan ausbricht']);
+    expect(texts(el, 'h2')).toEqual([
+      'Das Wichtigste',
+      'Warum es fließt oder knallt',
+      'Ausbruchsarten',
+      'Wie stark ist ein Ausbruch?',
+      'Beispiele auf der Karte',
+      'Quellen',
+    ]);
+    expect([...el.querySelectorAll('app-labeled-graphic img')].map((img) => img.getAttribute('src'))).toEqual(
+      ['magma-and-gas', 'eruption-types', 'eruption-size'].map((name) => expect.stringContaining(`how-volcanoes-erupt/${name}-`)),
+    );
+    expect(basicText(el, 'eruption-size')).toContain('nicht, wie gefährlich ein Ausbruch ist');
+
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(texts(el, 'h1')).toEqual(['How a volcano erupts']);
+    expect(texts(el, 'h2').slice(1, 4)).toEqual(['Why it flows or explodes', 'Types of eruptions', 'How big is an eruption?']);
+  });
+
   it('sets the chapter title as page name and clears it when the page closes', async () => {
     const pageName = TestBed.inject(PageNameService);
     const { fixture } = await open();
@@ -228,7 +296,7 @@ describe('knowledge routes', () => {
     ['/knowledge', 'Vulkanwissen', 'Vulkanwissen'],
     ['/knowledge/inside-the-earth', 'Die Erde von innen', 'Die Erde von innen'],
     ['/knowledge/how-volcanoes-form', 'Wie entsteht ein Vulkan?', 'Wie entsteht ein Vulkan?'],
-    ['/knowledge/volcano-types', 'Seite nicht gefunden', 'Seite nicht gefunden'],
+    ['/knowledge/what-volcanoes-eject', 'Seite nicht gefunden', 'Seite nicht gefunden'],
     ['/knowledge/gibt-es-nicht', 'Seite nicht gefunden', 'Seite nicht gefunden'],
   ])('shows %s with heading and browser title', async (url, heading, title) => {
     const harness = await RouterTestingHarness.create(url);

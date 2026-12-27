@@ -1,5 +1,6 @@
 import type { Localized } from '../../core/volcanoes/volcano';
 import type { DetailImage, DetailSource } from '../../shared/editorial-content';
+import type { LabeledGraphicContent } from './graphics/labeled-graphic';
 
 /** Kennungen der Einträge der Kapitelübersicht; bei fertigen Kapiteln zugleich ihre Adresse `/knowledge/<id>`. */
 export type ChapterId =
@@ -12,8 +13,8 @@ export type ChapterId =
   | 'volcanoes-and-us'
   | 'glossary';
 
-/** Grafiken der Kapitelabschnitte unter `graphics/`: eigene Komponenten oder Daten für `LabeledGraphic`. */
-export type ChapterGraphic = 'earth-layers' | 'earth-heat' | 'magma-lava' | 'plate-map' | 'rift' | 'subduction' | 'hotspot';
+/** Grafik eines Abschnitts: Kennung einer eigenen Komponente unter `graphics/` oder ein beschriftetes Bild als Daten. */
+export type ChapterGraphic = 'earth-layers' | 'earth-heat' | 'magma-lava' | LabeledGraphicContent;
 
 export interface ChapterSection {
   /** Sprachunabhängige ID des Abschnitts auf der Seite und Teil seiner Adresse `/knowledge/<kapitel>#<id>`. */

@@ -382,6 +382,8 @@ export const NOVARUPTA: VolcanoDetailContent = {
         en: 'When a magma chamber empties quickly, the rock above it loses its support and sinks. A large basin forms: a caldera. At Mount Katmai this happened in 1912 – 10 km from the eruption site.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
     {
       section: 'famous',

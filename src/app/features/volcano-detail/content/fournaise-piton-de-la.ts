@@ -401,6 +401,8 @@ export const FOURNAISE_PITON_DE_LA: VolcanoDetailContent = {
         en: 'A shield volcano is a low, broad mountain. It grows when runny lava travels far in many flows and solidifies. Piton de la Fournaise is an example.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'shield',
     },
     {
       section: 'famous',
@@ -410,6 +412,8 @@ export const FOURNAISE_PITON_DE_LA: VolcanoDetailContent = {
         en: 'A caldera is a large basin that forms when the ground above an emptying magma chamber collapses. The collapse at Dolomieu in 2007 shows how this happens on a shield volcano.',
       },
       topic: { de: 'Vulkantypen', en: 'Types of volcanoes' },
+      articlePath: '/knowledge/volcano-types',
+      articleSection: 'caldera',
     },
   ],
   sources: [
