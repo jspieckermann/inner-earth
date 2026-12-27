@@ -12,11 +12,11 @@ export type ChapterId =
   | 'volcanoes-and-us'
   | 'glossary';
 
-/** Grafiken der Kapitelabschnitte; jede ist eine eigene Komponente unter `graphics/`. */
-export type ChapterGraphic = 'earth-layers' | 'earth-heat' | 'magma-lava';
+/** Grafiken der Kapitelabschnitte unter `graphics/`: eigene Komponenten oder Daten für `LabeledGraphic`. */
+export type ChapterGraphic = 'earth-layers' | 'earth-heat' | 'magma-lava' | 'plate-map' | 'rift' | 'subduction' | 'hotspot';
 
 export interface ChapterSection {
-  /** Sprachunabhängige ID des Abschnitts auf der Seite. */
+  /** Sprachunabhängige ID des Abschnitts auf der Seite und Teil seiner Adresse `/knowledge/<kapitel>#<id>`. */
   readonly id: string;
   readonly heading: Localized;
   /** Einfache Erklärung vor der Grafik. */

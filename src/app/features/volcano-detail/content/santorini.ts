@@ -386,6 +386,8 @@ export const SANTORINI: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. Many explosive volcanoes on Earth sit above such zones – Santorini is one example.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

@@ -13,7 +13,7 @@ import type { ChapterId } from './knowledge-content';
 })
 export class ChapterThumb {
   readonly chapter = input.required<ChapterId>();
-  /** Für das große erste Bild der Übersicht: sofort laden. */
+  /** Für das erste Bild der Übersicht: sofort laden. */
   readonly priority = input(false);
   protected readonly src = computed(() => `images/knowledge/thumbs/${this.chapter()}.webp`);
 }

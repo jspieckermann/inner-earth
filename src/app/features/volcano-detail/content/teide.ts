@@ -376,6 +376,8 @@ export const TEIDE: VolcanoDetailContent = {
         en: 'Most volcanoes lie on plate boundaries. But some grow in the middle of a plate, for example in Hawaii. There hot rock probably rises from great depth, a hotspot.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'hotspots',
     },
     {
       section: 'structure',

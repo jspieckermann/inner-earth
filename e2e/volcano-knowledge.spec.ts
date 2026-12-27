@@ -12,20 +12,29 @@ const TITLES = [
   'Glossar',
 ];
 const CHAPTER = '/knowledge/inside-the-earth';
+const CHAPTER_2 = '/knowledge/how-volcanoes-form';
+
+/** Abschnitte von Kapitel 2 in ihrer Reihenfolge; jeder hat eine Grafik. */
+const SECTIONS_2 = [
+  'Das Puzzle der Erdoberfläche',
+  'Wo Platten auseinanderdriften',
+  'Wo eine Platte abtaucht',
+  'Über einem Hotspot',
+];
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const sectionHeadings = (page: Page) => page.getByRole('heading', { level: 2 });
 const section = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const entries = (page: Page) => page.getByRole('main').getByRole('listitem');
 
-/** Direktaufruf von Kapitel 1; wartet auf den nachgeladenen Inhalt. */
-async function openChapter(page: Page): Promise<void> {
-  await page.goto(CHAPTER);
+/** Direktaufruf eines Kapitels (ohne Angabe Kapitel 1); wartet auf den nachgeladenen Inhalt. */
+async function openChapter(page: Page, url = CHAPTER): Promise<void> {
+  await page.goto(url);
   await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
 }
 
 test.describe('Kapitelübersicht', () => {
-  test('Übersicht öffnen; Fertiges Kapitel öffnen; Noch nicht fertiges Kapitel; Zurück zur Übersicht; Titel eines Kapitels', async ({
+  test('Übersicht öffnen; Fertiges Kapitel öffnen; Noch nicht fertiges Kapitel; Zurück zur Übersicht; Titel eines Kapitels; Kapitel 2 in der Übersicht', async ({
     page,
   }) => {
     await page.goto('/settings');
@@ -40,10 +49,14 @@ test.describe('Kapitelübersicht', () => {
     }
 
     await expect(entries(page).first()).toContainText('Lesezeit: etwa 4 Minuten');
+    const second = entries(page).nth(1);
+    await expect(second.getByRole('link', { name: 'Wie entsteht ein Vulkan?' })).toBeVisible();
+    await expect(second).toContainText('Lesezeit: etwa 5 Minuten');
+    await expect(second.getByText('folgt', { exact: true })).toHaveCount(0);
     const unfinished = entries(page).filter({ hasText: 'Vulkantypen' });
     await expect(unfinished.getByText('folgt', { exact: true })).toBeVisible();
     await expect(unfinished.getByRole('link')).toHaveCount(0);
-    await expect(page.getByRole('main').getByRole('link')).toHaveText(['Die Erde von innen']);
+    await expect(page.getByRole('main').getByRole('link')).toHaveText(['Die Erde von innen', 'Wie entsteht ein Vulkan?']);
 
     await page.getByRole('link', { name: 'Die Erde von innen' }).click();
     await expect(page).toHaveURL(/\/knowledge\/inside-the-earth$/);
@@ -149,6 +162,104 @@ test.describe('Beispielvulkane', () => {
   });
 });
 
+test.describe('Kapitel „Wie entsteht ein Vulkan?“', () => {
+  test('Aufbau von Kapitel 2', async ({ page }) => {
+    await openChapter(page, CHAPTER_2);
+    await expect(heading(page)).toHaveText('Wie entsteht ein Vulkan?');
+    await expect(page).toHaveTitle('Wie entsteht ein Vulkan? · Inside Earth');
+    await expect(sectionHeadings(page)).toHaveText(['Das Wichtigste', ...SECTIONS_2, 'Beispiele auf der Karte', 'Quellen']);
+  });
+
+  test('Kapitel 2 auf Englisch', async ({ page }) => {
+    await page.goto('/settings');
+    await page.getByLabel('English').check();
+    await mainNav(page, 'Main navigation').getByRole('link', { name: 'Volcano knowledge' }).click();
+    await page.getByRole('link', { name: 'How does a volcano form?' }).click();
+    await expect(heading(page)).toHaveText('How does a volcano form?');
+    await expect(sectionHeadings(page)).toHaveText([
+      'Key points',
+      'The puzzle of the Earth’s surface',
+      'Where plates drift apart',
+      'Where one plate sinks',
+      'Above a hotspot',
+      'Examples on the map',
+      'Sources',
+    ]);
+    for (const name of [/^World map of the tectonic plates/, /^Section through the ocean floor/, /^Section through a coast/, /island chain like Hawaii/]) {
+      await expect(page.getByRole('img', { name })).toBeVisible();
+    }
+    const map = section(page, 'The puzzle of the Earth’s surface');
+    await expect(map.getByRole('listitem').filter({ hasText: /^\s*Plate boundary\s*$/ })).toBeVisible();
+    await expect(map.getByRole('listitem').filter({ hasText: /^\s*Pacific Plate\s*$/ })).toBeVisible();
+    await expect(section(page, 'Above a hotspot').getByText('Youngest volcano', { exact: true })).toBeVisible();
+    await expect(section(page, 'Sources').locator('summary')).toContainText('Last checked: December 27, 2026');
+  });
+});
+
+test.describe('Tektonische Platten', () => {
+  test('Muster erkennen; Irrtum schwimmende Platten', async ({ page }) => {
+    await openChapter(page, CHAPTER_2);
+    const plates = section(page, 'Das Puzzle der Erdoberfläche');
+    await expect(plates.getByRole('img', { name: /^Weltkarte der tektonischen Platten/ })).toBeVisible();
+    for (const entry of ['Plattengrenze', 'Vulkan', 'Pazifische Platte', 'Eurasische Platte']) {
+      await expect(plates.getByRole('listitem').filter({ hasText: new RegExp(`^\\s*${entry}\\s*$`) })).toBeVisible();
+    }
+    await expect(plates.getByText(/die meisten liegen an den Grenzen der Platten/i)).toBeVisible();
+    // Sichtbar, ohne die Vertiefung aufzuklappen.
+    await expect(plates.getByText(/Unter ihnen liegt der Erdmantel, und der ist überwiegend fest/)).toBeVisible();
+  });
+});
+
+test.describe('Drei Orte, an denen Vulkane entstehen', () => {
+  test('Auseinanderdriftende Platten; Abtauchende Platte; Hotspot', async ({ page }) => {
+    await openChapter(page, CHAPTER_2);
+    // Texte ohne Vertiefung und Beschriftungen in den Bildern; jede Grafik nennt den Maßstab.
+    const expected: [string, (string | RegExp)[]][] = [
+      ['Wo Platten auseinanderdriften', [/^Island wird jedes Jahr/, /Dieses Magma dringt in die Spalten/, 'Magma']],
+      ['Wo eine Platte abtaucht', [/vor allem im Mantel über der Platte/, /den Pazifischen Feuerring/, 'Tiefseegraben']],
+      ['Über einem Hotspot', ['Die Platte wandert', 'Jüngster Vulkan', 'Ältester Vulkan']],
+    ];
+    for (const [name, texts] of expected) {
+      for (const text of texts) {
+        await expect(section(page, name).getByText(text, { exact: true }).first()).toBeVisible();
+      }
+      await expect(section(page, name).getByText(/^Nicht maßstäblich/)).toBeVisible();
+    }
+  });
+});
+
+test.describe('Weitere Entstehungsorte', () => {
+  test('Grabenbruch nachlesen', async ({ page }) => {
+    await openChapter(page, CHAPTER_2);
+    const rift = section(page, 'Wo Platten auseinanderdriften');
+    const detail = rift.getByText(/entsteht ein Grabenbruch\. In Ostafrika/);
+    await expect(detail).toBeHidden();
+    await rift.locator('summary').click();
+    await expect(detail).toBeVisible();
+  });
+});
+
+test.describe('Kapitel an einem Abschnitt öffnen', () => {
+  const scrollTop = (page: Page) => page.getByRole('main').evaluate((main) => main.scrollTop);
+
+  test('Direkt zum Abschnitt', async ({ page }) => {
+    await page.goto(`${CHAPTER_2}#hotspots`);
+    const title = page.getByRole('heading', { level: 2, name: 'Über einem Hotspot' });
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport();
+    // Am oberen Rand des sichtbaren Inhalts, auch nachdem die Bilder geladen sind.
+    const offset = async () => (await title.boundingBox())!.y - (await page.getByRole('main').boundingBox())!.y;
+    await expect.poll(offset).toBeGreaterThanOrEqual(0);
+    await expect.poll(offset).toBeLessThan(40);
+  });
+
+  test('Unbekannter Abschnitt', async ({ page }) => {
+    await openChapter(page, `${CHAPTER_2}#gibt-es-nicht`);
+    await expect(heading(page)).toBeInViewport();
+    expect(await scrollTop(page)).toBe(0);
+  });
+});
+
 test.describe('Quellen eines Kapitels', () => {
   test('Quellen aufklappen', async ({ page }) => {
     await openChapter(page);
@@ -206,11 +317,28 @@ test.describe('Vulkanwissen barrierefrei und responsiv', () => {
     await expect(entries(page)).toHaveCount(TITLES.length);
     expect(await overflow()).toEqual({ doc: 0, main: 0 });
 
-    await openChapter(page);
-    // Auch mit aufgeklappten Vertiefungen und Quellen.
-    for (const toggle of await page.locator('summary').all()) await toggle.click();
-    await expect(section(page, 'Quellen').getByRole('listitem').first()).toBeVisible();
-    expect(await overflow()).toEqual({ doc: 0, main: 0 });
+    for (const chapter of [CHAPTER, CHAPTER_2]) {
+      await openChapter(page, chapter);
+      // Auch mit aufgeklappten Vertiefungen und Quellen.
+      for (const toggle of await page.locator('summary').all()) await toggle.click();
+      await expect(section(page, 'Quellen').getByRole('listitem').first()).toBeVisible();
+      expect(await overflow()).toEqual({ doc: 0, main: 0 });
+    }
+  });
+
+  test('Kapitel 2: Grafiken laden, Beschriftung deckt sich mit dem Bild', { tag: '@layout' }, async ({ page }) => {
+    await openChapter(page, CHAPTER_2);
+    for (const name of SECTIONS_2) {
+      const image = section(page, name).locator('img');
+      // Die Bilder laden verzögert, erst im Sichtfeld.
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0))).toBeGreaterThan(0);
+      const overlay = section(page, name).getByRole('img', { name: /\S/ });
+      const [picture, svg] = [(await image.boundingBox())!, (await overlay.boundingBox())!];
+      for (const key of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(picture[key] - svg[key]), `${name}: ${key}`).toBeLessThan(1);
+      }
+    }
   });
 });
 

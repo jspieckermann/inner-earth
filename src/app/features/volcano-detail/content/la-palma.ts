@@ -425,6 +425,8 @@ export const LA_PALMA: VolcanoDetailContent = {
         en: 'Most volcanoes lie on plate boundaries. But some grow in the middle of a plate, for example in Hawaii. There hot rock probably rises from great depth, a hotspot. Whether this also applies to the Canary Islands is an open question.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'hotspots',
     },
     {
       section: 'structure',

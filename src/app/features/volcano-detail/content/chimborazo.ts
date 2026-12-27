@@ -366,6 +366,8 @@ export const CHIMBORAZO: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. Chains of volcanoes form above such zones. Along the Andes, which are more than 7,000 km long, volcanoes line up in four sections with volcano-free gaps between them.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'famous',

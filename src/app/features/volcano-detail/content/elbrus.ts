@@ -253,6 +253,8 @@ export const ELBRUS: VolcanoDetailContent = {
         en: 'When two continents collide, mountains fold up. Sometimes volcanoes form as well, such as Elbrus.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'today',

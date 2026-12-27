@@ -384,6 +384,8 @@ export const ETNA: VolcanoDetailContent = {
         en: 'Most volcanoes on land form where a plate sinks, others above hotspots or where the crust is pulling apart. For Etna it is unclear whether a hotspot or currents in the mantle at the edge of the sinking plate supply the magma – perhaps both.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'plate-tectonics',
     },
     {
       section: 'structure',

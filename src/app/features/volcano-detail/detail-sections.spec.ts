@@ -355,6 +355,14 @@ describe('detail page sections', () => {
       expect(link?.getAttribute('href')).toBe('/knowledge/volcano-types');
       expect(link?.textContent).toBe('Topic: Types of volcanoes');
     });
+
+    it('links to the section that explains the term', async () => {
+      const fixture = await render(KnowledgeBridge, {
+        bridge: { ...SANTORINI.bridges[0], articlePath: '/knowledge/how-volcanoes-form', articleSection: 'subduction' },
+      });
+      const link = (fixture.nativeElement as HTMLElement).querySelector('a');
+      expect(link?.getAttribute('href')).toBe('/knowledge/how-volcanoes-form#subduction');
+    });
   });
 
   describe('DetailCards', () => {

@@ -396,6 +396,8 @@ export const STROMBOLI: VolcanoDetailContent = {
         en: 'Where a plate sinks, an arc of volcanoes often forms above it. The Aeolian Islands are such an arc, only much smaller than, for example, the volcanoes around the Pacific.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'famous',

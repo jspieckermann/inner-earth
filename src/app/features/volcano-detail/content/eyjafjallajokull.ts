@@ -371,6 +371,8 @@ export const EYJAFJALLAJOKULL: VolcanoDetailContent = {
         en: 'Where two plates drift apart, magma rises and forms new seafloor. In Iceland such a ridge lies on land. Besides the main zones there are flank zones like the one of Eyjafjallajökull.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'plates-apart',
     },
     {
       section: 'famous',

@@ -328,6 +328,8 @@ export const LAACHER_SEE: VolcanoDetailContent = {
         en: 'Most volcanoes lie on plate boundaries. But some grow in the middle of a plate, as in the Eifel. One possible explanation is hot rock rising from great depth.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'hotspots',
     },
     {
       section: 'structure',

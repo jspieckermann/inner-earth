@@ -323,6 +323,8 @@ export const ERTA_ALE: VolcanoDetailContent = {
         en: 'Where a continent tears apart the ground sinks, magma rises and a ridge forms where new seafloor grows. In the Red Sea this has already happened; in the Afar Depression the process can be studied on land.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'plates-apart',
     },
     {
       section: 'structure',

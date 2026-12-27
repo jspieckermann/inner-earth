@@ -387,6 +387,8 @@ export const POPOCATEPETL: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. Usually the volcanoes form in a line parallel to the trench. In Mexico the volcanic belt lies at an angle to it, because the plate does not sink equally steeply everywhere: beneath central Mexico it slides almost horizontally for a long way, while in the west it sinks more steeply.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

@@ -1,5 +1,6 @@
-import { Component, computed, DestroyRef, effect, inject, input, resource } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, resource } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
@@ -10,12 +11,14 @@ import { HeaderImage } from '../../shared/header-image';
 import { findArticle } from './chapters';
 import { EarthHeatGraphic } from './graphics/earth-heat-graphic';
 import { EarthLayersGraphic } from './graphics/earth-layers-graphic';
+import { HOW_VOLCANOES_FORM_GRAPHICS } from './graphics/how-volcanoes-form-graphics';
+import { LabeledGraphic } from './graphics/labeled-graphic';
 import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
 
 /**
  * Kapitel des Vulkanwissens unter `/knowledge/<kapitel>` mit festem Aufbau: Kopf, „Das Wichtigste“, Abschnitte mit
  * Grafik und aufklappbarer Vertiefung, Beispielvulkane, Quellen. Der Titel des Kapitels steht im Browsertitel, solange
- * die Seite offen ist.
+ * die Seite offen ist. Nennt die Adresse einen Abschnitt (`#hotspots`), beginnt die Seite dort.
  */
 @Component({
   selector: 'app-knowledge-chapter-page',
@@ -28,6 +31,7 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
     EarthLayersGraphic,
     EarthHeatGraphic,
     MagmaLavaGraphic,
+    LabeledGraphic,
   ],
   host: { class: 'block' },
   template: `
@@ -70,7 +74,7 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
 
           @for (section of c.sections; track section.id) {
             <section [id]="section.id" [attr.aria-labelledby]="section.id + '-title'" class="flex flex-wrap gap-x-10 gap-y-2 border-t border-basalt-800 pt-7">
-              <h2 [id]="section.id + '-title'" class="m-0 flex-[0_0_12.5rem] font-display text-xl leading-snug font-bold">
+              <h2 [id]="section.id + '-title'" tabindex="-1" class="m-0 scroll-mt-4 flex-[0_0_12.5rem] font-display text-xl leading-snug font-bold">
                 {{ section.heading | loc }}
               </h2>
               <div class="flex min-w-0 flex-[1_1_35rem] flex-col gap-3.5">
@@ -86,6 +90,18 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
                   }
                   @case ('magma-lava') {
                     <app-magma-lava-graphic />
+                  }
+                  @case ('plate-map') {
+                    <app-labeled-graphic [graphic]="graphics['plate-map']" />
+                  }
+                  @case ('rift') {
+                    <app-labeled-graphic [graphic]="graphics.rift" />
+                  }
+                  @case ('subduction') {
+                    <app-labeled-graphic [graphic]="graphics.subduction" />
+                  }
+                  @case ('hotspot') {
+                    <app-labeled-graphic [graphic]="graphics.hotspot" />
                   }
                 }
                 @for (paragraph of section.after; track $index) {
@@ -135,6 +151,11 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
 export class KnowledgeChapterPage {
   private readonly i18n = inject(I18nService);
   private readonly pageName = inject(PageNameService);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Abschnitt aus der Adresse. */
+  private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
+  protected readonly graphics = HOW_VOLCANOES_FORM_GRAPHICS;
 
   /** Kennung aus der Adresse `/knowledge/:chapter`; die Route lässt nur fertige Kapitel durch. */
   readonly chapter = input.required<string>();
@@ -166,6 +187,17 @@ export class KnowledgeChapterPage {
       if (article) this.pageName.set(article.title);
       else this.pageName.clear();
     });
+    // Erst wenn der Inhalt steht: Vorher gibt es den Abschnitt nicht, und die App setzt Fokus und Anfang der neuen Seite.
+    effect(() => {
+      const section = this.loaded()?.sections.find(({ id }) => id === this.fragment());
+      if (section) afterNextRender(() => this.showSection(section.id), { injector: this.injector });
+    });
     inject(DestroyRef).onDestroy(() => this.pageName.clear());
+  }
+
+  private showSection(id: string): void {
+    const heading = this.host.nativeElement.querySelector<HTMLElement>(`#${id}-title`);
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'start' });
   }
 }

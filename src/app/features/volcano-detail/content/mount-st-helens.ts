@@ -377,6 +377,8 @@ export const MOUNT_ST_HELENS: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. The rock carries water down into the depths, where it helps the mantle melt. The Cascade volcanoes are one example.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

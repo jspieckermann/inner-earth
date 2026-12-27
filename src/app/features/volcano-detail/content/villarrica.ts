@@ -388,6 +388,8 @@ export const VILLARRICA: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. Chains of volcanoes form above such zones, like the volcanoes of the Southern Andes.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

@@ -36,6 +36,22 @@ describe('KNOWLEDGE_CHAPTERS', () => {
     },
   );
 
+  it('has an article for every bridge about plate tectonics, and every linked section exists', async () => {
+    const details = await Promise.all(Object.values(DETAIL_CONTENT).map((load) => load()));
+    const bridges = details.flatMap((c) => c.bridges.map((bridge) => ({ volcano: c.id, ...bridge })));
+    const plates = bridges.filter((b) => b.topic.de === 'Plattentektonik');
+    expect(plates).toHaveLength(45);
+    for (const { volcano, articlePath, articleSection } of plates) {
+      expect(articlePath, volcano).toBe('/knowledge/how-volcanoes-form');
+      expect(articleSection, volcano).toBeDefined();
+    }
+    for (const { volcano, articlePath, articleSection } of bridges) {
+      if (!articleSection) continue;
+      const chapter = await findArticle(articlePath!.replace('/knowledge/', ''))!.article!.load();
+      expect(chapter.sections.map((s) => s.id), volcano).toContain(articleSection);
+    }
+  });
+
   it('is the target of every article link in the knowledge bridges', async () => {
     const contents = await Promise.all(Object.values(DETAIL_CONTENT).map((load) => load()));
     const paths = contents.flatMap((c) => c.bridges.flatMap((b) => b.articlePath ?? []));

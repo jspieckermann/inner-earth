@@ -255,6 +255,8 @@ export const EREBUS: VolcanoDetailContent = {
         en: 'Not all volcanoes stand at plate boundaries. Magma can also rise where a plate is stretched or where there is a hotspot.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'hotspots',
     },
   ],
   sources: [

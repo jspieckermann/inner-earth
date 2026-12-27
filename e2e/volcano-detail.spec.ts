@@ -257,6 +257,23 @@ test.describe('Wissens-Brücken, Heute und Quellen', () => {
   });
 });
 
+test.describe('Wissens-Brücken in einen Abschnitt', () => {
+  test('Brücke in einen Abschnitt; Aus der Mitte einer Seite in einen Abschnitt', async ({ page }) => {
+    await page.goto('/volcano/yellowstone');
+    const bridge = page.getByRole('link', { name: 'Thema: Plattentektonik' }).first();
+    // Der Hauptinhalt scrollt in sich, nicht das Fenster.
+    await bridge.evaluate((link) => link.scrollIntoView({ block: 'start' }));
+    expect(await page.getByRole('main').evaluate((main) => main.scrollTop)).toBeGreaterThan(200);
+
+    await bridge.click();
+    await expect(page).toHaveURL(/\/knowledge\/how-volcanoes-form#hotspots$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wie entsteht ein Vulkan?');
+    const title = page.getByRole('heading', { level: 2, name: 'Über einem Hotspot' });
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport();
+  });
+});
+
 test.describe('Ausbruchsgeschichte', () => {
   test('Zeitleiste Santorin (deutsch)', async ({ page }) => {
     await openSantorini(page);

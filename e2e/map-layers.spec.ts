@@ -136,7 +136,7 @@ test.describe('Pazifischer Feuerring', () => {
 });
 
 test.describe('Erklärung je Ebene', () => {
-  test('Erklärung öffnen; Erklärung per Tastatur schließen', async ({ page }) => {
+  test('Erklärung öffnen; Erklärung per Tastatur schließen; Von der Ebene ins Kapitel', async ({ page }) => {
     await openMap(page, { allVolcanoes: false });
     await openPanel(page);
     const info = panel(page).getByRole('button', { name: 'Erklärung: Pazifischer Feuerring' });
@@ -149,10 +149,10 @@ test.describe('Erklärung je Ebene', () => {
     await expect(region).toBeVisible();
     await expect(region.getByText(/Pazifik/)).toBeVisible();
     const more = region.getByRole('link', { name: 'Mehr im Bereich Vulkanwissen' });
-    await expect(more).toHaveAttribute('href', '/knowledge#ring-of-fire');
+    await expect(more).toHaveAttribute('href', '/knowledge/how-volcanoes-form#subduction');
     await expect(
       panel(page).locator('#layer-info-plates').getByRole('link', { name: 'Mehr im Bereich Vulkanwissen', includeHidden: true }),
-    ).toHaveAttribute('href', '/knowledge#plate-tectonics');
+    ).toHaveAttribute('href', '/knowledge/how-volcanoes-form#plate-tectonics');
     await info.click();
     await expect(region).toBeHidden();
 
@@ -167,7 +167,10 @@ test.describe('Erklärung je Ebene', () => {
 
     await info.click();
     await more.click();
-    await expect(page).toHaveURL(/\/knowledge#ring-of-fire$/);
+    await expect(page).toHaveURL(/\/knowledge\/how-volcanoes-form#subduction$/);
+    const target = page.getByRole('heading', { level: 2, name: 'Wo eine Platte abtaucht' });
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport();
   });
 });
 

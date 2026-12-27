@@ -371,6 +371,8 @@ export const NOVARUPTA: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. Many such zones surround the Pacific, with chains of volcanoes above them – including in Alaska.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

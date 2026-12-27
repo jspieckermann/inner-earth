@@ -362,6 +362,8 @@ export const KILIMANJARO: VolcanoDetailContent = {
         en: 'Where a continent is pulled apart, a strip of crust sinks and a rift forms. Magma rises through the cracks. Kilimanjaro is a volcano on such a rift, not above a subduction zone.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'plates-apart',
     },
     {
       section: 'structure',

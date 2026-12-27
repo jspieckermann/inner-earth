@@ -371,6 +371,8 @@ export const HEKLA: VolcanoDetailContent = {
         en: 'Where two plates drift apart, magma rises and forms new seafloor. Almost everywhere such ridges lie deep under the sea. In Iceland you can see one on land.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'plates-apart',
     },
     {
       section: 'structure',

@@ -75,3 +75,12 @@ Lizenzhinweis steht auch in `meta` der Datei. Eine spätere Lizenz des Projekts 
 Pazifischen Feuerrings (eigene, vereinfachte Linienzüge) und Plattennamen mit Beschriftungspunkten.
 
 Erzeugt mit `node scripts/prepare-plate-data.mjs`.
+
+# Plattenkarte im Kapitel „Wie entsteht ein Vulkan?“
+
+`public/images/knowledge/how-volcanoes-form/plate-map-{800,1600}.webp` zeigt die Lage der Vulkane aus `volcanoes.json`
+(Smithsonian Terms of Use, nur nichtkommerzielle Nutzung), die Plattengrenzen aus `plates.json` (ODC-BY 1.0) und die NASA
+Blue Marble (gemeinfrei). Das Bild steht nicht unter einer offenen Lizenz; eine spätere Lizenz des Projekts muss es
+ausnehmen.
+
+Erzeugt mit `node scripts/render-plate-map.mjs --earth <Datei>`.

@@ -252,6 +252,8 @@ export const RUAPEHU: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. It also supplies Ruapehu with magma.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
   ],
   sources: [

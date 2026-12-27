@@ -170,6 +170,8 @@ export interface KnowledgeBridgeContent {
   readonly topic: Localized;
   /** Adresse des Grundlagenartikels; fehlt, solange es ihn nicht gibt (dann ohne Link). */
   readonly articlePath?: string;
+  /** Abschnitt des Artikels, der den Begriff erklärt; ohne Angabe beginnt der Artikel oben. */
+  readonly articleSection?: string;
 }
 
 /** Redaktioneller Inhalt einer Detailseite. Stammdaten (Name, Land, Höhe …) kommen aus dem Vulkankatalog. */

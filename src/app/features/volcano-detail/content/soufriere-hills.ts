@@ -247,6 +247,8 @@ export const SOUFRIERE_HILLS: VolcanoDetailContent = {
         en: 'Where ocean floor sinks beneath another plate, a curved chain of volcanic islands often grows above it. The Lesser Antilles are one example.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

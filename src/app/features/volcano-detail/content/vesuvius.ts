@@ -368,6 +368,8 @@ export const VESUVIUS: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. The rock carries water down into the depths, where it helps the mantle melt. The volcanoes of Campania carry the traces of such a zone.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

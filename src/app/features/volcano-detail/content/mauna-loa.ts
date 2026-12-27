@@ -360,6 +360,8 @@ export const MAUNA_LOA: VolcanoDetailContent = {
         en: 'Most volcanoes lie on plate boundaries. Above a hotspot, however, volcanoes form in the middle of a plate. Because the plate moves over it, a chain of volcanoes forms that get younger towards the hotspot, like the Hawaiian islands.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'hotspots',
     },
     {
       section: 'structure',

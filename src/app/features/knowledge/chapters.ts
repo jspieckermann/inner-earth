@@ -25,6 +25,7 @@ export const KNOWLEDGE_CHAPTERS: readonly KnowledgeChapter[] = [
     id: 'how-volcanoes-form',
     title: { de: 'Wie entsteht ein Vulkan?', en: 'How does a volcano form?' },
     summary: { de: 'Warum Vulkane an Plattengrenzen und über Hotspots liegen.', en: 'Why volcanoes lie at plate boundaries and above hotspots.' },
+    article: { minutes: 5, load: () => import('./content/how-volcanoes-form').then((m) => m.HOW_VOLCANOES_FORM) },
   },
   {
     id: 'volcano-types',

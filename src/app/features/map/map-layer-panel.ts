@@ -10,13 +10,13 @@ interface LayerEntry {
   readonly id: LayerId;
   readonly nameKey: TranslationKey;
   readonly textKey: TranslationKey;
-  /** Abschnitt im Bereich „Vulkanwissen“ (für die späteren Artikel). */
+  /** Abschnitt im Kapitel „Wie entsteht ein Vulkan?“. */
   readonly fragment: string;
 }
 
 const ENTRIES: Record<LayerId, Omit<LayerEntry, 'id'>> = {
   plates: { nameKey: 'map.layer.plates', textKey: 'map.layerText.plates', fragment: 'plate-tectonics' },
-  ringOfFire: { nameKey: 'map.layer.ringOfFire', textKey: 'map.layerText.ringOfFire', fragment: 'ring-of-fire' },
+  ringOfFire: { nameKey: 'map.layer.ringOfFire', textKey: 'map.layerText.ringOfFire', fragment: 'subduction' },
 };
 
 /**
@@ -77,7 +77,7 @@ const ENTRIES: Record<LayerId, Omit<LayerEntry, 'id'>> = {
           </div>
           <div [id]="'layer-info-' + layer.id" class="mx-1.5 mb-2 rounded-lg bg-basalt-800 p-3" [hidden]="openInfo() !== layer.id">
             <p class="m-0 mb-2 leading-snug">{{ layer.textKey | t }}</p>
-            <a routerLink="/knowledge" [fragment]="layer.fragment">{{ 'map.layerMore' | t }}</a>
+            <a routerLink="/knowledge/how-volcanoes-form" [fragment]="layer.fragment">{{ 'map.layerMore' | t }}</a>
           </div>
         </li>
       }

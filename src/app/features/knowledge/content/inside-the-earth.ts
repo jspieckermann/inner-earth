@@ -1,10 +1,6 @@
-import type { DetailSource } from '../../../shared/editorial-content';
 import type { KnowledgeChapterContent } from '../knowledge-content';
 import { INSIDE_THE_EARTH_IMAGE, INSIDE_THE_EARTH_IMAGE_SOURCE } from './inside-the-earth-image';
-
-function literature(title: string, publisher: string, url: string): DetailSource {
-  return { title: { de: title, en: title }, publisher: { de: publisher, en: publisher }, url };
-}
+import { literature } from './literature';
 
 /** Kapitel 1 „Die Erde von innen“. Tiefen, Temperaturen und Zustand der Schalen stehen in der Grafik `EarthLayersGraphic`. */
 export const INSIDE_THE_EARTH: KnowledgeChapterContent = {
@@ -86,7 +82,7 @@ export const INSIDE_THE_EARTH: KnowledgeChapterContent = {
       ],
       curious: [
         {
-          de: 'Der Mantel ist heiß genug zum Schmelzen, aber der hohe Druck hält ihn fest. Gestein schmilzt trotzdem, vor allem auf zwei Wegen und ganz ohne zusätzliche Hitze: Steigt es auf, lässt der Druck nach, und ein Teil wird flüssig. Das geschieht zum Beispiel unter Hawaii und dort, wo Erdplatten auseinanderdriften. Erdplatten sind die großen Stücke, in die die feste Außenhülle der Erde zerbrochen ist. Oder Wasser kommt hinzu und senkt den Schmelzpunkt, so wie Salz das Eis auf der Straße tauen lässt. Das geschieht dort, wo eine Erdplatte unter eine andere abtaucht.',
+          de: 'Der Mantel ist heiß genug zum Schmelzen, aber der hohe Druck sorgt dafür, dass er fest bleibt. Gestein schmilzt trotzdem, vor allem auf zwei Wegen und ganz ohne zusätzliche Hitze: Steigt es auf, lässt der Druck nach, und ein Teil wird flüssig. Das geschieht zum Beispiel unter Hawaii und dort, wo Erdplatten auseinanderdriften. Erdplatten sind die großen Stücke, in die die feste Außenhülle der Erde zerbrochen ist. Oder Wasser kommt hinzu und senkt den Schmelzpunkt, so wie Salz das Eis auf der Straße tauen lässt. Das geschieht dort, wo eine Erdplatte unter eine andere abtaucht.',
           en: 'The mantle is hot enough to melt, but the high pressure keeps it solid. Rock still melts, mainly in two ways and without any extra heat: if it rises, the pressure drops and part of it becomes liquid. This happens beneath Hawaii, for example, and where tectonic plates drift apart. Tectonic plates are the large pieces into which the Earth’s solid outer shell is broken. Or water is added and lowers the melting point, just as salt makes ice on the road thaw. This happens where one tectonic plate sinks beneath another.',
         },
       ],

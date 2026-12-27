@@ -367,10 +367,12 @@ export const FUJI: VolcanoDetailContent = {
       section: 'formation',
       title: { de: 'Wo drei Platten zusammentreffen', en: 'Where three plates meet' },
       text: {
-        de: 'Die Erdkruste besteht aus Platten, die sich langsam gegeneinander bewegen. Treffen drei Platten aufeinander, heißt die Stelle Dreifachpunkt. Wo eine Platte unter eine andere abtaucht, spricht man von Subduktion; über solchen Zonen entstehen Vulkane.',
-        en: 'The Earth’s crust is made of plates that move slowly against each other. Where three plates meet, the spot is called a triple junction. Where one plate sinks beneath another this is called subduction; volcanoes form above such zones.',
+        de: 'Die äußere Schale der Erde besteht aus Platten, die sich langsam gegeneinander bewegen. Treffen drei Platten aufeinander, heißt die Stelle Dreifachpunkt. Wo eine Platte unter eine andere abtaucht, spricht man von Subduktion; über solchen Zonen entstehen Vulkane.',
+        en: 'The Earth’s outer shell is made of plates that move slowly against each other. Where three plates meet, the spot is called a triple junction. Where one plate sinks beneath another this is called subduction; volcanoes form above such zones.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

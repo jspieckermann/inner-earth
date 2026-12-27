@@ -267,6 +267,8 @@ export const ARARAT: VolcanoDetailContent = {
         en: 'Many volcanoes lie where ocean floor sinks. At Ararat, by contrast, continents collide. Magma can rise there too.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'famous',

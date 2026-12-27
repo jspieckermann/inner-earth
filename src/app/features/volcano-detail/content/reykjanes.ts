@@ -433,6 +433,8 @@ export const REYKJANES: VolcanoDetailContent = {
         en: 'At most ridges the plates move apart at right angles to the boundary. On Reykjanes the boundary runs at an angle. Then the plates also slide past each other, and earthquakes are frequent.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'plates-apart',
     },
     {
       section: 'structure',

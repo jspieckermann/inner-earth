@@ -20,7 +20,7 @@ import { KnowledgeBridgeContent } from './content/volcano-detail-content';
       <p class="m-0 text-[15px]">{{ bridge().text | loc }}</p>
       <p class="m-0 text-[13px] text-ink-subtle">
         @if (bridge().articlePath; as path) {
-          <a [routerLink]="path">{{ topic() }}</a>
+          <a [routerLink]="path" [fragment]="bridge().articleSection">{{ topic() }}</a>
         } @else {
           {{ topic() }} ({{ 'detail.bridgeSoon' | t }})
         }

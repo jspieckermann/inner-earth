@@ -343,6 +343,8 @@ export const PINATUBO: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. Chains of volcanoes form above such zones. Luzon even lies between two of them.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

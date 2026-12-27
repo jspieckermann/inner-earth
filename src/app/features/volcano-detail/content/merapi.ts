@@ -327,6 +327,8 @@ export const MERAPI: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. Long chains of volcanoes form above such zones. The Sunda Arc across Java is one example.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

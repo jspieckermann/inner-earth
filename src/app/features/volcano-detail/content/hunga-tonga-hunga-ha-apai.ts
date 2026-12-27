@@ -241,6 +241,8 @@ export const HUNGA_TONGA_HUNGA_HA_APAI: VolcanoDetailContent = {
         en: 'At the Tonga Trench one plate sinks beneath another. This is called subduction. It feeds the volcanoes of Tonga.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
   ],
   sources: [

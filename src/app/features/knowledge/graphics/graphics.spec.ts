@@ -4,6 +4,8 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { EarthHeatGraphic } from './earth-heat-graphic';
 import { EARTH_CENTER, EARTH_LAYERS, EARTH_RADIUS, WEDGE } from './earth-layers';
 import { EarthLayersGraphic } from './earth-layers-graphic';
+import { HOW_VOLCANOES_FORM_GRAPHICS } from './how-volcanoes-form-graphics';
+import { LabeledGraphic, LabeledGraphicContent } from './labeled-graphic';
 import { MagmaLavaGraphic } from './magma-lava-graphic';
 
 async function render<T>(component: Type<T>) {
@@ -100,5 +102,54 @@ describe('chapter graphics', () => {
     await switchToEnglish();
     expect(names(el)[0]).toContain('it is called lava');
     expect(labels()).toContain('Surface');
+  });
+
+  describe('LabeledGraphic', () => {
+    async function show(graphic: LabeledGraphicContent) {
+      const fixture = TestBed.createComponent(LabeledGraphic);
+      fixture.componentRef.setInput('graphic', graphic);
+      await fixture.whenStable();
+      const english = async () => {
+        TestBed.inject(I18nService).setLanguage('en');
+        await fixture.whenStable();
+      };
+      const texts = (selector: string) => [...el.querySelectorAll(selector)].map((e) => e.textContent?.trim());
+      const el = fixture.nativeElement as HTMLElement;
+      return { el, english, texts };
+    }
+
+    it('names the large plates below the map and explains line and dot', async () => {
+      const { el, english, texts } = await show(HOW_VOLCANOES_FORM_GRAPHICS['plate-map']);
+      expect(names(el)[0]).toContain('entlang der Plattengrenzen');
+      expect(texts('[data-legend] li')).toEqual(['Plattengrenze', 'Vulkan']);
+      expect(texts('[data-marker] text')).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+      expect(texts('[data-names] li')).toHaveLength(7);
+      expect(texts('[data-names] li')[0]).toBe('Pazifische Platte');
+      await english();
+      expect(texts('[data-names] li')[0]).toBe('Pacific Plate');
+      expect(texts('[data-legend] li')).toEqual(['Plate boundary', 'Volcano']);
+    });
+
+    it.each([
+      ['rift', 'Island', 'Iceland', 3],
+      ['subduction', 'Meeresplatte', 'Oceanic plate', 4],
+      ['hotspot', 'Jüngster Vulkan', 'Youngest volcano', 2],
+    ] as const)('labels %s in both languages and says that it is not to scale', async (id, de, en, arrows) => {
+      const { el, english, texts } = await show(HOW_VOLCANOES_FORM_GRAPHICS[id]);
+      expect(names(el)[0]).toMatch(/Schnitt durch/);
+      expect(texts('text')).toContain(de);
+      expect(texts('text')).toContain('Magma');
+      expect(el.querySelectorAll('[data-arrow]')).toHaveLength(arrows);
+      expect(el.textContent).toContain('Nicht maßstäblich');
+      await english();
+      expect(names(el)[0]).toMatch(/section through/i);
+      expect(texts('text')).toContain(en);
+      expect(el.textContent).toContain('Not to scale');
+    });
+
+    it('draws the tip of an arrow at its target', async () => {
+      const { el } = await show({ ...HOW_VOLCANOES_FORM_GRAPHICS.hotspot, arrows: [{ from: [0, 0], to: [100, 0] }] });
+      expect(el.querySelector('[data-arrow]')?.getAttribute('d')).toBe('M0.0 -4.0L82.0 -4.0L82.0 -12.0L100.0 0.0L82.0 12.0L82.0 4.0L0.0 4.0Z');
+    });
   });
 });

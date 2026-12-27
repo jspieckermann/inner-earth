@@ -396,6 +396,8 @@ export const KLYUCHEVSKOY: VolcanoDetailContent = {
         en: 'When one plate sinks beneath another, this is called subduction. Chains of volcanoes form above such zones. At the corner of the trenches on Kamchatka an unusually large amount of magma forms; why is still being researched.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'subduction',
     },
     {
       section: 'structure',

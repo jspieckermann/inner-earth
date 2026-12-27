@@ -102,7 +102,8 @@ describe('MapLayerPanel', () => {
     expect(region.textContent).toContain('Pazifik');
     const link = region.querySelector('a')!;
     expect(link.textContent?.trim()).toBe('Mehr im Bereich Vulkanwissen');
-    expect(link.getAttribute('href')).toBe('/knowledge#ring-of-fire');
+    expect(link.getAttribute('href')).toBe('/knowledge/how-volcanoes-form#subduction');
+    expect(el.querySelector('#layer-info-plates a')?.getAttribute('href')).toBe('/knowledge/how-volcanoes-form#plate-tectonics');
 
     // Ein anderes Info-Symbol schließt die offene Erklärung; ein zweiter Klick schließt sie ebenfalls.
     info(el, 'plates').click();

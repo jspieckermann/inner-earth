@@ -366,10 +366,12 @@ export const CAMEROON: VolcanoDetailContent = {
       section: 'formation',
       title: { de: 'Was ist ein Hotspot?', en: 'What is a hotspot?' },
       text: {
-        de: 'Ein Hotspot ist eine Stelle, an der heißes Gestein aus dem tiefen Erdmantel aufsteigt. Wandert eine Platte darüber hinweg, entsteht eine Kette aus immer älteren Vulkanen. Bei der Kamerun-Linie fehlt diese gleichmäßige Altersfolge, deshalb streiten Fachleute über die Ursache.',
-        en: 'A hotspot is a place where hot rock rises from the deep mantle. When a plate moves over it, a chain of ever older volcanoes forms. The Cameroon Line lacks this steady sequence of ages, which is why experts disagree about its cause.',
+        de: 'Ein Hotspot ist eine Stelle, an der ungewöhnlich heißes Gestein aufsteigt, vermutlich aus großer Tiefe. Wandert eine Platte darüber hinweg, entsteht eine Kette aus immer älteren Vulkanen. Bei der Kamerun-Linie fehlt diese gleichmäßige Altersfolge, deshalb streiten Fachleute über die Ursache.',
+        en: 'A hotspot is a place where unusually hot rock rises, probably from great depth. When a plate moves over it, a chain of ever older volcanoes forms. The Cameroon Line lacks this steady sequence of ages, which is why experts disagree about its cause.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'hotspots',
     },
     {
       section: 'structure',

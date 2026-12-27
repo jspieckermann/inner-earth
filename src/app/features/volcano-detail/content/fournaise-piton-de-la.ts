@@ -62,8 +62,8 @@ export const FOURNAISE_PITON_DE_LA: VolcanoDetailContent = {
   formation: {
     paragraphs: [
       {
-        de: 'La Réunion liegt mitten im Indischen Ozean. Die nächste Plattengrenze, der Zentralindische Rücken, ist rund 1.000 km entfernt. Dass hier ein Vulkan steht, wird mit einem Hotspot erklärt: einer Stelle, an der heißes Gestein aus dem tiefen Erdmantel aufsteigt und teilweise schmilzt.',
-        en: 'La Réunion lies in the middle of the Indian Ocean. The nearest plate boundary, the Central Indian Ridge, is about 1,000 km away. A hotspot is the usual explanation for a volcano here: a place where hot rock rises from the deep mantle and partly melts.',
+        de: 'La Réunion liegt mitten im Indischen Ozean. Die nächste Plattengrenze, der Zentralindische Rücken, ist rund 1.000 km entfernt. Dass hier ein Vulkan steht, wird mit einem Hotspot erklärt: einer Stelle, an der ungewöhnlich heißes Gestein aufsteigt, vermutlich aus großer Tiefe, und teilweise schmilzt.',
+        en: 'La Réunion lies in the middle of the Indian Ocean. The nearest plate boundary, the Central Indian Ridge, is about 1,000 km away. A hotspot is the usual explanation for a volcano here: a place where unusually hot rock rises, probably from great depth, and partly melts.',
       },
       {
         de: 'Die Platte driftet langsam über den Hotspot hinweg, deshalb liegen die Vulkane in einer Spur: Réunion tauchte erst vor rund 2 Millionen Jahren aus dem Meer auf. Mauritius, rund 200 km nordöstlich, ist deutlich älter; seine ältesten Laven sind rund 9 Millionen Jahre alt. Weiter zurück führt die Spur über das Maskarenen-Plateau und die Chagos-Inseln bis zum Dekkan-Trapp in Indien, einer riesigen Lavaschicht von vor rund 65 Millionen Jahren. Viele Fachleute verbinden sie mit diesem Hotspot; nicht alle teilen diese Deutung.',
@@ -386,10 +386,12 @@ export const FOURNAISE_PITON_DE_LA: VolcanoDetailContent = {
       section: 'formation',
       title: { de: 'Was ist ein Hotspot?', en: 'What is a hotspot?' },
       text: {
-        de: 'Ein Hotspot ist eine Stelle, an der heißes Gestein aus dem tiefen Erdmantel aufsteigt. Wandert eine Platte darüber hinweg, entsteht eine Kette aus immer älteren Vulkanen, so wie bei Hawaii oder hier bei Réunion und Mauritius.',
-        en: 'A hotspot is a place where hot rock rises from the deep mantle. When a plate moves over it, a chain of ever older volcanoes forms, as in Hawaii or here at Réunion and Mauritius.',
+        de: 'Ein Hotspot ist eine Stelle, an der ungewöhnlich heißes Gestein aufsteigt, vermutlich aus großer Tiefe. Wandert eine Platte darüber hinweg, entsteht eine Kette aus immer älteren Vulkanen, so wie bei Hawaii oder hier bei Réunion und Mauritius.',
+        en: 'A hotspot is a place where unusually hot rock rises, probably from great depth. When a plate moves over it, a chain of ever older volcanoes forms, as in Hawaii or here at Réunion and Mauritius.',
       },
       topic: { de: 'Plattentektonik', en: 'Plate tectonics' },
+      articlePath: '/knowledge/how-volcanoes-form',
+      articleSection: 'hotspots',
     },
     {
       section: 'structure',

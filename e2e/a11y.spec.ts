@@ -6,6 +6,7 @@ const PAGES = [
   '/map',
   '/knowledge',
   '/knowledge/inside-the-earth',
+  '/knowledge/how-volcanoes-form',
   '/discover',
   '/settings',
   // Fertige Detailseiten prüft der datengetriebene Test in volcano-detail.spec.ts.
@@ -21,7 +22,7 @@ test.describe('Barrierefreiheit (axe, WCAG 2.1 A/AA)', () => {
       await page.goto(url);
       await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
       // Der Inhalt eines Kapitels wird nachgeladen; die Quellen stehen am Ende.
-      if (url === '/knowledge/inside-the-earth') {
+      if (url.startsWith('/knowledge/')) {
         await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
       }
       if (url === '/map') {

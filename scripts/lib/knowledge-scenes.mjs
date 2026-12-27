@@ -269,6 +269,125 @@ vec3 scene(vec2 p){
   return c;
 }`;
 
+/** Ersetzt genau eine Stelle; bricht ab, wenn es sie nicht (mehr) gibt. */
+function replaced(scene, from, to) {
+  if (scene.split(from).length !== 2) throw new Error(`Szene passt nicht: ${from}`);
+  return scene.replace(from, () => to);
+}
+
+/**
+ * Dieselbe Szene für die große Kapitelgrafik mit 600 × 420 Einheiten, mit mehr Einzelheiten: Der Meeresboden senkt sich zum
+ * Tiefseegraben, und die Pflanzendecke endet an der Küste.
+ */
+const SUBDUCTION_LARGE = `${[
+  ['return 72.-44.*', 'return 72.-8.*smoothstep(172.,146.,x)-44.*'],
+  ['+22.*smoothstep(136.,108.,x)', '+40.*smoothstep(140.,108.,x)'],
+  ['+max(0.,x-104.)*(', '+9.*smoothstep(82.,114.,x)+max(0.,x-104.)*('],
+  ['smoothstep(60.,50.,g)); }', 'max(smoothstep(60.,50.,g),smoothstep(64.,67.,g))); }'],
+  ['vec3 scene(', 'vec3 small('],
+].reduce((scene, [from, to]) => replaced(scene, from, to), SUBDUCTION)}
+vec3 scene(vec2 p){ return small(p*.5); }`;
+
+/** Meer und Mantel der beiden Schnitte durch den Meeresboden. */
+const OCEAN = `${ROCK}
+vec3 water(vec2 p,float sea,float depth){
+  float k=clamp((p.y-sea)/depth,0.,1.);
+  return mix(vec3(.05,.30,.42),vec3(.01,.07,.14),k)*(.8+.45*fbm(vec3(p*vec2(.025,.06),2.)))+vec3(.5,.62,.66)*exp(-(p.y-sea)/1.5);
+}
+// Fester, warmer Mantel; heat 0 bis 1 hellt aufsteigendes, heißeres Gestein auf
+vec3 mantle(vec2 p,float heat){
+  vec3 w=vec3(p*.011,4.); w+=.9*vec3(fbm(w),fbm(w+7.),0.);
+  float f=fbm(w*2.), grain=.5+.95*fbm(vec3(p*.125,8.));
+  return mix(mix(vec3(.20,.055,.03),vec3(.42,.12,.05),f),mix(vec3(.50,.13,.04),vec3(.86,.34,.10),f),heat)*grain;
+}
+// Meeresplatte: k 0 oben bis 1 unten
+vec3 plate(vec2 p,float k){
+  vec3 b=mix(vec3(.15,.17,.19),vec3(.32,.33,.33),noise(vec3(k*7.,p.x*.01,2.)))*(.55+.85*fbm(vec3(p*.09,5.)));
+  return mix(b,b*vec3(1.4,.8,.6)+vec3(.10,.02,0.),k*k)*(1.-.45*exp(-k*18.));
+}
+vec3 land(vec2 p,float h){ return mix(vec3(.20,.17,.15),vec3(.16,.20,.10),smoothstep(3.,14.,h))*(.6+.9*fbm(vec3(p*.2,1.))); }`;
+
+/** Zwei Platten driften auseinander; dazwischen steigt Mantel auf, schmilzt zum Teil und speist Spalten auf einer Insel. */
+const RIFT = `${OCEAN}
+float ground(float x){
+  float d=abs(x-300.);
+  return 176.-74.*exp(-pow(d/78.,2.))+16.*exp(-pow(d/15.,2.))-9.*ridge(vec3(x*.018,1.,1.))+6.*smoothstep(80.,260.,d);
+}
+vec3 scene(vec2 p){
+  float x=p.x,y=p.y,d=abs(x-300.),g=ground(x),sea=128.; vec3 c;
+  float fissure=exp(-pow(d/9.,2.));
+  if(y<g){
+    c=dusk(p,sea);
+    if(y>sea) c=water(p,sea,60.);
+    else c+=vec3(1.,.36,.08)*.75*exp(-length((p-vec2(300.,g))*vec2(1.,.8))/20.);
+    float jet=smoothstep(5.,1.,d+.12*(g-y))*smoothstep(38.,4.,g-y)*step(.42,fbm(vec3(p*vec2(.35,.16),2.)));
+    c=mix(c,glow(.75-.010*(g-y)),jet);
+    return c;
+  }
+  float bottom=g+13.+7.4*sqrt(d)+3.*(fbm(vec3(x*.02,2.,2.))-.5);
+  // aufsteigendes Mantelgestein, oben breit unter die Platten auslaufend
+  float up=exp(-pow(d/(46.+.0011*pow(max(330.-y,0.),2.)),2.))*smoothstep(430.,300.,y);
+  c=mantle(p,.85*up);
+  float melt=smoothstep(.0,.35,1.-d/max(8.,(y-g)*.62))*smoothstep(g+118.,g+60.,y);
+  float drops=smoothstep(.54,.62,fbm(vec3(p*vec2(.085,.055),3.))+.10*melt);
+  c=mix(c,magma(p,.72),drops*melt);
+  if(y<bottom){
+    float k=(y-g)/(bottom-g); c=plate(p,k);
+    if(g<sea&&y-g<5.) c=land(p,sea-g);
+  }
+  c*=1.-.35*exp(-pow((y-bottom)/2.5,2.))*smoothstep(12.,40.,d);
+  // kleine Kammer und Gänge unter den Spalten
+  float e=length(vec2(d/20.,(y-g-46.)/11.))+.5*(fbm(vec3(p*.05,7.))-.5);
+  float dike=smoothstep(3.2,1.8,abs(x-300.-3.*sin(y*.12)))*step(y,g+90.);
+  float side=smoothstep(1.8,.8,abs(d-13.-.12*(g+46.-y)-2.5*sin(y*.16)))*step(y,g+42.)*step(g+8.,y);
+  c+=vec3(.9,.22,.03)*.45*exp(-max(e-1.,0.)*3.);
+  c=mix(c,magma(p,.80)*1.1,max(max(smoothstep(1.06,.94,e),dike),side));
+  return c;
+}`;
+
+/** Heißes Mantelgestein steigt unter einer Meeresplatte auf; die Platte wandert nach links, die Inseln werden dorthin älter. */
+const HOTSPOT = `${OCEAN}
+// flacher Schildvulkan
+float shield(float x,float at,float height,float reach){ return height*max(0.,1.-pow(abs(x-at)/reach,1.45)); }
+float ground(float x){
+  float h=max(max(shield(x,448.,112.,112.),shield(x,300.,84.,82.)),max(shield(x,180.,72.,66.),shield(x,76.,42.,56.)));
+  return 196.-h-7.*ridge(vec3(x*.022,1.,1.))*(.4+smoothstep(0.,30.,h))+5.*exp(-pow((x-448.)/7.,2.));
+}
+vec3 scene(vec2 p){
+  float x=p.x,y=p.y,g=ground(x),sea=130.,a=x-448.; vec3 c;
+  if(y<g){
+    c=dusk(p,sea);
+    if(y>sea) c=water(p,sea,66.);
+    else {
+      vec2 q=vec2(a+(86.-y)*.45,y-86.); float puff=fbm(vec3(p*.05,2.)+.7*fbm(vec3(p*.07,5.)));
+      float m=smoothstep(1.1,.3,abs(q.x)/(8.+max(-q.y,0.)*.45)+(.55-puff)*1.5)*step(q.y,3.);
+      c=mix(c,mix(vec3(.30,.26,.27),vec3(.80,.68,.60),puff),m*.85);
+      c+=vec3(1.,.36,.08)*.6*exp(-length(p-vec2(448.,g))/16.);
+    }
+    return c;
+  }
+  float bottom=276.+4.*(fbm(vec3(x*.02,2.,2.))-.5);
+  // Aufstrom: schmaler Stamm, unter der Platte breit; die Platte zieht ihn nach links mit
+  float head=smoothstep(350.,278.,y), stem=30.+8.*(fbm(vec3(y*.02,1.,1.))-.5);
+  float left=mix(stem,150.,head*head), right=mix(stem,84.,head*head);
+  float w=a<0.?-a/left:a/right;
+  float up=smoothstep(1.15,.55,w+.35*(fbm(vec3(p*.02,6.))-.5));
+  c=mantle(p,up);
+  float zone=smoothstep(62.,20.,abs(a))*smoothstep(330.,300.,y)*step(bottom,y);
+  c=mix(c,magma(p,.74),smoothstep(.52,.60,fbm(vec3(p*vec2(.06,.085),3.))+.08*zone)*zone);
+  if(y<bottom){
+    c=plate(p,clamp((y-196.)/(bottom-196.),0.,1.));
+    if(y<198.) c=rock(p*1.4,.35)*.85;
+    if(g<sea&&y-g<6.) c=x<380.?land(p,sea-g+6.):vec3(.17,.12,.11)*(.6+.9*fbm(vec3(p*.2,1.)));
+  }
+  c*=1.-.4*exp(-pow((y-bottom)/2.2,2.));
+  float t=abs(a-4.*sin(y*.045)), e=length(vec2(a/22.,(y-168.)/11.))+.5*(fbm(vec3(p*.05,7.))-.5);
+  float pipe=step(y,304.)*step(g,y);
+  c+=vec3(.9,.22,.03)*.45*max(exp(-max(e-1.,0.)*3.),pipe*exp(-max(t-3.,0.)/6.));
+  c=mix(c,magma(p,.80)*1.1,max(smoothstep(1.06,.94,e),pipe*smoothstep(4.6,3.,t)));
+  return c;
+}`;
+
 /** Bildgröße in `viewBox`-Einheiten; `width` ist die Bildbreite, `responsive` schreibt `-800` und `-1600`. */
 export const SCENES = {
   'earth-layers': { scene: EARTH_CUTAWAY, size: [600, 440], width: 1600, responsive: true, uniforms: { center: [240, 220], radius: [200], shells: [188, 109, 38, 0] } },
@@ -278,4 +397,8 @@ export const SCENES = {
   'heat-decay': { scene: DECAY, size: [300, 200], width: 800 },
   'magma-lava': { scene: MAGMA_LAVA, size: [600, 420], width: 1600, responsive: true },
   subduction: { scene: SUBDUCTION, size: [300, 220], width: 480 },
+  // Kapitel „Wie entsteht ein Vulkan?“ (--out public/images/knowledge/how-volcanoes-form)
+  rift: { scene: RIFT, size: [600, 420], width: 1600, responsive: true },
+  'subduction-section': { scene: SUBDUCTION_LARGE, size: [600, 420], width: 1600, responsive: true },
+  hotspot: { scene: HOTSPOT, size: [600, 420], width: 1600, responsive: true },
 };

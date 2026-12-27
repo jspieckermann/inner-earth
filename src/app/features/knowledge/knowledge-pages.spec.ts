@@ -33,7 +33,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('KnowledgeOverviewPage', () => {
-  it('lists all entries with number and picture, linking only the finished chapter', async () => {
+  it('lists all entries with number and picture, linking only the finished chapters', async () => {
     const { fixture, el } = await render(KnowledgeOverviewPage);
     expect(texts(el, 'h1')).toEqual(['Vulkanwissen']);
     const entries = [...el.querySelectorAll('li')];
@@ -46,7 +46,9 @@ describe('KnowledgeOverviewPage', () => {
     expect(entries[0].querySelector('a')?.getAttribute('href')).toBe('/knowledge/inside-the-earth');
     expect(entries[0].textContent).toContain('Lesezeit: etwa 4 Minuten');
     expect(entries[0].textContent).not.toContain('folgt');
-    for (const entry of entries.slice(1)) {
+    expect(entries[1].querySelector('a')?.getAttribute('href')).toBe('/knowledge/how-volcanoes-form');
+    expect(entries[1].textContent).toContain('Lesezeit: etwa 5 Minuten');
+    for (const entry of entries.slice(2)) {
       expect(entry.querySelector('a')).toBeNull();
       expect(entry.textContent).toContain('folgt');
     }
@@ -128,6 +130,37 @@ describe('KnowledgeChapterPage', () => {
     ]);
   });
 
+  it('shows chapter 2 with its sections, one graphic each', async () => {
+    const { fixture, el } = await render(KnowledgeChapterPage, { chapter: 'how-volcanoes-form' });
+    expect(texts(el, 'h1')).toEqual(['Wie entsteht ein Vulkan?']);
+    expect(texts(el, 'h2')).toEqual([
+      'Das Wichtigste',
+      'Das Puzzle der Erdoberfläche',
+      'Wo Platten auseinanderdriften',
+      'Wo eine Platte abtaucht',
+      'Über einem Hotspot',
+      'Beispiele auf der Karte',
+      'Quellen',
+    ]);
+    expect([...el.querySelectorAll('app-labeled-graphic img')].map((img) => img.getAttribute('src'))).toEqual(
+      ['plate-map', 'rift', 'subduction-section', 'hotspot'].map((name) => expect.stringContaining(`how-volcanoes-form/${name}-`)),
+    );
+    // Der Irrtum „schwimmende Platten“ wird außerhalb der Vertiefung richtiggestellt.
+    const section = el.querySelector('#plate-tectonics')!;
+    section.querySelector('details')!.remove();
+    expect(section.textContent).toContain('überwiegend fest');
+
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(texts(el, 'h1')).toEqual(['How does a volcano form?']);
+    expect(texts(el, 'h2').slice(1, 5)).toEqual([
+      'The puzzle of the Earth’s surface',
+      'Where plates drift apart',
+      'Where one plate sinks',
+      'Above a hotspot',
+    ]);
+  });
+
   it('sets the chapter title as page name and clears it when the page closes', async () => {
     const pageName = TestBed.inject(PageNameService);
     const { fixture } = await open();
@@ -152,10 +185,49 @@ describe('KnowledgeChapterPage', () => {
   });
 });
 
+describe('section addresses', () => {
+  const scrolled: string[] = [];
+
+  beforeEach(() => {
+    scrolled.length = 0;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.id);
+    };
+  });
+  afterEach(() => Reflect.deleteProperty(Element.prototype, 'scrollIntoView'));
+
+  async function open(url: string) {
+    const harness = await RouterTestingHarness.create(url);
+    document.body.append(harness.fixture.nativeElement);
+    await harness.fixture.whenStable();
+    await harness.fixture.whenStable();
+    return harness;
+  }
+
+  it('starts at the section and moves the focus to its heading', async () => {
+    const harness = await open('/knowledge/inside-the-earth#heat');
+    expect(scrolled).toEqual(['heat-title']);
+    expect(document.activeElement?.id).toBe('heat-title');
+
+    await harness.navigateByUrl('/knowledge/inside-the-earth#layers');
+    await harness.fixture.whenStable();
+    expect(scrolled).toEqual(['heat-title', 'layers-title']);
+    expect(document.activeElement?.id).toBe('layers-title');
+  });
+
+  it('starts at the top without a section or with an unknown one', async () => {
+    const harness = await open('/knowledge/inside-the-earth#gibt-es-nicht');
+    await harness.navigateByUrl('/knowledge/inside-the-earth');
+    await harness.fixture.whenStable();
+    expect(scrolled).toEqual([]);
+  });
+});
+
 describe('knowledge routes', () => {
   it.each([
     ['/knowledge', 'Vulkanwissen', 'Vulkanwissen'],
     ['/knowledge/inside-the-earth', 'Die Erde von innen', 'Die Erde von innen'],
+    ['/knowledge/how-volcanoes-form', 'Wie entsteht ein Vulkan?', 'Wie entsteht ein Vulkan?'],
     ['/knowledge/volcano-types', 'Seite nicht gefunden', 'Seite nicht gefunden'],
     ['/knowledge/gibt-es-nicht', 'Seite nicht gefunden', 'Seite nicht gefunden'],
   ])('shows %s with heading and browser title', async (url, heading, title) => {
