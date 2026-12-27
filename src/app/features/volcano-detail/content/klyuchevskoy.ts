@@ -406,7 +406,9 @@ export const KLYUCHEVSKOY: VolcanoDetailContent = {
         de: 'Fließt Lava auf einen Gletscher, schmilzt das Eis. Das Wasser reißt Asche und Geröll mit und wird zu einem Schlammstrom, einem Lahar. Er kann Täler weit unterhalb des Vulkans erreichen.',
         en: 'When lava flows onto a glacier, the ice melts. The water sweeps ash and rubble along and becomes a mudflow, a lahar. It can reach valleys far below the volcano.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'lahars',
     },
     {
       section: 'famous',
@@ -416,6 +418,8 @@ export const KLYUCHEVSKOY: VolcanoDetailContent = {
         en: 'Volcanic ash consists of tiny rock splinters. It can damage aircraft engines. That is why monitoring agencies report ash clouds to air traffic control, which then reroutes flights.',
       },
       topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'reach',
     },
     {
       section: 'today',
@@ -425,6 +429,8 @@ export const KLYUCHEVSKOY: VolcanoDetailContent = {
         en: 'Seismometers record earthquakes inside the mountain, and satellites detect hot spots and ash clouds. When the readings change, scientists warn the authorities and aviation.',
       },
       topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'monitoring',
     },
   ],
   sources: [

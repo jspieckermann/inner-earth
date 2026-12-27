@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { TranslationKey } from '../../core/i18n/de';
-import { findArticle } from './chapters';
+import { findChapter } from './chapters';
 
 /** Bereich „Vulkanwissen“; den Titel `nav.knowledge` setzt die übergeordnete Route. */
 export const KNOWLEDGE_ROUTES: Routes = [
@@ -10,8 +10,12 @@ export const KNOWLEDGE_ROUTES: Routes = [
     loadComponent: () => import('./knowledge-overview-page').then((m) => m.KnowledgeOverviewPage),
   },
   {
+    path: 'glossary',
+    loadComponent: () => import('./glossary-page').then((m) => m.GlossaryPage),
+  },
+  {
     path: ':chapter',
-    canMatch: [(_route, segments) => findArticle(segments[0].path) !== undefined],
+    canMatch: [(_route, segments) => findChapter(segments[0].path) !== undefined],
     loadComponent: () => import('./knowledge-chapter-page').then((m) => m.KnowledgeChapterPage),
   },
   {

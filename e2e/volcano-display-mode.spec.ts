@@ -21,7 +21,7 @@ const VOLCANO_DATA = '**/data/volcanoes.json';
 const START_SELECTION_OUTSIDE_HOLOCENE = 3;
 
 /** Hinweis der Karte zu den Vulkandaten: immer im DOM, leer, solange es nichts zu sagen gibt. */
-const mapHint = (page: Page) => worldMap(page).locator(':scope > [role="status"]').last();
+const mapHint = (page: Page) => worldMap(page).locator(':scope > div > [role="status"]');
 /** Sichtbare Kopie des Hinweises unter dem Schalter (für Screenreader verborgen). */
 const switchHint = (page: Page) => optionsPanel(page).locator('[data-mode-hint]');
 

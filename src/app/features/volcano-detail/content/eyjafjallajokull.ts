@@ -382,6 +382,8 @@ export const EYJAFJALLAJOKULL: VolcanoDetailContent = {
         en: 'Volcanic ash is made of tiny splinters of rock and glass. In a hot engine it can melt and stick. That is why aircraft avoid ash clouds.',
       },
       topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'reach',
     },
   ],
   sources: [

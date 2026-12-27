@@ -1,6 +1,6 @@
 import { VOLCANO_TYPES_GRAPHICS } from '../graphics/volcano-types-graphics';
 import type { KnowledgeChapterContent } from '../knowledge-content';
-import { literature } from './literature';
+import { literature, OWN_ILLUSTRATIONS } from './literature';
 import { VOLCANO_TYPES_IMAGE, VOLCANO_TYPES_IMAGE_SOURCE } from './volcano-types-image';
 
 /** Kapitel 3 „Vulkantypen“. Die Beschriftungen der Bilder stehen in `graphics/volcano-types-graphics.ts`. */
@@ -20,6 +20,7 @@ export const VOLCANO_TYPES: KnowledgeChapterContent = {
     {
       id: 'shield',
       heading: { de: 'Schildvulkan: flach und breit', en: 'Shield volcano: flat and wide' },
+      mapType: 'shield',
       intro: [
         {
           de: 'Ein Schildvulkan sieht aus wie ein Schild, der auf dem Boden liegt. Seine Hänge sind meist nur wenige Grad steil.',
@@ -38,11 +39,16 @@ export const VOLCANO_TYPES: KnowledgeChapterContent = {
           de: 'Bei Schildvulkanen kommt die Lava nicht nur am Gipfel heraus. Oft wandert Magma seitlich durch lange Risse im Berg, die Riftzonen, und tritt weit entfernt vom Gipfel aus. Der Kīlauea ist dafür bekannt.',
           en: 'On shield volcanoes, lava does not only come out at the summit. Magma often moves sideways through long cracks in the mountain, the rift zones, and comes out far from the summit. Kīlauea is known for this.',
         },
+        {
+          de: 'Oft fließt Lava durch Lavaröhren, Tunnel unter der erstarrten Kruste. Darin bleibt sie lange heiß.',
+          en: 'Lava often flows through lava tubes, tunnels beneath the hardened crust. There it stays hot for a long time.',
+        },
       ],
     },
     {
       id: 'stratovolcano',
       heading: { de: 'Schichtvulkan: hoch und steil', en: 'Stratovolcano: tall and steep' },
+      mapType: 'stratovolcano',
       intro: [
         {
           de: 'So zeichnen die meisten Menschen einen Vulkan: ein hoher Kegel, der nach oben immer steiler wird. Der Fuji in Japan ist ein berühmtes Beispiel.',
@@ -66,6 +72,7 @@ export const VOLCANO_TYPES: KnowledgeChapterContent = {
     {
       id: 'cones-and-domes',
       heading: { de: 'Schlackenkegel und Lavadom: klein, aber eigen', en: 'Cinder cone and lava dome: small but distinctive' },
+      mapType: 'lava-dome',
       intro: [
         {
           de: 'Nicht jeder Vulkan ist riesig. Diese beiden sind meist höchstens einige Hundert Meter hoch und stehen gern auf oder neben größeren Vulkanen.',
@@ -97,6 +104,7 @@ export const VOLCANO_TYPES: KnowledgeChapterContent = {
     {
       id: 'caldera',
       heading: { de: 'Caldera und Supervulkan: der eingestürzte Riese', en: 'Caldera and supervolcano: the collapsed giant' },
+      mapType: 'caldera',
       intro: [
         {
           de: 'Eine Caldera ist ein riesiger Kessel, mindestens einen Kilometer breit. Sie wird nicht aufgebaut, sie stürzt ein.',
@@ -128,6 +136,7 @@ export const VOLCANO_TYPES: KnowledgeChapterContent = {
     {
       id: 'fissures',
       heading: { de: 'Spaltenvulkan: Vulkan ohne Berg', en: 'Fissure volcano: a volcano without a mountain' },
+      mapType: 'volcanic-field',
       intro: [
         {
           de: 'Manchmal reißt einfach der Boden auf. Aus einem Riss, der viele Kilometer lang sein kann, sprudelt Lava wie ein glühender Vorhang.',
@@ -155,6 +164,7 @@ export const VOLCANO_TYPES: KnowledgeChapterContent = {
     {
       id: 'submarine',
       heading: { de: 'Unterwasservulkan: verborgen im Meer', en: 'Submarine volcano: hidden in the sea' },
+      mapType: 'submarine',
       intro: [
         {
           de: 'Schätzungen zufolge kommen rund drei Viertel des Magmas, das die Erde nach oben bringt, am Meeresboden aus. Meist bemerkt das niemand.',
@@ -222,11 +232,7 @@ export const VOLCANO_TYPES: KnowledgeChapterContent = {
     ),
     literature('Kamaʻehuakanaloa', 'USGS', 'https://www.usgs.gov/volcanoes/kama%E2%80%98ehuakanaloa'),
     VOLCANO_TYPES_IMAGE_SOURCE,
-    {
-      title: { de: 'Grafiken des Kapitels', en: 'Graphics of this chapter' },
-      publisher: { de: 'Eigene Illustrationen, Inside Earth', en: 'Own illustrations, Inside Earth' },
-      role: 'illustration',
-    },
+    OWN_ILLUSTRATIONS,
   ],
   lastChecked: '2026-12-27',
 };

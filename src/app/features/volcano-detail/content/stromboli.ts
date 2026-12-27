@@ -406,7 +406,9 @@ export const STROMBOLI: VolcanoDetailContent = {
         de: 'Die meisten Tsunamis entstehen durch Erdbeben unter dem Meer. Am Stromboli schoben 2002 abrutschende Gesteinsmassen das Wasser an.',
         en: 'Most tsunamis are caused by earthquakes under the sea. At Stromboli in 2002, sliding masses of rock pushed the water.',
       },
-      topic: { de: 'Naturgefahren', en: 'Natural hazards' },
+      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'reach',
     },
   ],
   sources: [

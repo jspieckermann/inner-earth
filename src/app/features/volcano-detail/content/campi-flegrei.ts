@@ -392,6 +392,8 @@ export const CAMPI_FLEGREI: VolcanoDetailContent = {
         en: 'GPS stations measure their height to within a few millimetres. Satellites compare radar images from different months. This shows experts where and how fast a volcano is swelling.',
       },
       topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'monitoring',
     },
   ],
   sources: [

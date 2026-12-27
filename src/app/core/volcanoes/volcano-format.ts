@@ -16,6 +16,17 @@ export const TYPE_KEYS: Record<VolcanoType, TranslationKey> = {
   other: 'volcano.type.other',
 };
 
+/** Name eines Typs in der Mehrzahl, für den Typfilter der Karte und die Links dorthin. */
+export const TYPE_PLURAL_KEYS: Record<VolcanoType, TranslationKey> = {
+  stratovolcano: 'volcano.types.stratovolcano',
+  shield: 'volcano.types.shield',
+  caldera: 'volcano.types.caldera',
+  'lava-dome': 'volcano.types.lava-dome',
+  'volcanic-field': 'volcano.types.volcanic-field',
+  submarine: 'volcano.types.submarine',
+  other: 'volcano.types.other',
+};
+
 /** Kurze Erklärung der Regel hinter dem Status, für Legende und Vorschau-Karte. */
 export const STATUS_HINT_KEYS: Record<VolcanoStatus, TranslationKey> = {
   active: 'volcano.statusHint.active',

@@ -342,12 +342,14 @@ export const OJOS_DEL_SALADO: VolcanoDetailContent = {
     },
     {
       section: 'today',
-      title: { de: 'Schlafend oder erloschen?', en: 'Dormant or extinct?' },
+      title: { de: 'Ruhend oder erloschen?', en: 'Dormant or extinct?' },
       text: {
-        de: 'Ein Vulkan, der seit Jahrhunderten ruht, aber noch Gase ausstößt, gilt als schlafend, nicht als erloschen. Die warmen Gase zeigen, dass es in der Tiefe noch heiß ist.',
+        de: 'Ein Vulkan, der seit Jahrhunderten ruht, aber noch Gase ausstößt, gilt als ruhend, nicht als erloschen. Die warmen Gase zeigen, dass es in der Tiefe noch heiß ist.',
         en: 'A volcano that has been quiet for centuries but still gives off gases is considered dormant, not extinct. The warm gases show that it is still hot deep down.',
       },
-      topic: { de: 'Vulkanaktivität', en: 'Volcanic activity' },
+      topic: { de: 'Vulkanstatus', en: 'Volcano status' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'forecasting',
     },
   ],
   sources: [

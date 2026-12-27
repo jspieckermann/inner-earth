@@ -389,10 +389,12 @@ export const NOVARUPTA: VolcanoDetailContent = {
       section: 'famous',
       title: { de: 'Vulkane und Klima', en: 'Volcanoes and climate' },
       text: {
-        de: 'Große Ausbrüche schleudern Schwefelgase bis in große Höhen. Dort bilden sie winzige Tröpfchen, die Sonnenlicht zurückwerfen. Für ein bis zwei Jahre kann es dann auf der Erde etwas kühler werden.',
-        en: 'Large eruptions hurl sulphur gases high into the atmosphere. There they form tiny droplets that reflect sunlight. For a year or two the Earth can then become slightly cooler.',
+        de: 'Große Ausbrüche schleudern Schwefelgase bis in große Höhen. Dort bilden sie winzige Tröpfchen, die Sonnenlicht zurückwerfen. Für ein bis drei Jahre kann es dann auf der Erde etwas kühler werden.',
+        en: 'Large eruptions hurl sulphur gases high into the atmosphere. There they form tiny droplets that reflect sunlight. For one to three years the Earth can then become slightly cooler.',
       },
       topic: { de: 'Vulkane und Klima', en: 'Volcanoes and climate' },
+      articlePath: '/knowledge/volcanoes-and-us',
+      articleSection: 'climate',
     },
   ],
   sources: [

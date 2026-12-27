@@ -11,12 +11,13 @@ import {
   STATUS_KEYS,
   TYPE_KEYS,
 } from '../../core/volcanoes/volcano-format';
+import { ExplainedText } from '../../shared/explained-text';
 import { VolcanoSymbol } from '../../shared/volcano-symbol';
 
 /** Vorschau-Karte mit dem Kurz-Steckbrief eines Vulkans und, falls vorhanden, dem Weg zur Detailseite. */
 @Component({
   selector: 'app-volcano-preview',
-  imports: [RouterLink, TranslatePipe, VolcanoSymbol],
+  imports: [RouterLink, TranslatePipe, ExplainedText, VolcanoSymbol],
   template: `
     <section aria-labelledby="volcano-preview-title" class="panel relative py-4 pr-14 pl-4 md:p-5 md:pr-14">
       <h2
@@ -31,7 +32,7 @@ import { VolcanoSymbol } from '../../shared/volcano-symbol';
         <dt class="text-ink-subtle">{{ 'preview.country' | t }}</dt>
         <dd class="m-0">{{ country() }}</dd>
         <dt class="text-ink-subtle">{{ 'preview.type' | t }}</dt>
-        <dd class="m-0">{{ typeKey() | t }}</dd>
+        <dd class="m-0"><app-explained-text [text]="[typeKey() | t]" format="inline" /></dd>
         <dt class="text-ink-subtle">{{ 'preview.elevation' | t }}</dt>
         <dd class="m-0">{{ elevation() }}</dd>
         <dt class="text-ink-subtle">{{ 'preview.status' | t }}</dt>

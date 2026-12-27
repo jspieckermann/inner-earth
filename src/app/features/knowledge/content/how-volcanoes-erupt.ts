@@ -1,7 +1,7 @@
 import { HOW_VOLCANOES_ERUPT_GRAPHICS } from '../graphics/how-volcanoes-erupt-graphics';
 import type { KnowledgeChapterContent } from '../knowledge-content';
 import { HOW_VOLCANOES_ERUPT_IMAGE, HOW_VOLCANOES_ERUPT_IMAGE_SOURCE } from './how-volcanoes-erupt-image';
-import { literature } from './literature';
+import { literature, OWN_ILLUSTRATIONS } from './literature';
 
 /** Kapitel 4 „Wie ein Vulkan ausbricht“. Die Beschriftungen der Bilder stehen in `graphics/how-volcanoes-erupt-graphics.ts`. */
 export const HOW_VOLCANOES_ERUPT: KnowledgeChapterContent = {
@@ -167,11 +167,7 @@ export const HOW_VOLCANOES_ERUPT: KnowledgeChapterContent = {
       'https://doi.org/10.1038/s41598-017-11758-0',
     ),
     HOW_VOLCANOES_ERUPT_IMAGE_SOURCE,
-    {
-      title: { de: 'Grafiken des Kapitels', en: 'Graphics of this chapter' },
-      publisher: { de: 'Eigene Illustrationen, Inside Earth', en: 'Own illustrations, Inside Earth' },
-      role: 'illustration',
-    },
+    OWN_ILLUSTRATIONS,
   ],
   lastChecked: '2026-12-27',
 };

@@ -345,6 +345,8 @@ export const KRAKATAU: VolcanoDetailContent = {
         en: 'Tsunamis form when a lot of water is pushed aside at once: by explosions, by glowing clouds plunging into the sea, by the collapse of a volcano or by a flank sliding away. Krakatoa shows this twice: in 1883 glowing clouds plunged into the sea and the island caved in, and in 2018 a flank slid away.',
       },
       topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'reach',
     },
   ],
   sources: [

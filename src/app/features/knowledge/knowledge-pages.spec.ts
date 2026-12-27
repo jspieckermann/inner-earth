@@ -8,7 +8,8 @@ import { I18nTitleStrategy } from '../../core/i18n-title-strategy';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { PageNameService } from '../../core/page-name.service';
 import { ChapterThumb } from './chapter-thumb';
-import { KNOWLEDGE_CHAPTERS } from './chapters';
+import { GLOSSARY } from '../../core/glossary/glossary';
+import { GLOSSARY_ENTRY, KNOWLEDGE_CHAPTERS } from './chapters';
 import { KnowledgeChapterPage } from './knowledge-chapter-page';
 import { KnowledgeOverviewPage } from './knowledge-overview-page';
 
@@ -19,6 +20,8 @@ async function render<T>(component: Type<T>, inputs: Record<string, unknown> = {
   await fixture.whenStable();
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
+
+const ENTRIES = [...KNOWLEDGE_CHAPTERS, GLOSSARY_ENTRY];
 
 const texts = (el: Element, selector: string) =>
   [...el.querySelectorAll(selector)].map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim());
@@ -33,50 +36,41 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('KnowledgeOverviewPage', () => {
-  it('lists all entries with number and picture, linking only the finished chapters', async () => {
+  it('links all entries with number, picture and length', async () => {
     const { fixture, el } = await render(KnowledgeOverviewPage);
     expect(texts(el, 'h1')).toEqual(['Vulkanwissen']);
     const entries = [...el.querySelectorAll('li')];
     expect(entries).toHaveLength(8);
     expect(entries.map((li) => li.querySelector('span')?.textContent)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
     expect(entries.map((li) => li.querySelector('img')?.getAttribute('src'))).toEqual(
-      KNOWLEDGE_CHAPTERS.map((c) => expect.stringContaining(`images/knowledge/thumbs/${c.id}.webp`)),
+      ENTRIES.map((c) => expect.stringContaining(`images/knowledge/thumbs/${c.id}.webp`)),
     );
 
-    expect(entries[0].querySelector('a')?.getAttribute('href')).toBe('/knowledge/inside-the-earth');
+    expect(entries.map((li) => li.querySelector('a')?.getAttribute('href'))).toEqual(ENTRIES.map((c) => `/knowledge/${c.id}`));
     expect(entries[0].textContent).toContain('Lesezeit: etwa 4 Minuten');
-    expect(entries[0].textContent).not.toContain('folgt');
-    expect(entries[1].querySelector('a')?.getAttribute('href')).toBe('/knowledge/how-volcanoes-form');
-    expect(entries[1].textContent).toContain('Lesezeit: etwa 5 Minuten');
-    for (const [i, id] of ['volcano-types', 'how-volcanoes-erupt'].entries()) {
-      expect(entries[i + 2].querySelector('a')?.getAttribute('href')).toBe(`/knowledge/${id}`);
-      expect(entries[i + 2].textContent).toContain('Lesezeit: etwa 5 Minuten');
-      expect(entries[i + 2].textContent).not.toContain('folgt');
-    }
-    for (const entry of entries.slice(4)) {
-      expect(entry.querySelector('a')).toBeNull();
-      expect(entry.textContent).toContain('folgt');
-    }
+    for (const entry of entries.slice(1, 7)) expect(entry.textContent).toContain('Lesezeit: etwa 5 Minuten');
+    expect(entries[7].textContent).toContain(`${GLOSSARY.length} Begriffe`);
+    expect(entries[7].textContent).not.toContain('Lesezeit');
 
     TestBed.inject(I18nService).setLanguage('en');
     await fixture.whenStable();
     expect(texts(el, 'h1')).toEqual(['Volcano knowledge']);
     expect(entries[0].textContent).toContain('Reading time: about 4 minutes');
     expect(entries[2].textContent).toContain('Types of volcanoes');
-    expect(entries[4].textContent).toContain('coming soon');
+    expect(entries[7].textContent).toContain(`${GLOSSARY.length} terms`);
   });
 });
 
 describe('ChapterThumb', () => {
   it('shows a different, decorative picture for every entry', async () => {
     const pictures = new Set<string | null>();
-    for (const { id } of KNOWLEDGE_CHAPTERS) {
+    for (const { id } of ENTRIES) {
       const { el } = await render(ChapterThumb, { chapter: id });
       const image = el.querySelector('img')!;
       expect(image.getAttribute('alt')).toBe('');
       pictures.add(image.getAttribute('src'));
     }
-    expect(pictures.size).toBe(KNOWLEDGE_CHAPTERS.length);
+    expect(pictures.size).toBe(ENTRIES.length);
   });
 });
 
@@ -229,6 +223,60 @@ describe('KnowledgeChapterPage', () => {
     expect(texts(el, 'h2').slice(1, 4)).toEqual(['Why it flows or explodes', 'Types of eruptions', 'How big is an eruption?']);
   });
 
+  it.each([
+    [
+      'what-volcanoes-eject',
+      ['ejecta', 'gases', 'pyroclastic-flow', 'lahar'],
+    ],
+    ['hazards', ['reach', 'monitoring', 'forecasting', 'safety']],
+    ['volcanoes-and-us', ['soils', 'geothermal', 'climate', 'myths-map', 'olympus-mons']],
+  ])('shows chapter %s with key points, its sections with one graphic each, examples and sources', async (id, graphics) => {
+    const { fixture, el } = await render(KnowledgeChapterPage, { chapter: id });
+    const chapter = KNOWLEDGE_CHAPTERS.find((c) => c.id === id)!;
+    const { sections } = await chapter.article.load();
+    expect(sections).toHaveLength(graphics.length);
+    for (const [language, first, examples, sources] of [
+      ['de', 'Das Wichtigste', 'Beispiele auf der Karte', 'Quellen'],
+      ['en', 'Key points', 'Examples on the map', 'Sources'],
+    ] as const) {
+      TestBed.inject(I18nService).setLanguage(language);
+      await fixture.whenStable();
+      expect(texts(el, 'h1')).toEqual([chapter.title[language]]);
+      expect(texts(el, 'h2')).toEqual([first, ...sections.map((s) => s.heading[language]), examples, sources]);
+    }
+    expect([...el.querySelectorAll('app-labeled-graphic img')].map((img) => img.getAttribute('src'))).toEqual(
+      graphics.map((name) => expect.stringContaining(`${id}/${name}-`)),
+    );
+  });
+
+  it('leads from each type to the map with the volcanoes of that type', async () => {
+    const { fixture, el } = await render(KnowledgeChapterPage, { chapter: 'volcano-types' });
+    const links = () => [...el.querySelectorAll('a[href^="/map"]')];
+    expect(links().map((a) => [a.closest('section')?.id, a.getAttribute('href'), a.textContent])).toEqual([
+      ['shield', '/map?type=shield', 'Zeig mir alle Schildvulkane'],
+      ['stratovolcano', '/map?type=stratovolcano', 'Zeig mir alle Schichtvulkane'],
+      ['cones-and-domes', '/map?type=lava-dome', 'Zeig mir alle Lavadome'],
+      ['caldera', '/map?type=caldera', 'Zeig mir alle Calderen'],
+      ['fissures', '/map?type=volcanic-field', 'Zeig mir alle Vulkanfelder, Kegel und Spalten'],
+      ['submarine', '/map?type=submarine', 'Zeig mir alle Unterseevulkane'],
+    ]);
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(links()[0].textContent).toBe('Show me all shield volcanoes');
+    expect(links()[4].textContent).toBe('Show me all volcanic fields, cones and fissures');
+  });
+
+  it('marks terms in key points, texts and deeper explanations, but not in headings, links and graphics', async () => {
+    const { el } = await render(KnowledgeChapterPage, { chapter: 'volcano-types' });
+    await vi.waitFor(() => expect(el.querySelector('app-glossary-term')).not.toBeNull());
+    for (const place of ['#key-points-title ~ *', 'section p', 'details[data-curious]']) {
+      expect(el.querySelector(`:is(${place}) app-glossary-term`), place).not.toBeNull();
+    }
+    expect(el.querySelector(':is(h1, h2, h3, a, figure, summary, app-labeled-graphic) app-glossary-term')).toBeNull();
+    // Der Abschnitt erklärt den Schildvulkan selbst.
+    expect(el.querySelector('#shield [data-term="shield-volcano"]')).toBeNull();
+  });
+
   it('sets the chapter title as page name and clears it when the page closes', async () => {
     const pageName = TestBed.inject(PageNameService);
     const { fixture } = await open();
@@ -238,7 +286,7 @@ describe('KnowledgeChapterPage', () => {
   });
 
   it('explains when the content cannot be loaded and offers the way to the overview', async () => {
-    vi.spyOn(KNOWLEDGE_CHAPTERS[0].article!, 'load').mockRejectedValue(new Error('offline'));
+    vi.spyOn(KNOWLEDGE_CHAPTERS[0].article, 'load').mockRejectedValue(new Error('offline'));
     const { el } = await open();
     expect(texts(el, 'h1')).toEqual(['Die Erde von innen']);
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('kann im Moment nicht geladen werden');
@@ -296,7 +344,10 @@ describe('knowledge routes', () => {
     ['/knowledge', 'Vulkanwissen', 'Vulkanwissen'],
     ['/knowledge/inside-the-earth', 'Die Erde von innen', 'Die Erde von innen'],
     ['/knowledge/how-volcanoes-form', 'Wie entsteht ein Vulkan?', 'Wie entsteht ein Vulkan?'],
-    ['/knowledge/what-volcanoes-eject', 'Seite nicht gefunden', 'Seite nicht gefunden'],
+    ['/knowledge/what-volcanoes-eject', 'Was ein Vulkan ausstößt', 'Was ein Vulkan ausstößt'],
+    ['/knowledge/hazards', 'Gefahren & Schutz', 'Gefahren & Schutz'],
+    ['/knowledge/volcanoes-and-us', 'Vulkane und wir', 'Vulkane und wir'],
+    ['/knowledge/glossary', 'Glossar', 'Glossar'],
     ['/knowledge/gibt-es-nicht', 'Seite nicht gefunden', 'Seite nicht gefunden'],
   ])('shows %s with heading and browser title', async (url, heading, title) => {
     const harness = await RouterTestingHarness.create(url);

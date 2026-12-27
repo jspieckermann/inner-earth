@@ -46,6 +46,15 @@ describe('MapLayerPanel', () => {
     expect(info(el, 'plates').getAttribute('aria-label')).toBe('Explanation: Tectonic plates');
   });
 
+  it('marks terms in an explanation, but only once it is open', async () => {
+    const { fixture, el } = await render();
+    expect(el.querySelector('app-explained-text')).toBeNull();
+    info(el, 'ringOfFire').click();
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(el.querySelector('app-glossary-term')).not.toBeNull());
+    expect(el.querySelector('label app-glossary-term')).toBeNull();
+  });
+
   it('switches layers on and off and loads their data on first use', async () => {
     const { fixture, el } = await render();
     const state = TestBed.inject(MapStateService);

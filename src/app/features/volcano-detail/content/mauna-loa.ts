@@ -381,7 +381,9 @@ export const MAUNA_LOA: VolcanoDetailContent = {
         de: 'Lava ist meist so langsam, dass Menschen fliehen können. Auf steilen Hängen und bei großen Mengen kann sie aber schnell werden. Dann zählt jede Stunde Vorwarnzeit.',
         en: 'Lava is usually slow enough for people to escape. But on steep slopes and in large volumes it can become fast. Then every hour of warning counts.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'lava-and-ash',
     },
   ],
   sources: [

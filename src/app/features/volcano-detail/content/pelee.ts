@@ -266,7 +266,9 @@ export const PELEE: VolcanoDetailContent = {
         de: 'So heißt eine Lawine aus heißem Gas, Asche und Gestein. Sie ist schneller als jeder Mensch laufen kann. Saint-Pierre ist das bekannteste Beispiel des 20. Jahrhunderts.',
         en: 'This is an avalanche of hot gas, ash and rock. It is faster than anyone can run. Saint-Pierre is the best-known example of the 20th century.',
       },
-      topic: { de: 'Gefahren', en: 'Hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'pyroclastic-flows',
     },
   ],
   sources: [

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslationKey } from '../../core/i18n/de';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { ExplainedText } from '../../shared/explained-text';
 import { LAYER_IDS, LayerId, MapLayerCatalog } from './map-layer-catalog';
 import { MapStateService } from './map-state.service';
 
@@ -26,7 +27,7 @@ const ENTRIES: Record<LayerId, Omit<LayerEntry, 'id'>> = {
  */
 @Component({
   selector: 'app-map-layer-panel',
-  imports: [TranslatePipe, RouterLink],
+  imports: [TranslatePipe, RouterLink, ExplainedText],
   host: { '(keydown.escape)': 'closeInfo($event)' },
   template: `
     <ul class="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
@@ -76,7 +77,12 @@ const ENTRIES: Record<LayerId, Omit<LayerEntry, 'id'>> = {
             </button>
           </div>
           <div [id]="'layer-info-' + layer.id" class="mx-1.5 mb-2 rounded-lg bg-basalt-800 p-3" [hidden]="openInfo() !== layer.id">
-            <p class="m-0 mb-2 leading-snug">{{ layer.textKey | t }}</p>
+            <p class="m-0 mb-2 leading-snug">
+              <!-- Erst beim Öffnen: Die Karte soll das Glossar nicht schon beim Start laden. -->
+              @if (openInfo() === layer.id) {
+                <app-explained-text [text]="[layer.textKey | t]" format="inline" />
+              }
+            </p>
             <a routerLink="/knowledge/how-volcanoes-form" [fragment]="layer.fragment">{{ 'map.layerMore' | t }}</a>
           </div>
         </li>

@@ -10,15 +10,18 @@ import {
   EnvironmentInjector,
   inject,
   Injector,
+  input,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslationKey } from '../../core/i18n/de';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
-import { Volcano } from '../../core/volcanoes/volcano';
+import { Volcano, VOLCANO_TYPES } from '../../core/volcanoes/volcano';
+import { TYPE_PLURAL_KEYS } from '../../core/volcanoes/volcano-format';
 import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
 import { VolcanoCatalog } from '../../core/volcanoes/volcano-catalog';
 import { GlobeGlow } from './globe-glow';
@@ -94,7 +97,7 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
         </button>
       </div>
 
-      @if (!state.welcomeDismissed()) {
+      @if (!state.welcomeDismissed() && !typeFilter()) {
         <section
           aria-labelledby="welcome-title"
           class="panel absolute right-3 bottom-10 left-3 z-10 py-4 pr-14 pl-4 md:right-auto md:bottom-12 md:left-5 md:w-100 md:py-5 md:pl-5"
@@ -117,15 +120,35 @@ const NARROW_TARGET_HEIGHT_SHARE = 0.22;
         </section>
       }
 
-      <!-- Immer im DOM, nur der Text wechselt: So sagen Screenreader den Hinweis zuverlässig an. -->
-      <p
-        class="panel absolute top-3 left-1/2 z-10 m-0 max-w-[calc(100%-8rem)] -translate-x-1/2 px-3 py-1.5 text-center text-xs text-ink-muted empty:hidden md:top-5 md:text-sm"
-        role="status"
+      <div
+        class="absolute top-3 left-1/2 z-10 flex w-max max-w-[calc(100%-8.75rem)] -translate-x-1/2 items-center text-center text-xs text-ink-muted md:top-5 md:text-sm"
+        [class.panel]="showsNotice()"
+        [class.pointer-events-none]="!showsNotice()"
       >
-        @if (status() === 'ready' && volcanoStatusKey(); as key) {
-          {{ key | t }}
+        <!-- Immer im DOM und nie ausgeblendet, nur der Text wechselt: So sagen Screenreader den Hinweis zuverlässig an. -->
+        <p class="m-0 min-w-0 flex-1 px-3 py-1.5" role="status">
+          @if (status() === 'ready') {
+            @if (volcanoStatusKey(); as key) {
+              <span class="block">{{ key | t }}</span>
+            }
+            @if (filterText(); as text) {
+              <span class="block font-semibold text-ink">{{ text }}</span>
+            }
+          }
+        </p>
+        @if (status() === 'ready' && typeFilter()) {
+          <button
+            type="button"
+            class="flex size-11 flex-none cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-ink-muted hover:text-ink"
+            [attr.aria-label]="'map.filterClear' | t"
+            (click)="clearFilter()"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
         }
-      </p>
+      </div>
 
       @if (selectedVolcano(); as volcano) {
         <app-volcano-preview
@@ -157,11 +180,17 @@ export class WorldMap {
   private readonly injector = inject(Injector);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly router = inject(Router);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
   private readonly preview = viewChild(VolcanoPreview);
   private readonly options = viewChild(MapOptions);
   protected readonly catalog = inject(VolcanoCatalog);
   private readonly layerCatalog = inject(MapLayerCatalog);
+
+  /** Vulkantyp aus der Adresse `/map?type=<typ>`, auf den sich die Karte beschränkt. */
+  readonly type = input<string>();
+  /** Gültiger Typfilter; ein unbekannter Typ setzt keinen. Einzige Quelle ist die Adresse. */
+  protected readonly typeFilter = computed(() => VOLCANO_TYPES.find((type) => type === this.type()));
 
   protected readonly status = signal<MapStatus>('loading');
   protected readonly zoom = signal(this.state.view().zoom);
@@ -175,19 +204,32 @@ export class WorldMap {
   protected readonly zoomLevel = computed(() => zoomLevel(this.zoom()));
   /**
    * Was die Karte zeigt: die 50 bekanntesten Vulkane ohne Gruppen, oder – sobald „Alle Vulkane“ an ist und die Daten
-   * geladen sind – alle Vulkane mit Gruppen. Während des Ladens bleiben die bekanntesten Vulkane stehen.
+   * geladen sind – alle Vulkane mit Gruppen. Während des Ladens bleiben die bekanntesten Vulkane stehen. Mit Typfilter
+   * jeweils nur die Vulkane dieses Typs.
    */
-  protected readonly display = computed(() =>
-    this.state.showAll() && this.catalog.status() === 'ready'
-      ? { volcanoes: this.catalog.volcanoes(), cluster: true }
-      : { volcanoes: TOP_VOLCANOES, cluster: false },
-  );
+  protected readonly display = computed<{ volcanoes: readonly Volcano[]; cluster: boolean }>(() => {
+    const all = this.state.showAll() && this.catalog.status() === 'ready';
+    const volcanoes = all ? this.catalog.volcanoes() : TOP_VOLCANOES;
+    const type = this.typeFilter();
+    return { volcanoes: type ? volcanoes.filter((volcano) => volcano.type === type) : volcanoes, cluster: all };
+  });
   /** Das letzte Laden aller Vulkane ist gescheitert; der Hinweis bleibt, bis „Alle Vulkane“ wieder eingeschaltet wird. */
   private readonly volcanoesFailed = signal(false);
   protected readonly volcanoStatusKey = computed<TranslationKey | null>(() => {
     if (this.volcanoesFailed()) return 'map.volcanoesError';
     return this.state.showAll() && this.catalog.status() === 'loading' ? 'map.volcanoesLoading' : null;
   });
+  /** Typ und Anzahl der gezeigten Vulkane; erst nach dem Laden, damit nur die endgültige Zahl angesagt wird. */
+  protected readonly filterText = computed(() => {
+    const type = this.typeFilter();
+    if (!type || this.volcanoStatusKey() === 'map.volcanoesLoading') return null;
+    return this.i18n
+      .t('map.filter')
+      .replace('{type}', this.i18n.t(TYPE_PLURAL_KEYS[type]))
+      .replace('{count}', String(this.display().volcanoes.length));
+  });
+  /** Ohne Hinweis bleibt die Leiste unsichtbar stehen und lässt Klicks auf die Karte durch. */
+  protected readonly showsNotice = computed(() => this.status() === 'ready' && !!(this.volcanoStatusKey() || this.typeFilter()));
   protected readonly selectedVolcano = computed(() => {
     const id = this.state.selectedVolcanoId();
     return id === null ? null : this.catalog.byId(id);
@@ -215,6 +257,16 @@ export class WorldMap {
     effect(() => {
       const display = this.display();
       if (this.map() && display !== this.indexed) untracked(() => this.applyVolcanoes(display));
+    });
+
+    // Ein Typfilter soll möglichst alle Vulkane des Typs zeigen. Eine Vorschau, die nicht dazu passt, schließt.
+    effect(() => {
+      const type = this.typeFilter();
+      if (!type) return;
+      untracked(() => {
+        this.state.showAll.set(true);
+        if (this.selectedVolcano()?.type !== type) this.state.selectVolcano(null);
+      });
     });
 
     // „Alle Vulkane“ an: Daten laden (einmal pro Sitzung; nach einem Fehler erneut). Aus: Eine Vorschau zu einem
@@ -281,6 +333,12 @@ export class WorldMap {
         map.remove();
       }
     });
+  }
+
+  /** Hebt den Typfilter auf: Die Adresse nennt keinen Typ mehr, der Ausschnitt bleibt, und der Fokus geht auf die Karte. */
+  protected async clearFilter(): Promise<void> {
+    await this.router.navigate(['/map'], { replaceUrl: true });
+    this.focusMap();
   }
 
   protected zoomIn(): void {

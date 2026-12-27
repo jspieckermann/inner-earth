@@ -44,6 +44,15 @@ describe('VolcanoDetailPage', () => {
     expect(el.querySelector('section#famous')?.textContent).toContain('Die minoische Eruption');
   });
 
+  it('marks terms in texts, facts and bridges, but not in headings, links and graphics', async () => {
+    const { el } = await open('fuego');
+    await vi.waitFor(() => expect(el.querySelector('app-glossary-term')).not.toBeNull());
+    for (const place of ['#essentials li', '#formation p', '#famous p', 'app-knowledge-bridge', 'app-detail-cards']) {
+      expect(el.querySelector(`${place} app-glossary-term`), place).not.toBeNull();
+    }
+    expect(el.querySelector(':is(h1, h2, h3, a, figure, svg, dl) app-glossary-term')).toBeNull();
+  });
+
   it('offers the way back to the world map at the top', async () => {
     const { el } = await open('santorini');
     expect([...el.querySelectorAll('a[href="/map"]')].map((a) => a.textContent?.trim())).toEqual(['Zurück zur Weltkarte']);

@@ -1,12 +1,13 @@
 import { DETAIL_CONTENT } from '../volcano-detail/content';
 import { chapterContentProblems } from './chapter-content-check';
-import { findArticle, KNOWLEDGE_CHAPTERS } from './chapters';
+import { findChapter, GLOSSARY_ENTRY, KNOWLEDGE_CHAPTERS } from './chapters';
+import { HAZARDS } from './content/hazards';
 import { INSIDE_THE_EARTH } from './content/inside-the-earth';
 
 const today = new Date().toISOString().slice(0, 10);
 
 describe('KNOWLEDGE_CHAPTERS', () => {
-  it('lists the seven chapters and the glossary in fixed order, in both languages', () => {
+  it('lists the seven chapters in fixed order and the glossary, in both languages', () => {
     expect(KNOWLEDGE_CHAPTERS.map((c) => c.title.de)).toEqual([
       'Die Erde von innen',
       'Wie entsteht ein Vulkan?',
@@ -15,20 +16,20 @@ describe('KNOWLEDGE_CHAPTERS', () => {
       'Was ein Vulkan ausstößt',
       'Gefahren & Schutz',
       'Vulkane und wir',
-      'Glossar',
     ]);
-    for (const { title, summary } of KNOWLEDGE_CHAPTERS) {
+    expect(GLOSSARY_ENTRY.title).toEqual({ de: 'Glossar', en: 'Glossary' });
+    for (const { title, summary } of [...KNOWLEDGE_CHAPTERS, GLOSSARY_ENTRY]) {
       for (const text of [title.de, title.en, summary.de, summary.en]) expect(text.trim()).not.toBe('');
     }
   });
 
-  it('finds only finished chapters by address', () => {
-    expect(findArticle('inside-the-earth')?.title.en).toBe('Inside the Earth');
-    expect(findArticle('what-volcanoes-eject')).toBeUndefined();
-    expect(findArticle('gibt-es-nicht')).toBeUndefined();
+  it('finds chapters by address, but not the glossary, which has its own page', () => {
+    expect(findChapter('inside-the-earth')?.title.en).toBe('Inside the Earth');
+    expect(findChapter('glossary')).toBeUndefined();
+    expect(findChapter('gibt-es-nicht')).toBeUndefined();
   });
 
-  it.each(KNOWLEDGE_CHAPTERS.flatMap((c) => (c.article ? [{ id: c.id, article: c.article }] : [])))(
+  it.each(KNOWLEDGE_CHAPTERS.map(({ id, article }) => ({ id, article })))(
     'has complete content for $id',
     async ({ article }) => {
       expect(chapterContentProblems(await article.load(), today)).toEqual([]);
@@ -36,35 +37,50 @@ describe('KNOWLEDGE_CHAPTERS', () => {
     },
   );
 
-  it('has an article for every bridge about a finished topic, and every linked section exists', async () => {
-    const details = await Promise.all(Object.values(DETAIL_CONTENT).map((load) => load()));
-    const bridges = details.flatMap((c) => c.bridges.map((bridge) => ({ volcano: c.id, ...bridge })));
-    for (const [topics, path, count] of [
-      [['Plattentektonik'], '/knowledge/how-volcanoes-form', 45],
-      [['Vulkantypen'], '/knowledge/volcano-types', 36],
-      [['Ausbruchsarten', 'Ausbruchsstärke'], '/knowledge/how-volcanoes-erupt', 6],
-    ] as const) {
-      const about = bridges.filter((b) => topics.some((topic) => topic === b.topic.de));
-      expect(about, path).toHaveLength(count);
-      for (const { volcano, articlePath, articleSection } of about) {
-        expect(articlePath, volcano).toBe(path);
-        expect(articleSection, volcano).toBeDefined();
-      }
-    }
-    // Themen späterer Kapitel
-    expect(bridges.filter((b) => !b.articlePath)).toHaveLength(43);
-    for (const { volcano, articlePath, articleSection } of bridges) {
-      if (!articleSection) continue;
-      const chapter = await findArticle(articlePath!.replace('/knowledge/', ''))!.article!.load();
-      expect(chapter.sections.map((s) => s.id), volcano).toContain(articleSection);
-    }
+  it('says outside the deeper explanations that the authorities decide in an emergency', () => {
+    const { intro, after = [] } = HAZARDS.sections.find((s) => s.id === 'safety')!;
+    const text = (language: 'de' | 'en') => [...intro, ...after].map((t) => t[language]).join(' ');
+    expect(text('de')).toMatch(/Behörden/);
+    expect(text('en')).toMatch(/authorities/);
   });
 
-  it('is the target of every article link in the knowledge bridges', async () => {
-    const contents = await Promise.all(Object.values(DETAIL_CONTENT).map((load) => load()));
-    const paths = contents.flatMap((c) => c.bridges.flatMap((b) => b.articlePath ?? []));
-    expect(paths).toContain('/knowledge/inside-the-earth');
-    for (const path of paths) expect(findArticle(path.replace('/knowledge/', '')), path).toBeDefined();
+  describe('knowledge bridges', () => {
+    const load = async () =>
+      (await Promise.all(Object.values(DETAIL_CONTENT).map((content) => content()))).flatMap((c) =>
+        c.bridges.map((bridge) => ({ volcano: c.id, ...bridge })),
+      );
+
+    it('all lead to an existing chapter and section', async () => {
+      const bridges = await load();
+      expect(bridges).toHaveLength(131);
+      for (const { volcano, articlePath, articleSection } of bridges) {
+        const chapter = findChapter(articlePath.replace('/knowledge/', ''));
+        expect(chapter, `${volcano}: ${articlePath}`).toBeDefined();
+        const { sections } = await chapter!.article.load();
+        if (articleSection) expect(sections.map((s) => s.id), volcano).toContain(articleSection);
+      }
+      // Ohne Abschnitt nur dort, wo das ganze Kapitel gemeint ist.
+      expect(bridges.filter((b) => !b.articleSection).map((b) => b.articlePath)).toEqual(['/knowledge/inside-the-earth']);
+    });
+
+    it('use each topic for one chapter only, with one English name', async () => {
+      const targets = new Map<string, Set<string>>();
+      for (const { topic, articlePath } of await load()) {
+        targets.set(topic.de, (targets.get(topic.de) ?? new Set()).add(`${topic.en} ${articlePath}`));
+      }
+      expect(Object.fromEntries([...targets].map(([topic, set]) => [topic, [...set]]))).toEqual({
+        'Aufbau der Erde': ['Structure of the Earth /knowledge/inside-the-earth'],
+        Plattentektonik: ['Plate tectonics /knowledge/how-volcanoes-form'],
+        Vulkantypen: ['Types of volcanoes /knowledge/volcano-types'],
+        Ausbruchsarten: ['Types of eruptions /knowledge/how-volcanoes-erupt'],
+        Ausbruchsstärke: ['Size of eruptions /knowledge/how-volcanoes-erupt'],
+        'Was ein Vulkan ausstößt': ['What volcanoes eject /knowledge/what-volcanoes-eject'],
+        'Gefahren durch Vulkane': ['Volcanic hazards /knowledge/hazards'],
+        Vulkanüberwachung: ['Volcano monitoring /knowledge/hazards'],
+        Vulkanstatus: ['Volcano status /knowledge/hazards'],
+        'Vulkane und Klima': ['Volcanoes and climate /knowledge/volcanoes-and-us'],
+      });
+    });
   });
 });
 

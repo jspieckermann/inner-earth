@@ -416,6 +416,8 @@ export const YELLOWSTONE: VolcanoDetailContent = {
         en: 'Not every volcano threatens people mainly through eruptions. At Yellowstone hot water, steam explosions and earthquakes are the more frequent hazards.',
       },
       topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'reach',
     },
   ],
   sources: [

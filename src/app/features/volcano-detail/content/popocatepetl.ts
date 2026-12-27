@@ -409,6 +409,8 @@ export const POPOCATEPETL: VolcanoDetailContent = {
         en: 'Seismometers record earthquakes and tremor in the mountain, cameras watch the crater and instruments measure gases. When the readings change, scientists warn the authorities.',
       },
       topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'monitoring',
     },
   ],
   sources: [

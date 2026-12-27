@@ -392,7 +392,9 @@ export const FUJI: VolcanoDetailContent = {
         de: 'Starke Erdbeben können die Spannungen im Gestein ändern und so Magma in Bewegung bringen. Ob ein Beben einen Ausbruch auslöst, lässt sich nur im Nachhinein und nicht sicher beurteilen, wie beim Hōei-Ausbruch.',
         en: 'Strong earthquakes can change the stresses in rock and so set magma moving. Whether a quake triggers an eruption can only be judged afterwards, and not with certainty, as with the Hōei eruption.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'forecasting',
     },
   ],
   sources: [

@@ -357,6 +357,8 @@ export const ARENAL: VolcanoDetailContent = {
         en: 'Seismometers record earthquakes inside the mountain, and instruments measure gases and swelling of the ground. When the readings change, scientists warn the authorities.',
       },
       topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'monitoring',
     },
   ],
   sources: [

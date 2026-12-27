@@ -348,7 +348,9 @@ export const MERAPI: VolcanoDetailContent = {
         de: 'Glutlawinen sind Wolken aus heißem Gas, Asche und Gestein, die die Hänge hinabrasen. Fachleute nennen sie pyroklastische Ströme. Weil sie sehr heiß und sehr schnell sind, gehören sie zu den gefährlichsten Erscheinungen an Vulkanen.',
         en: 'Glowing avalanches are clouds of hot gas, ash and rock that race down slopes. Scientists call them pyroclastic flows. Because they are very hot and very fast, they are among the most dangerous phenomena on volcanoes.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'pyroclastic-flows',
     },
   ],
   sources: [

@@ -289,6 +289,14 @@ test.describe('Wissens-Brücken in einen Abschnitt', () => {
       chapter: 'Wie ein Vulkan ausbricht',
       section: 'Wie stark ist ein Ausbruch?',
     },
+    {
+      scenario: 'Brücke zur Überwachung',
+      volcano: 'agung',
+      topic: 'Vulkanüberwachung',
+      path: '/knowledge/hazards#monitoring',
+      chapter: 'Gefahren & Schutz',
+      section: 'Wie Vulkane überwacht werden',
+    },
   ]) {
     test(scenario, async ({ page }) => {
       await page.goto(`/volcano/${volcano}`);
@@ -300,14 +308,6 @@ test.describe('Wissens-Brücken in einen Abschnitt', () => {
       await expect(title).toBeInViewport();
     });
   }
-
-  test('Thema ohne Kapitel', async ({ page }) => {
-    await page.goto('/volcano/agung');
-    const topic = page.getByText('Thema: Vulkanüberwachung (Artikel folgt)');
-    await expect(topic).toBeVisible();
-    await expect(topic.getByRole('link')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Vulkanüberwachung/ })).toHaveCount(0);
-  });
 });
 
 test.describe('Ausbruchsgeschichte', () => {

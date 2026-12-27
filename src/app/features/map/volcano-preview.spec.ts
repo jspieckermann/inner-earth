@@ -45,6 +45,16 @@ describe('VolcanoPreview', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
 
+  it('explains the volcano type', async () => {
+    const { fixture, el } = await render();
+    const term = () => el.querySelector('[data-term]');
+    await vi.waitFor(() => expect(term()?.textContent).toBe('Schichtvulkan'));
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(term()?.textContent).toBe('Stratovolcano');
+    expect(el.querySelectorAll('[data-term]')).toHaveLength(1);
+  });
+
   it('shows the short profile as a named region', async () => {
     const { el } = await render();
     const section = el.querySelector('section');

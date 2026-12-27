@@ -1,6 +1,6 @@
 import type { KnowledgeChapterContent } from '../knowledge-content';
 import { INSIDE_THE_EARTH_IMAGE, INSIDE_THE_EARTH_IMAGE_SOURCE } from './inside-the-earth-image';
-import { literature } from './literature';
+import { literature, OWN_ILLUSTRATIONS } from './literature';
 
 /** Kapitel 1 „Die Erde von innen“. Tiefen, Temperaturen und Zustand der Schalen stehen in der Grafik `EarthLayersGraphic`. */
 export const INSIDE_THE_EARTH: KnowledgeChapterContent = {
@@ -153,11 +153,7 @@ export const INSIDE_THE_EARTH: KnowledgeChapterContent = {
       license: { de: 'gemeinfrei', en: 'public domain' },
       role: 'image',
     },
-    {
-      title: { de: 'Grafiken des Kapitels', en: 'Graphics of this chapter' },
-      publisher: { de: 'Eigene Illustrationen, Inside Earth', en: 'Own illustrations, Inside Earth' },
-      role: 'illustration',
-    },
+    OWN_ILLUSTRATIONS,
   ],
   lastChecked: '2026-12-26',
 };

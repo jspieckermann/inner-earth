@@ -56,6 +56,19 @@ vec3 dusk(vec2 p,float horizon){
   return mix(c,mix(vec3(.16,.19,.27),vec3(.80,.46,.30),k),cl*.55);
 }`;
 
+/** Bausteine der Ausbrüche: Aschewolken, Hänge und Ebene. */
+export const ERUPTION = `${ROCK}
+// Quellende Wolke; e 0 in der Mitte bis 1 am Rand, light hellt sie auf
+vec4 cloud(vec2 p,float e,float light,float seed){
+  float puff=fbm(vec3(p*.045,seed)+.9*fbm(vec3(p*.07,seed+3.)));
+  float edge=smoothstep(1.12,.72,e+(.5-puff)*1.1);
+  float shade=smoothstep(.25,.75,fbm(vec3(p*.06+vec2(3.,5.),seed)+.8*fbm(vec3(p*.10,seed+7.))));
+  return vec4(mix(vec3(.13,.115,.115),vec3(.60,.53,.50),shade)*light,edge);
+}
+// Kegel mit rauer Haut
+vec3 slope(vec2 p){ return mix(vec3(.06,.05,.047),vec3(.21,.165,.14),fbm(vec3(p*.11,1.)))*(.55+.9*fbm(vec3(p*.3,4.))); }
+vec3 plain(vec2 p,float horizon){ return mix(vec3(.20,.155,.13),vec3(.09,.07,.06),clamp((p.y-horizon)/70.,0.,1.))*(.6+.8*fbm(vec3(p*vec2(.05,.2),2.))); }`;
+
 export const VERTEX = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 
 /** Fragmentshader einer Szene mit vier Abtastungen je Pixel. */

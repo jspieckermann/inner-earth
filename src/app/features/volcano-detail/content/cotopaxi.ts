@@ -380,7 +380,9 @@ export const COTOPAXI: VolcanoDetailContent = {
         de: 'Ein Lahar ist ein Schlammstrom aus Wasser und vulkanischem Gestein. Auf vergletscherten Vulkanen liefert geschmolzenes Eis das Wasser. Lahare folgen den Tälern und können noch weit entfernte Orte treffen.',
         en: 'A lahar is a mudflow of water and volcanic rock. On glacier-covered volcanoes, melted ice supplies the water. Lahars follow the valleys and can hit places far away.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'lahars',
     },
     {
       section: 'today',
@@ -390,6 +392,8 @@ export const COTOPAXI: VolcanoDetailContent = {
         en: 'Seismometers record earthquakes inside the mountain, and instruments measure gases and swelling of the ground. When the readings change, scientists warn the authorities.',
       },
       topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'monitoring',
     },
   ],
   sources: [

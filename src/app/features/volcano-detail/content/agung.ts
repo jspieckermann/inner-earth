@@ -332,6 +332,8 @@ export const AGUNG: VolcanoDetailContent = {
         en: 'Seismometers record earthquakes in the mountain, GPS stations measure whether the ground is rising, and instruments measure gases. When the readings change, scientists warn the authorities.',
       },
       topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'monitoring',
     },
   ],
   sources: [

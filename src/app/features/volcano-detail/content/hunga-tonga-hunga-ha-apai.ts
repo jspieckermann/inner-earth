@@ -231,7 +231,9 @@ export const HUNGA_TONGA_HUNGA_HA_APAI: VolcanoDetailContent = {
         de: 'Verdrängt ein Ausbruch oder ein Einsturz plötzlich viel Wasser, entstehen Flutwellen. Hier trieb auch die Druckwelle in der Luft das Meer an.',
         en: 'When an eruption or a collapse suddenly displaces a lot of water, tsunamis form. Here the pressure wave in the air also drove the sea.',
       },
-      topic: { de: 'Gefahren', en: 'Hazards' },
+      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'reach',
     },
     {
       section: 'formation',

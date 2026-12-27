@@ -9,6 +9,11 @@ const PAGES = [
   '/knowledge/how-volcanoes-form',
   '/knowledge/volcano-types',
   '/knowledge/how-volcanoes-erupt',
+  '/knowledge/what-volcanoes-eject',
+  '/knowledge/hazards',
+  '/knowledge/volcanoes-and-us',
+  '/knowledge/glossary',
+  '/map?type=shield',
   '/discover',
   '/settings',
   // Fertige Detailseiten prüft der datengetriebene Test in volcano-detail.spec.ts.
@@ -20,15 +25,18 @@ const PAGES = [
 test.describe('Barrierefreiheit (axe, WCAG 2.1 A/AA)', () => {
   for (const url of PAGES) {
     test(`${url} hat keine Verstöße`, { tag: '@layout' }, async ({ page }) => {
-      if (url === '/map') await holdRelief(page);
+      if (url.startsWith('/map')) await holdRelief(page);
       await page.goto(url);
       await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
       // Der Inhalt eines Kapitels wird nachgeladen; die Quellen stehen am Ende.
       if (url.startsWith('/knowledge/')) {
         await expect(page.getByRole('heading', { level: 2, name: 'Quellen' })).toBeAttached();
       }
-      if (url === '/map') {
+      if (url.startsWith('/map')) {
         await expect(page.locator('app-world-map')).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
+      }
+      if (url.includes('type=')) {
+        await expect(page.getByRole('status').filter({ hasText: /Nur Schildvulkane: \d+/ })).toBeVisible({ timeout: 15_000 });
       }
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

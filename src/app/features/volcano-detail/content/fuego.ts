@@ -381,7 +381,9 @@ export const FUEGO: VolcanoDetailContent = {
         de: 'Eine Glutlawine, auch pyroklastischer Strom genannt, ist ein Gemisch aus heißem Gas, Asche und Gestein. Sie rast mit großer Geschwindigkeit die Hänge hinab und folgt dabei den Tälern.',
         en: 'A glowing avalanche, also called a pyroclastic flow, is a mixture of hot gas, ash and rock. It races down the slopes at great speed, following the valleys.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'pyroclastic-flows',
     },
     {
       section: 'today',
@@ -391,6 +393,8 @@ export const FUEGO: VolcanoDetailContent = {
         en: 'Seismometers record earthquakes and explosions inside the mountain, and cameras and satellites show ash and heat. When the readings change, scientists warn the authorities.',
       },
       topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'monitoring',
     },
   ],
   sources: [

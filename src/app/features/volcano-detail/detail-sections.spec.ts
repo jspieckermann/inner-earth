@@ -340,12 +340,13 @@ describe('detail page sections', () => {
   });
 
   describe('KnowledgeBridge', () => {
-    it('explains the term and names the topic without a link while the article is missing', async () => {
+    it('explains the term and names the topic with a link to the chapter', async () => {
       const bridge = AGUNG.bridges.find((b) => b.topic.de === 'Vulkanüberwachung');
       const fixture = await render(KnowledgeBridge, { bridge });
       expect(text(fixture)).toContain('Mehr verstehen: Wie man Vulkane überwacht');
-      expect(text(fixture)).toContain('Thema: Vulkanüberwachung (Artikel folgt)');
-      expect((fixture.nativeElement as HTMLElement).querySelector('a')).toBeNull();
+      const link = (fixture.nativeElement as HTMLElement).querySelector('a');
+      expect(link?.textContent).toBe('Thema: Vulkanüberwachung');
+      expect(link?.getAttribute('href')).toBe('/knowledge/hazards#monitoring');
     });
 
     it('links to the start of the article without a section', async () => {

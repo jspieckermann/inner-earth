@@ -96,8 +96,8 @@ Der Abschnitt „Ausbruchsgeschichte“ SHALL eine Zeitleiste der wichtigsten Au
 - **WHEN** der Nutzer die Ausbruchsgeschichte von Santorin auf Englisch ansieht
 - **THEN** beginnt die Zeitleiste mit der minoischen Eruption, angegeben mit „c.“ und „BCE“, und endet mit dem Ausbruch von 1950
 
-### Requirement: Wissens-Brücken
-Eine Detailseite SHALL mindestens zwei Wissens-Brücken enthalten. Das sind hervorgehobene Kästen „Mehr verstehen“ (englisch: „Learn more“), die einen allgemeinen Begriff am konkreten Vulkan erklären und das zugehörige Grundlagenthema nennen. Liegt das Thema im Bereich Vulkanwissen als Kapitel vor, SHALL die Brücke dorthin verlinken. Erklärt ein einzelner Abschnitt des Kapitels den Begriff, SHALL der Link zu diesem Abschnitt führen. Solange das Thema noch nicht vorliegt, SHALL die Brücke keinen Link enthalten.
+### Requirement: Verlinkte Wissens-Brücken
+Eine Detailseite SHALL mindestens zwei Wissens-Brücken enthalten. Das sind hervorgehobene Kästen „Mehr verstehen“ (englisch: „Learn more“), die einen allgemeinen Begriff am konkreten Vulkan erklären und das zugehörige Grundlagenthema nennen. Jede Brücke SHALL auf das Kapitel im Bereich Vulkanwissen verlinken, das den Begriff erklärt. Erklärt ein einzelner Abschnitt des Kapitels den Begriff, SHALL der Link zu diesem Abschnitt führen. Dasselbe Thema SHALL auf allen Detailseiten gleich heißen.
 
 #### Scenario: Brücke Caldera
 - **WHEN** der Nutzer auf der Detailseite von Santorin im Kasten „Mehr verstehen“, der am Beispiel Santorin erklärt, was eine Caldera ist, das Thema „Vulkantypen“ wählt
@@ -123,9 +123,13 @@ Eine Detailseite SHALL mindestens zwei Wissens-Brücken enthalten. Das sind herv
 - **WHEN** der Nutzer eine beliebige Detailseite mit einer Brücke zum Thema „Vulkantypen“, „Ausbruchsarten“ oder „Ausbruchsstärke“ öffnet
 - **THEN** ist das Thema verlinkt und nicht mit „Artikel folgt“ gekennzeichnet
 
-#### Scenario: Thema ohne Kapitel
-- **WHEN** der Nutzer auf der Detailseite des Agung die Brücke „Wie man Vulkane überwacht“ liest
-- **THEN** ist das Thema „Vulkanüberwachung“ mit „Artikel folgt“ gekennzeichnet und enthält keinen Link
+#### Scenario: Brücke zur Überwachung
+- **WHEN** der Nutzer auf der Detailseite des Agung in der Brücke „Wie man Vulkane überwacht“ das Thema „Vulkanüberwachung“ wählt
+- **THEN** öffnet sich das Kapitel „Gefahren & Schutz“ am Abschnitt „Wie Vulkane überwacht werden“
+
+#### Scenario: Keine Brücke ohne Link
+- **WHEN** der Nutzer eine beliebige Detailseite öffnet
+- **THEN** ist das Thema jeder Wissens-Brücke verlinkt
 
 ### Requirement: Abschnitt „Heute“
 Der Abschnitt „Heute“ SHALL Überwachung, jüngere Aktivität und Gefahren beschreiben. Er SHALL ein Stand-Datum im Datumsformat der aktuellen Sprache nennen und einen Link zur zuständigen Überwachungsstelle bieten. Er SHALL keine Live-Daten oder Warnstufen anzeigen und darauf hinweisen, dass aktuelle Warnungen bei der Überwachungsstelle bzw. den Behörden zu finden sind.

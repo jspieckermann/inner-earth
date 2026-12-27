@@ -1,6 +1,6 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { ReducedMotionService } from '../../core/motion/reduced-motion.service';
 import { VOLCANO_DATA_LOADER, VolcanoDataFile, VolcanoRecord } from '../../core/volcanoes/volcano-catalog';
@@ -725,7 +725,7 @@ describe('WorldMap', () => {
       await new Promise((r) => requestAnimationFrame(r));
       expect(el.querySelector('button.cluster')).toBeNull();
       expect(loader).not.toHaveBeenCalled();
-      expect(el.querySelector(':scope > [role="status"]')?.textContent?.trim()).toBe('');
+      expect(el.querySelector(':scope > div > [role="status"]')?.textContent?.trim()).toBe('');
       expect(el.querySelector<HTMLInputElement>('input[data-show-all]')!.checked).toBe(false);
     });
 
@@ -752,14 +752,14 @@ describe('WorldMap', () => {
       const { fixture, el } = await render();
       const view = fake.getView();
       await toggleShowAll(fixture, el);
-      expect(el.querySelector(':scope > [role="status"]')?.textContent).toContain('Vulkane werden geladen');
+      expect(el.querySelector(':scope > div > [role="status"]')?.textContent).toContain('Vulkane werden geladen');
       expect(el.querySelector('input[data-show-all]')!.getAttribute('aria-busy')).toBe('true');
       expect(fake.live().length).toBe(TOP_VOLCANOES.length);
 
       resolve(DATA);
       await fixture.whenStable();
       await fixture.whenStable();
-      expect(el.querySelector(':scope > [role="status"]')?.textContent?.trim()).toBe('');
+      expect(el.querySelector(':scope > div > [role="status"]')?.textContent?.trim()).toBe('');
       // Die beiden Vulkane an derselben Stelle bilden auch auf der größten Zoomstufe eine Gruppe.
       expect(spreadGroup(el)).not.toBeNull();
       expect(fake.live().length).toBe(TOP_VOLCANOES.length + 1);
@@ -783,14 +783,14 @@ describe('WorldMap', () => {
       const { fixture, el } = await render();
       await toggleShowAll(fixture, el);
       await fixture.whenStable();
-      expect(el.querySelector(':scope > [role="status"]')?.textContent).toContain('bekanntesten Vulkane');
+      expect(el.querySelector(':scope > div > [role="status"]')?.textContent).toContain('bekanntesten Vulkane');
       expect(el.querySelector<HTMLInputElement>('input[data-show-all]')!.checked).toBe(false);
       expect(TestBed.inject(MapStateService).showAll()).toBe(false);
       expect(fake.live().length).toBe(TOP_VOLCANOES.length);
 
       await toggleShowAll(fixture, el);
       expect(loader).toHaveBeenCalledTimes(2);
-      expect(el.querySelector(':scope > [role="status"]')?.textContent?.trim()).toBe('');
+      expect(el.querySelector(':scope > div > [role="status"]')?.textContent?.trim()).toBe('');
       expect(spreadGroup(el)).not.toBeNull();
     });
 
@@ -968,6 +968,105 @@ describe('WorldMap', () => {
       expect(el.querySelector('[data-legend-group]')).toBeNull();
       await toggleShowAll(fixture, el);
       expect(el.querySelector('[data-legend-group]')).not.toBeNull();
+    });
+  });
+
+  describe('type filter', () => {
+    const record = (id: string, gvp: number, type: VolcanoRecord['type']): VolcanoRecord => ({
+      id,
+      gvp,
+      name: id,
+      country: 'is',
+      coordinates: [-19 + gvp, 64],
+      elevation: 500,
+      type,
+      status: 'sleeping',
+      lastEruption: null,
+    });
+    const DATA: VolcanoDataFile = {
+      countries: { is: { de: 'Island', en: 'Iceland' } },
+      volcanoes: [record('flat-one', 1, 'shield'), record('steep-one', 2, 'stratovolcano')],
+    };
+    const FAMOUS_SHIELDS = TOP_VOLCANOES.filter((v) => v.type === 'shield').length;
+    const status = (el: HTMLElement) => el.querySelector(':scope > div > [role="status"]')?.textContent?.replace(/\s+/g, ' ').trim();
+    const clearButton = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('button[aria-label="Filter aufheben, alle Vulkane zeigen"]');
+
+    async function open(type: string | undefined) {
+      const { fixture, el } = await render();
+      fixture.componentRef.setInput('type', type);
+      await fixture.whenStable();
+      await fixture.whenStable();
+      return { fixture, el };
+    }
+
+    it('shows only volcanoes of the type from the address, switches all volcanoes on and names type and number', async () => {
+      loadData = () => Promise.resolve(DATA);
+      const { fixture, el } = await open('shield');
+      const state = TestBed.inject(MapStateService);
+      expect(state.showAll()).toBe(true);
+      expect(markerButton(el, 'flat-one')).not.toBeNull();
+      expect(markerButton(el, 'steep-one')).toBeNull();
+      expect(markerButton(el, 'fuji')).toBeNull();
+      expect(status(el)).toMatch(/^Nur Schildvulkane: \d+$/);
+      expect(fake.eases).toEqual([]);
+      expect(el.textContent).not.toContain('Tippe auf einen Vulkan');
+      TestBed.inject(I18nService).setLanguage('en');
+      await fixture.whenStable();
+      expect(status(el)).toMatch(/^Only shield volcanoes: \d+$/);
+    });
+
+    it.each([undefined, 'gibt-es-nicht', ''])('ignores a missing or unknown type (%s)', async (type) => {
+      const { el } = await open(type);
+      expect(TestBed.inject(MapStateService).showAll()).toBe(false);
+      expect(fake.live().length).toBe(TOP_VOLCANOES.length);
+      expect(status(el)).toBe('');
+      expect(clearButton(el)).toBeNull();
+    });
+
+    it('says nothing about the number while loading and counts the famous ones when loading fails', async () => {
+      let fail: () => void = () => undefined;
+      loadData = () => new Promise((_, reject) => (fail = () => reject(new Error('offline'))));
+      const { fixture, el } = await open('shield');
+      expect(status(el)).toBe('Vulkane werden geladen …');
+      fail();
+      await vi.waitFor(async () => {
+        await fixture.whenStable();
+        expect(status(el)).toContain('Du siehst die bekanntesten Vulkane.');
+      });
+      expect(status(el)).toContain(`Nur Schildvulkane: ${FAMOUS_SHIELDS}`);
+      expect(fake.live().length).toBe(FAMOUS_SHIELDS);
+    });
+
+    it('closes the preview of a volcano of another type and keeps a matching one', async () => {
+      loadData = () => Promise.resolve(DATA);
+      const { fixture, el } = await open(undefined);
+      markerButton(el, 'fuji').click();
+      await fixture.whenStable();
+      fixture.componentRef.setInput('type', 'stratovolcano');
+      await fixture.whenStable();
+      expect(el.querySelector('app-volcano-preview')).not.toBeNull();
+      fixture.componentRef.setInput('type', 'shield');
+      await fixture.whenStable();
+      expect(el.querySelector('app-volcano-preview')).toBeNull();
+    });
+
+    it('is removed with its button: address without a type, same view, focus on the map', async () => {
+      loadData = () => Promise.resolve(DATA);
+      const { fixture, el } = await open('shield');
+      const canvas = created!.container.appendChild(document.createElement('canvas'));
+      const focus = vi.spyOn(canvas, 'focus');
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockImplementation(() => {
+        fixture.componentRef.setInput('type', undefined);
+        return Promise.resolve(true);
+      });
+      clearButton(el)!.click();
+      await fixture.whenStable();
+      expect(navigate).toHaveBeenCalledWith(['/map'], { replaceUrl: true });
+      expect(focus).toHaveBeenCalled();
+      expect(clearButton(el)).toBeNull();
+      expect(status(el)).toBe('');
+      expect(markerButton(el, 'steep-one')).not.toBeNull();
+      expect(fake.eases).toEqual([]);
     });
   });
 });

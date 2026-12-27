@@ -344,7 +344,9 @@ export const RAINIER: VolcanoDetailContent = {
         de: 'Ein Lahar ist ein Schlammstrom aus Wasser und vulkanischem Gestein. Er fließt wie nasser Beton, oft schneller als ein Mensch laufen kann, und reißt alles mit. Lahare können noch weit entfernt vom Vulkan Städte treffen.',
         en: 'A lahar is a mudflow of water and volcanic rock. It flows like wet concrete, often faster than a person can run, and sweeps everything away. Lahars can hit towns far away from the volcano.',
       },
-      topic: { de: 'Vulkanische Gefahren', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'lahars',
     },
   ],
   sources: [

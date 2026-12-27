@@ -357,6 +357,8 @@ export const TAMBORA: VolcanoDetailContent = {
         en: 'Large eruptions blow sulphur gases high into the atmosphere. There they form tiny droplets that reflect part of the sunlight back into space. At the ground it then becomes cooler for a while.',
       },
       topic: { de: 'Vulkane und Klima', en: 'Volcanoes and climate' },
+      articlePath: '/knowledge/volcanoes-and-us',
+      articleSection: 'climate',
     },
   ],
   sources: [

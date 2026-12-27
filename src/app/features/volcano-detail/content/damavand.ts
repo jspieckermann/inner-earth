@@ -239,7 +239,9 @@ export const DAMAVAND: VolcanoDetailContent = {
         de: 'Fumarolen sind Öffnungen, aus denen Dampf und Gase strömen. Am Damavand zeigen sie, dass der Vulkan nicht erloschen ist.',
         en: 'Fumaroles are openings from which steam and gases stream out. At Damavand they show that the volcano is not extinct.',
       },
-      topic: { de: 'Vulkanische Erscheinungen', en: 'Volcanic phenomena' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'gases',
     },
     {
       section: 'structure',

@@ -1,7 +1,7 @@
 import { HOW_VOLCANOES_FORM_GRAPHICS } from '../graphics/how-volcanoes-form-graphics';
 import type { KnowledgeChapterContent } from '../knowledge-content';
 import { HOW_VOLCANOES_FORM_IMAGE, HOW_VOLCANOES_FORM_IMAGE_SOURCE } from './how-volcanoes-form-image';
-import { literature } from './literature';
+import { literature, OWN_ILLUSTRATIONS } from './literature';
 
 /** Kapitel 2 „Wie entsteht ein Vulkan?“. Die Beschriftungen der Bilder stehen in `graphics/how-volcanoes-form-graphics.ts`. */
 export const HOW_VOLCANOES_FORM: KnowledgeChapterContent = {
@@ -219,11 +219,7 @@ export const HOW_VOLCANOES_FORM: KnowledgeChapterContent = {
       license: { de: 'gemeinfrei, abgedunkelt', en: 'public domain, darkened' },
       role: 'map',
     },
-    {
-      title: { de: 'Grafiken des Kapitels', en: 'Graphics of this chapter' },
-      publisher: { de: 'Eigene Illustrationen, Inside Earth', en: 'Own illustrations, Inside Earth' },
-      role: 'illustration',
-    },
+    OWN_ILLUSTRATIONS,
   ],
   lastChecked: '2026-12-27',
 };

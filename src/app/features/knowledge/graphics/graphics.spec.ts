@@ -4,11 +4,14 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { EarthHeatGraphic } from './earth-heat-graphic';
 import { EARTH_CENTER, EARTH_LAYERS, EARTH_RADIUS, WEDGE } from './earth-layers';
 import { EarthLayersGraphic } from './earth-layers-graphic';
+import { HAZARDS_GRAPHICS } from './hazards-graphics';
 import { HOW_VOLCANOES_ERUPT_GRAPHICS } from './how-volcanoes-erupt-graphics';
 import { HOW_VOLCANOES_FORM_GRAPHICS } from './how-volcanoes-form-graphics';
 import { LabeledGraphic, LabeledGraphicContent } from './labeled-graphic';
 import { MagmaLavaGraphic } from './magma-lava-graphic';
 import { VOLCANO_TYPES_GRAPHICS } from './volcano-types-graphics';
+import { VOLCANOES_AND_US_GRAPHICS } from './volcanoes-and-us-graphics';
+import { WHAT_VOLCANOES_EJECT_GRAPHICS } from './what-volcanoes-eject-graphics';
 
 async function render<T>(component: Type<T>) {
   const fixture = TestBed.createComponent(component);
@@ -196,6 +199,60 @@ describe('chapter graphics', () => {
       expect(el.textContent).toContain('wie viel Material ein Ausbruch dieser Stufe mindestens auswirft');
       await english();
       expect(texts('[data-facts] li')[4]).toBe('VEI 8: at least 1,000 km³, e.g. Taupō about 25,500 years ago');
+    });
+
+    it.each(
+      Object.entries({ ...WHAT_VOLCANOES_EJECT_GRAPHICS, ...HAZARDS_GRAPHICS, ...VOLCANOES_AND_US_GRAPHICS }).map(([id, graphic]) => ({ id, graphic })),
+    )('describes $id in both languages with a picture that exists in two sizes', async ({ graphic }) => {
+      const { el, english } = await show(graphic);
+      const [de] = names(el);
+      expect(de?.length).toBeGreaterThan(60);
+      expect(el.textContent).toContain(graphic.note.de);
+      await english();
+      const [en] = names(el);
+      expect(en?.length).toBeGreaterThan(60);
+      expect(en).not.toBe(de);
+      expect(el.textContent).toContain(graphic.note.en);
+    });
+
+    it('names the three size classes of ejected material', async () => {
+      const { english, texts } = await show(WHAT_VOLCANOES_EJECT_GRAPHICS.ejecta);
+      expect(texts('text')).toEqual(expect.arrayContaining(['Asche', 'unter 2 mm', 'Lapilli', '2 bis 64 mm', 'Bombe', 'über 64 mm']));
+      await english();
+      expect(texts('text')).toEqual(expect.arrayContaining(['Ash', 'under 2 mm', 'Lapilli', '2 to 64 mm', 'Bomb', 'over 64 mm']));
+    });
+
+    it('compares the reach of four hazards and explains the uneven scale', async () => {
+      const { el, english, texts } = await show(HAZARDS_GRAPHICS.reach);
+      const hazards = () => texts('text').slice(0, 4).map((label) => label?.split(':')[0]);
+      expect(hazards()).toEqual(['Lavastrom', 'Glutlawine', 'Lahar', 'Asche']);
+      expect(el.textContent).toContain('Die Skala ist nicht gleichmäßig');
+      await english();
+      expect(hazards()).toEqual(['Lava flow', 'Pyroclastic flow', 'Lahar', 'Ash']);
+      expect(el.textContent).toContain('The scale is not even');
+    });
+
+    it('names five ways to monitor a volcano', async () => {
+      const { english, texts } = await show(HAZARDS_GRAPHICS.monitoring);
+      const devices = () => texts('[data-names] li').map((name) => name?.split(':')[0]);
+      expect(devices()).toEqual(['Seismometer', 'GPS-Station', 'Gasmessung', 'Kamera', 'Satellit']);
+      await english();
+      expect(devices()).toEqual(['Seismometer', 'GPS station', 'Gas measurement', 'Camera', 'Satellite']);
+    });
+
+    it('names the figures of the stories on the map', async () => {
+      const { english, texts } = await show(VOLCANOES_AND_US_GRAPHICS['myths-map']);
+      const stories = () => texts('[data-names] li').join(' | ');
+      for (const figure of ['Pele', 'Vulcanus', 'Iztaccíhuatl', 'heiliger Berg']) expect(stories()).toContain(figure);
+      await english();
+      for (const figure of ['Pele', 'Vulcan,', 'Iztaccíhuatl', 'sacred mountain']) expect(stories()).toContain(figure);
+    });
+
+    it('gives the heights of Olympus Mons and Mount Everest', async () => {
+      const { english, texts } = await show(VOLCANOES_AND_US_GRAPHICS['olympus-mons']);
+      expect(texts('text')).toEqual(expect.arrayContaining(['rund 22 km', '8,8 km']));
+      await english();
+      expect(texts('text')).toEqual(expect.arrayContaining(['about 22 km', '8.8 km']));
     });
 
     it('draws the tip of an arrow at its target', async () => {

@@ -416,7 +416,9 @@ export const AIRA: VolcanoDetailContent = {
         de: 'Japan nutzt für seine Vulkane Warnstufen von 1 bis 5. Mit der Stufe ändert sich, was Menschen tun sollen: etwa nicht in die Nähe des Kraters gehen oder sich in Sicherheit bringen. Die aktuelle Stufe gibt die JMA bekannt.',
         en: 'Japan uses alert levels from 1 to 5 for its volcanoes. The level changes what people should do: for example, not to go near the crater, or to move to safety. The JMA announces the current level.',
       },
-      topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'safety',
     },
   ],
   sources: [

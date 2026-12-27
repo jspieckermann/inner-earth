@@ -264,6 +264,8 @@ export const ELBRUS: VolcanoDetailContent = {
         en: 'A volcano can rest for thousands of years and then erupt again. Warm springs and gases show that Elbrus is still hot inside.',
       },
       topic: { de: 'Vulkanstatus', en: 'Volcano status' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'forecasting',
     },
   ],
   sources: [

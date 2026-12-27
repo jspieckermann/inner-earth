@@ -168,8 +168,8 @@ export interface KnowledgeBridgeContent {
   readonly title: Localized;
   readonly text: Localized;
   readonly topic: Localized;
-  /** Adresse des Grundlagenartikels; fehlt, solange es ihn nicht gibt (dann ohne Link). */
-  readonly articlePath?: string;
+  /** Adresse des Kapitels, das den Begriff erklärt. */
+  readonly articlePath: string;
   /** Abschnitt des Artikels, der den Begriff erklärt; ohne Angabe beginnt der Artikel oben. */
   readonly articleSection?: string;
 }

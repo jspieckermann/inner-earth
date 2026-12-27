@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { ExplainedText } from '../../shared/explained-text';
 import { KnowledgeBridgeContent } from './content/volcano-detail-content';
 
-/** Wissens-Brücke „Mehr verstehen“: allgemeiner Begriff am Beispiel; Link zum Grundlagenartikel erst, wenn es ihn gibt. */
+/** Wissens-Brücke „Mehr verstehen“: allgemeiner Begriff am Beispiel; mit Link zum Kapitel, das ihn erklärt. */
 @Component({
   selector: 'app-knowledge-bridge',
-  imports: [RouterLink, LocalizePipe, TranslatePipe],
+  imports: [RouterLink, LocalizePipe, TranslatePipe, ExplainedText],
   host: { class: 'block' },
   template: `
     <div class="flex items-start gap-3 rounded-[0.625rem] bg-ocean-900 px-3.5 py-3">
@@ -17,13 +18,9 @@ import { KnowledgeBridgeContent } from './content/volcano-detail-content';
       </svg>
       <div class="flex flex-col gap-0.5">
       <p class="m-0 text-[15px] font-semibold text-lava-300">{{ 'detail.bridge' | t }}: {{ bridge().title | loc }}</p>
-      <p class="m-0 text-[15px]">{{ bridge().text | loc }}</p>
+      <p class="m-0 text-[15px]"><app-explained-text [text]="[bridge().text]" format="inline" /></p>
       <p class="m-0 text-[13px] text-ink-subtle">
-        @if (bridge().articlePath; as path) {
-          <a [routerLink]="path" [fragment]="bridge().articleSection">{{ topic() }}</a>
-        } @else {
-          {{ topic() }} ({{ 'detail.bridgeSoon' | t }})
-        }
+        <a [routerLink]="bridge().articlePath" [fragment]="bridge().articleSection">{{ topic() }}</a>
       </p>
       </div>
     </div>

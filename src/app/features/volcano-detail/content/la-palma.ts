@@ -446,7 +446,9 @@ export const LA_PALMA: VolcanoDetailContent = {
         de: 'Lava fließt meist so langsam, dass Menschen fliehen können. Häuser, Felder und Straßen kann sie aber nicht verschonen. Gefährlicher für Menschen sind oft unsichtbare Gase.',
         en: 'Lava usually flows slowly enough for people to escape. But it cannot spare houses, fields and roads. Invisible gases are often more dangerous to people.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'gases',
     },
   ],
   sources: [

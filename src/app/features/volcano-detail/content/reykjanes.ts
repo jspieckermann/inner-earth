@@ -455,6 +455,8 @@ export const REYKJANES: VolcanoDetailContent = {
         en: 'Runny lava follows the terrain. Walls can steer it in another direction but cannot reliably stop it. They mainly protect power plants, pipelines and houses.',
       },
       topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'safety',
     },
   ],
   sources: [

@@ -201,8 +201,8 @@ test.describe('Relief lädt nach', () => {
     await expect(map(page)).toHaveAttribute('data-status', 'ready');
     await expect(mapCanvas(page)).toBeVisible();
     await expect(page.getByText('Die Karte kann')).toHaveCount(0);
-    // Kein Hinweis auf der Karte (der leere Statusabsatz ist ausgeblendet).
-    await expect(map(page).getByRole('status')).toHaveCount(0);
+    // Kein Hinweis auf der Karte: Der Statusabsatz steht immer bereit, bleibt aber leer.
+    await expect(map(page).getByRole('status')).toHaveText('');
   });
 });
 

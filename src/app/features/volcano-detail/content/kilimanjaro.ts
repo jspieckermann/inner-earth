@@ -369,10 +369,12 @@ export const KILIMANJARO: VolcanoDetailContent = {
       section: 'structure',
       title: { de: 'Ruhend oder erloschen?', en: 'Dormant or extinct?' },
       text: {
-        de: 'Ein Vulkan gilt als ruhend, wenn er wieder ausbrechen könnte, und als erloschen, wenn nicht mehr. Der Mawenzi gilt als erloschen, der Kibo als ruhend: Dort steigen noch Gase auf.',
-        en: 'A volcano is called dormant if it could erupt again and extinct if it no longer can. Mawenzi is regarded as extinct and Kibo as dormant: gases still rise there.',
+        de: 'Ein Vulkan gilt als ruhend, wenn er wieder ausbrechen könnte, und als erloschen, wenn Fachleute keinen Ausbruch mehr erwarten. Der Mawenzi gilt als erloschen, der Kibo als ruhend: Dort steigen noch Gase auf.',
+        en: 'A volcano is called dormant if it could erupt again and extinct if experts no longer expect it to. Mawenzi is regarded as extinct and Kibo as dormant: gases still rise there.',
       },
       topic: { de: 'Vulkanstatus', en: 'Volcano status' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'forecasting',
     },
   ],
   sources: [

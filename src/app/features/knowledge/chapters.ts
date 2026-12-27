@@ -2,18 +2,22 @@ import type { Localized } from '../../core/volcanoes/volcano';
 import type { ChapterId, KnowledgeChapterContent } from './knowledge-content';
 
 /** Eintrag der Kapitelübersicht. */
-export interface KnowledgeChapter {
-  readonly id: ChapterId;
+export interface KnowledgeEntry {
+  readonly id: ChapterId | 'glossary';
   readonly title: Localized;
   readonly summary: Localized;
-  /** Nur bei fertigen Kapiteln: Lesezeit und Inhalt, der erst beim Öffnen geladen wird. */
-  readonly article?: {
+}
+
+export interface KnowledgeChapter extends KnowledgeEntry {
+  readonly id: ChapterId;
+  /** Lesezeit und Inhalt, der erst beim Öffnen geladen wird. */
+  readonly article: {
     readonly minutes: number;
     readonly load: () => Promise<KnowledgeChapterContent>;
   };
 }
 
-/** Alle Einträge in fester Reihenfolge. Fertig ist ein Kapitel genau dann, wenn es einen `article` hat. */
+/** Alle Kapitel in fester Reihenfolge. */
 export const KNOWLEDGE_CHAPTERS: readonly KnowledgeChapter[] = [
   {
     id: 'inside-the-earth',
@@ -43,23 +47,28 @@ export const KNOWLEDGE_CHAPTERS: readonly KnowledgeChapter[] = [
     id: 'what-volcanoes-eject',
     title: { de: 'Was ein Vulkan ausstößt', en: 'What a volcano ejects' },
     summary: { de: 'Lava, Asche, Gase und gefährliche Ströme.', en: 'Lava, ash, gases and dangerous flows.' },
+    article: { minutes: 5, load: () => import('./content/what-volcanoes-eject').then((m) => m.WHAT_VOLCANOES_EJECT) },
   },
   {
     id: 'hazards',
     title: { de: 'Gefahren & Schutz', en: 'Hazards & protection' },
     summary: { de: 'Wie Vulkane überwacht werden und was im Ernstfall hilft.', en: 'How volcanoes are monitored and what helps in an emergency.' },
+    article: { minutes: 5, load: () => import('./content/hazards').then((m) => m.HAZARDS) },
   },
   {
     id: 'volcanoes-and-us',
     title: { de: 'Vulkane und wir', en: 'Volcanoes and us' },
     summary: { de: 'Fruchtbare Böden, Energie, Klima und Mythen.', en: 'Fertile soils, energy, climate and myths.' },
-  },
-  {
-    id: 'glossary',
-    title: { de: 'Glossar', en: 'Glossary' },
-    summary: { de: 'Alle Fachbegriffe von A bis Z in je einem Satz.', en: 'All technical terms from A to Z in one sentence each.' },
+    article: { minutes: 5, load: () => import('./content/volcanoes-and-us').then((m) => m.VOLCANOES_AND_US) },
   },
 ];
+
+/** Letzter Eintrag der Übersicht: kein Kapitel, sondern eine eigene Seite. */
+export const GLOSSARY_ENTRY: KnowledgeEntry = {
+  id: 'glossary',
+  title: { de: 'Glossar', en: 'Glossary' },
+  summary: { de: 'Alle Fachbegriffe von A bis Z in je einem Satz.', en: 'All technical terms from A to Z in one sentence each.' },
+};
 
 /** Nachweis der kleinen Bilder unter `public/images/knowledge/thumbs/`; alle Fotos sind gemeinfrei. */
 export const THUMB_CREDITS: Localized = {
@@ -67,7 +76,7 @@ export const THUMB_CREDITS: Localized = {
   en: 'Images: 1 and 2 own illustrations, not to scale (Earth’s surface in image 1: NASA), 3 Tambora, NASA, 4 Puʻu ʻŌʻō at Kīlauea, G. E. Ulrich, USGS, 5 Pinatubo, Dave Harlow, USGS, 6 Kalapana, Hawaii, USGS, 7 Mount Rainier, Lyn Topinka, USGS, 8 lava at Kīlauea, USGS. All photos public domain.',
 };
 
-/** Fertiges Kapitel zu einer Adresse, sonst `undefined`. */
-export function findArticle(id: string): KnowledgeChapter | undefined {
-  return KNOWLEDGE_CHAPTERS.find((chapter) => chapter.id === id && chapter.article);
+/** Kapitel zu einer Adresse, sonst `undefined`. */
+export function findChapter(id: string): KnowledgeChapter | undefined {
+  return KNOWLEDGE_CHAPTERS.find((chapter) => chapter.id === id);
 }

@@ -242,7 +242,9 @@ export const RUAPEHU: VolcanoDetailContent = {
         de: 'Ein Lahar ist ein Schlammstrom aus Wasser, Asche und Gestein an einem Vulkan. Er kann auch ohne Ausbruch entstehen, wie 1953 am Ruapehu.',
         en: 'A lahar is a mudflow of water, ash and rock on a volcano. It can form even without an eruption, as at Ruapehu in 1953.',
       },
-      topic: { de: 'Gefahren', en: 'Hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'lahars',
     },
     {
       section: 'formation',

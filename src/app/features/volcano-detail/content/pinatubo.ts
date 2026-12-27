@@ -353,16 +353,20 @@ export const PINATUBO: VolcanoDetailContent = {
         de: 'Ein Lahar ist ein Schlammstrom aus Wasser und vulkanischem Gestein. Er entsteht, wenn Regen oder Schmelzwasser lockere Asche mitreißt. Lahare fließen schneller als ein Bach und können noch Jahre nach einem Ausbruch Dörfer begraben.',
         en: 'A lahar is a mudflow of water and volcanic rock. It forms when rain or meltwater carries loose ash away. Lahars flow faster than a stream and can bury villages years after an eruption.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'lahars',
     },
     {
       section: 'famous',
       title: { de: 'Wie Vulkane das Klima kühlen', en: 'How volcanoes cool the climate' },
       text: {
-        de: 'Große Ausbrüche blasen Schwefelgase hoch in die Atmosphäre. Dort entstehen winzige Tröpfchen, die einen Teil des Sonnenlichts zurück ins All werfen. Am Boden wird es dann für ein bis zwei Jahre kühler, wie nach dem Pinatubo.',
-        en: 'Large eruptions blow sulphur gases high into the atmosphere. There they form tiny droplets that reflect part of the sunlight back into space. At the ground it then becomes cooler for a year or two, as after Pinatubo.',
+        de: 'Große Ausbrüche blasen Schwefelgase hoch in die Atmosphäre. Dort entstehen winzige Tröpfchen, die einen Teil des Sonnenlichts zurück ins All werfen. Am Boden wird es dann für ein bis drei Jahre kühler, wie nach dem Pinatubo.',
+        en: 'Large eruptions blow sulphur gases high into the atmosphere. There they form tiny droplets that reflect part of the sunlight back into space. At the ground it then becomes cooler for one to three years, as after Pinatubo.',
       },
       topic: { de: 'Vulkane und Klima', en: 'Volcanoes and climate' },
+      articlePath: '/knowledge/volcanoes-and-us',
+      articleSection: 'climate',
     },
     {
       section: 'famous',
@@ -372,6 +376,8 @@ export const PINATUBO: VolcanoDetailContent = {
         en: 'A volcano often announces an eruption through small earthquakes, gases and swelling of the ground. Measuring and reading these signs makes timely warnings possible. Pinatubo is one of the best-known examples.',
       },
       topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'forecasting',
     },
   ],
   sources: [

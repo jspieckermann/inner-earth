@@ -8,6 +8,7 @@ import { hasDetailPage } from '../../core/volcanoes/detail-pages';
 import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
 import { formatDate } from '../../core/volcanoes/volcano-format';
 import { DetailSources } from '../../shared/detail-sources';
+import { ExplainedText } from '../../shared/explained-text';
 import { PlaceholderPage } from '../../shared/placeholder-page';
 import { DETAIL_CONTENT } from './content';
 import { DETAIL_SECTIONS, DetailSectionId, VolcanoDetailContent } from './content/volcano-detail-content';
@@ -32,6 +33,7 @@ import { PlateMiniMap } from './plate-mini-map';
     TranslatePipe,
     LocalizePipe,
     PlaceholderPage,
+    ExplainedText,
     DetailHeader,
     DetailProfile,
     PlateMiniMap,
@@ -75,16 +77,10 @@ import { PlateMiniMap } from './plate-mini-map';
                         <app-detail-profile [volcano]="v" [plateSetting]="c.plateSetting" />
                       }
                       @case ('essentials') {
-                        <ul class="m-0 flex list-inside flex-col gap-1 p-0">
-                          @for (point of c.essentials; track $index) {
-                            <li>{{ point | loc }}</li>
-                          }
-                        </ul>
+                        <app-explained-text [text]="c.essentials" format="list" />
                       }
                       @case ('formation') {
-                        @for (paragraph of c.formation.paragraphs; track $index) {
-                          <p class="m-0">{{ paragraph | loc }}</p>
-                        }
+                        <app-explained-text [text]="c.formation.paragraphs" />
                         <app-plate-mini-map class="mt-1" [volcanoId]="c.id" [map]="c.formation.map" />
                       }
                       @case ('structure') {
@@ -95,9 +91,7 @@ import { PlateMiniMap } from './plate-mini-map';
                       }
                       @case ('famous') {
                         <h3 class="m-0 text-base font-semibold">{{ c.famousEruption.title | loc }}</h3>
-                        @for (paragraph of c.famousEruption.paragraphs; track $index) {
-                          <p class="m-0">{{ paragraph | loc }}</p>
-                        }
+                        <app-explained-text [text]="c.famousEruption.paragraphs" />
                         @if (c.famousEruption.note; as note) {
                           <p class="m-0 text-sm text-ink-subtle">{{ note | loc }}</p>
                         }
@@ -107,9 +101,7 @@ import { PlateMiniMap } from './plate-mini-map';
                       }
                       @case ('today') {
                         <p class="m-0 text-[13px] text-ink-subtle" data-as-of>{{ asOf(c) }}</p>
-                        @for (paragraph of c.today.paragraphs; track $index) {
-                          <p class="m-0">{{ paragraph | loc }}</p>
-                        }
+                        <app-explained-text [text]="c.today.paragraphs" />
                         <p class="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px]">
                           <svg class="flex-none text-lava-300" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M12 3 22 20H2Z" />

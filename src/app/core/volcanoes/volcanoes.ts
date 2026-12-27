@@ -342,7 +342,7 @@ export const VOLCANOES: readonly CuratedVolcano[] = [
     lastEruption: { kind: 'year', year: 2021 },
     summary: {
       de: 'Sein Ausbruch 1991 schleuderte so viel Schwefelgas bis in die Stratosphäre, dass sich das Weltklima messbar abkühlte.',
-      en: 'Its 1991 eruption threw so much sulfur gas high into the stratosphere that the global climate cooled measurably.',
+      en: 'Its 1991 eruption threw so much sulphur gas high into the stratosphere that the global climate cooled measurably.',
     },
   },
   {

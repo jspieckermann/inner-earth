@@ -1,6 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import type { ChapterId } from './knowledge-content';
+import type { KnowledgeEntry } from './chapters';
 
 /** Kleines Bild eines Eintrags der Kapitelübersicht; reine Illustration, daher mit leerem Alternativtext. */
 @Component({
@@ -12,7 +12,7 @@ import type { ChapterId } from './knowledge-content';
   `,
 })
 export class ChapterThumb {
-  readonly chapter = input.required<ChapterId>();
+  readonly chapter = input.required<KnowledgeEntry['id']>();
   /** Für das erste Bild der Übersicht: sofort laden. */
   readonly priority = input(false);
   protected readonly src = computed(() => `images/knowledge/thumbs/${this.chapter()}.webp`);

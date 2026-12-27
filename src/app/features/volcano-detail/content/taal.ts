@@ -369,7 +369,9 @@ export const TAAL: VolcanoDetailContent = {
         de: 'Trifft heißes Magma auf Wasser, verdampft das Wasser schlagartig. Die Explosionen zerreißen das Magma zu feiner Asche und können bodennahe Druckwolken auslösen. Solche Ausbrüche sind an Vulkanen in Seen besonders gefährlich.',
         en: 'When hot magma meets water, the water turns to steam in an instant. The explosions tear the magma into fine ash and can set off ground-hugging surge clouds. Such eruptions are especially dangerous at volcanoes in lakes.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Ausbruchsarten', en: 'Types of eruptions' },
+      articlePath: '/knowledge/how-volcanoes-erupt',
+      articleSection: 'eruption-types',
     },
   ],
   sources: [

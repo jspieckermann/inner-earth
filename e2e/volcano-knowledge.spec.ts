@@ -35,6 +35,34 @@ const SECTIONS_3 = [
 ];
 const SECTIONS_4 = ['Warum es fließt oder knallt', 'Ausbruchsarten', 'Wie stark ist ein Ausbruch?'];
 
+const GLOSSARY = '/knowledge/glossary';
+const LATER_CHAPTERS = [
+  {
+    number: 5,
+    url: '/knowledge/what-volcanoes-eject',
+    title: 'Was ein Vulkan ausstößt',
+    english: 'What a volcano ejects',
+    sections: ['Lava, Asche und Brocken', 'Gase: die unsichtbare Fracht', 'Glutlawinen: heiß und rasend schnell', 'Lahare: Ströme aus Schlamm'],
+    sectionsEn: ['Lava, ash and lumps', 'Gases: the invisible cargo', 'Pyroclastic flows: hot and very fast', 'Lahars: rivers of mud'],
+  },
+  {
+    number: 6,
+    url: '/knowledge/hazards',
+    title: 'Gefahren & Schutz',
+    english: 'Hazards & protection',
+    sections: ['Welche Gefahr reicht wie weit?', 'Wie Vulkane überwacht werden', 'Kann man Ausbrüche vorhersagen?', 'Was im Ernstfall hilft'],
+    sectionsEn: ['Which hazard reaches how far?', 'How volcanoes are monitored', 'Can eruptions be predicted?', 'What helps in an emergency'],
+  },
+  {
+    number: 7,
+    url: '/knowledge/volcanoes-and-us',
+    title: 'Vulkane und wir',
+    english: 'Volcanoes and us',
+    sections: ['Fruchtbare Böden', 'Energie aus der Tiefe', 'Vulkane und das Klima', 'Götter und Geschichten', 'Vulkane auf anderen Welten'],
+    sectionsEn: ['Fertile soils', 'Energy from the depths', 'Volcanoes and the climate', 'Gods and stories', 'Volcanoes on other worlds'],
+  },
+];
+
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const sectionHeadings = (page: Page) => page.getByRole('heading', { level: 2 });
 const section = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
@@ -47,7 +75,7 @@ async function openChapter(page: Page, url = CHAPTER): Promise<void> {
 }
 
 test.describe('Kapitelübersicht', () => {
-  test('Übersicht öffnen; Fertiges Kapitel öffnen; Noch nicht fertiges Kapitel; Zurück zur Übersicht; Titel eines Kapitels; Kapitel 2 in der Übersicht; Kapitel 3 und 4 in der Übersicht', async ({
+  test('Übersicht öffnen; Fertiges Kapitel öffnen; Alle Einträge verlinkt; Zurück zur Übersicht; Titel eines Kapitels; Kapitel 2 in der Übersicht; Kapitel 3 und 4 in der Übersicht', async ({
     page,
   }) => {
     await page.goto('/settings');
@@ -62,19 +90,11 @@ test.describe('Kapitelübersicht', () => {
     }
 
     await expect(entries(page).first()).toContainText('Lesezeit: etwa 4 Minuten');
-    const second = entries(page).nth(1);
-    await expect(second.getByRole('link', { name: 'Wie entsteht ein Vulkan?' })).toBeVisible();
-    await expect(second).toContainText('Lesezeit: etwa 5 Minuten');
-    await expect(second.getByText('folgt', { exact: true })).toHaveCount(0);
-    for (const i of [2, 3]) {
-      await expect(entries(page).nth(i).getByRole('link', { name: TITLES[i] })).toBeVisible();
-      await expect(entries(page).nth(i)).toContainText('Lesezeit: etwa 5 Minuten');
-      await expect(entries(page).nth(i).getByText('folgt', { exact: true })).toHaveCount(0);
-    }
-    const unfinished = entries(page).filter({ hasText: 'Was ein Vulkan ausstößt' });
-    await expect(unfinished.getByText('folgt', { exact: true })).toBeVisible();
-    await expect(unfinished.getByRole('link')).toHaveCount(0);
-    await expect(page.getByRole('main').getByRole('link')).toHaveText(TITLES.slice(0, 4));
+    // Alle acht Einträge sind verlinkt, keiner wartet; Kapitel nennen die Lesezeit, das Glossar seine Begriffe.
+    await expect(page.getByRole('main').getByRole('link')).toHaveText(TITLES);
+    await expect(page.getByRole('main').getByText('folgt', { exact: true })).toHaveCount(0);
+    for (const i of [1, 2, 3, 4, 5, 6]) await expect(entries(page).nth(i)).toContainText('Lesezeit: etwa 5 Minuten');
+    await expect(entries(page).last()).toContainText(/\d+ Begriffe/);
 
     await page.getByRole('link', { name: 'Die Erde von innen' }).click();
     await expect(page).toHaveURL(/\/knowledge\/inside-the-earth$/);
@@ -271,7 +291,8 @@ test.describe('Gas und Zähigkeit des Magmas', () => {
     await expect(gas.getByText(/In zähem Magma stecken die Blasen fest.*zerreißt das Gas das Magma/)).toBeVisible();
     await expect(gas.getByRole('img', { name: /^Zwei Vulkane im Vergleich/ })).toBeVisible();
     for (const label of ['Gas entweicht', 'Dünnflüssiges Magma', 'Zähes Magma', 'Asche']) {
-      await expect(gas.getByText(label, { exact: true })).toBeVisible();
+      // Nur im Bild suchen: „Asche“ ist im Fließtext auch ein antippbarer Begriff.
+      await expect(gas.getByRole('img').getByText(label, { exact: true })).toBeVisible();
     }
   });
 });
@@ -398,6 +419,22 @@ test.describe('Weitere Entstehungsorte', () => {
   });
 });
 
+for (const { number, url, title, english, sections, sectionsEn } of LATER_CHAPTERS) {
+  test.describe(`Kapitel „${title}“`, () => {
+    test(`Aufbau von Kapitel ${number}; Kapitel ${number} auf Englisch`, async ({ page }) => {
+      await openChapter(page, url);
+      await expect(heading(page)).toHaveText(title);
+      await expect(sectionHeadings(page)).toHaveText(['Das Wichtigste', ...sections, 'Beispiele auf der Karte', 'Quellen']);
+
+      await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
+      await page.getByLabel('English').check();
+      await page.goBack();
+      await expect(heading(page)).toHaveText(english);
+      await expect(sectionHeadings(page)).toHaveText(['Key points', ...sectionsEn, 'Examples on the map', 'Sources']);
+    });
+  });
+}
+
 test.describe('Kapitel an einem Abschnitt öffnen', () => {
   const scrollTop = (page: Page) => page.getByRole('main').evaluate((main) => main.scrollTop);
 
@@ -443,7 +480,6 @@ test.describe('Kapitel zweisprachig und in einfacher Sprache', () => {
     await page.getByLabel('English').check();
     await mainNav(page, 'Main navigation').getByRole('link', { name: 'Volcano knowledge' }).click();
     await expect(heading(page)).toHaveText('Volcano knowledge');
-    await expect(entries(page).filter({ hasText: 'What a volcano ejects' })).toContainText('coming soon');
 
     await page.getByRole('link', { name: 'Inside the Earth' }).click();
     await expect(heading(page)).toHaveText('Inside the Earth');
@@ -476,7 +512,7 @@ test.describe('Vulkanwissen barrierefrei und responsiv', () => {
     await expect(entries(page)).toHaveCount(TITLES.length);
     expect(await overflow()).toEqual({ doc: 0, main: 0 });
 
-    for (const chapter of [CHAPTER, CHAPTER_2, CHAPTER_3, CHAPTER_4]) {
+    for (const chapter of [CHAPTER, CHAPTER_2, CHAPTER_3, CHAPTER_4, ...LATER_CHAPTERS.map(({ url }) => url), GLOSSARY]) {
       await openChapter(page, chapter);
       // Auch mit aufgeklappten Vertiefungen und Quellen.
       for (const toggle of await page.locator('summary').all()) await toggle.click();
@@ -489,6 +525,7 @@ test.describe('Vulkanwissen barrierefrei und responsiv', () => {
     { number: 2, url: CHAPTER_2, sections: SECTIONS_2 },
     { number: 3, url: CHAPTER_3, sections: SECTIONS_3 },
     { number: 4, url: CHAPTER_4, sections: SECTIONS_4 },
+    ...LATER_CHAPTERS,
   ]) {
     test(`Kapitel ${number}: Grafiken laden, Beschriftung deckt sich mit dem Bild`, { tag: '@layout' }, async ({ page }) => {
       await openChapter(page, url);
@@ -515,7 +552,7 @@ test.describe('Vulkanwissen barrierefrei und responsiv', () => {
 
 test.describe('Unbekanntes oder nicht ladbares Kapitel', () => {
   test('Unbekanntes Kapitel', async ({ page }) => {
-    for (const url of ['/knowledge/gibt-es-nicht', '/knowledge/what-volcanoes-eject']) {
+    for (const url of ['/knowledge/gibt-es-nicht']) {
       await page.goto(url);
       await expect(heading(page)).toHaveText('Seite nicht gefunden');
     }

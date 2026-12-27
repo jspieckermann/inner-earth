@@ -1,6 +1,7 @@
 // GLSL-Szenen für scripts/render-knowledge-images.mjs. Jede Szene liefert `vec3 scene(vec2 p)`; `p` sind Pixel im
 // `viewBox` der Grafik (Ursprung oben links), damit Beschriftungen und Klickflächen im SVG genau darauf passen.
-import { ROCK } from './shader.mjs';
+import { CONSEQUENCE_SCENES } from './consequence-scenes.mjs';
+import { ERUPTION, ROCK } from './shader.mjs';
 import { SIZE as VEI_SIZE, veiSpheres } from './vei-spheres.mjs';
 
 /**
@@ -389,19 +390,6 @@ vec3 scene(vec2 p){
   return c;
 }`;
 
-/** Bausteine der Ausbrüche in Kapitel 4: Aschewolken, Blasen und glühende Fetzen. */
-const ERUPTION = `${ROCK}
-// Quellende Wolke; e 0 in der Mitte bis 1 am Rand, light hellt sie auf
-vec4 cloud(vec2 p,float e,float light,float seed){
-  float puff=fbm(vec3(p*.045,seed)+.9*fbm(vec3(p*.07,seed+3.)));
-  float edge=smoothstep(1.12,.72,e+(.5-puff)*1.1);
-  float shade=smoothstep(.25,.75,fbm(vec3(p*.06+vec2(3.,5.),seed)+.8*fbm(vec3(p*.10,seed+7.))));
-  return vec4(mix(vec3(.13,.115,.115),vec3(.60,.53,.50),shade)*light,edge);
-}
-// Kegel mit rauer Haut
-vec3 slope(vec2 p){ return mix(vec3(.06,.05,.047),vec3(.21,.165,.14),fbm(vec3(p*.11,1.)))*(.55+.9*fbm(vec3(p*.3,4.))); }
-vec3 plain(vec2 p,float horizon){ return mix(vec3(.20,.155,.13),vec3(.09,.07,.06),clamp((p.y-horizon)/70.,0.,1.))*(.6+.8*fbm(vec3(p*vec2(.05,.2),2.))); }`;
-
 /** Zwei Schlote: links entweicht das Gas aus dünnflüssigem Magma, rechts zerreißt es zähes Magma zu Asche. */
 const MAGMA_AND_GAS = `${ERUPTION}
 // Gasblasen im Schlot: x Deckung, y Helligkeit; size Abstand der Blasen, grow Anteil des Radius
@@ -528,27 +516,33 @@ vec3 scene(vec2 p){
   return c;
 }`;
 
-/** Bildgröße in `viewBox`-Einheiten; `width` ist die Bildbreite, `responsive` schreibt `-800` und `-1600`. */
+/**
+ * Bildgröße in `viewBox`-Einheiten; `width` ist die Bildbreite, `responsive` schreibt `-800` und `-1600`; `folder` ist der
+ * Ordner unter `public/images/knowledge/`.
+ */
 export const SCENES = {
-  'earth-layers': { scene: EARTH_CUTAWAY, size: [600, 440], width: 1600, responsive: true, uniforms: { center: [240, 220], radius: [200], shells: [188, 109, 38, 0] } },
-  // Kleines Bild der Kapitelübersicht: dieselbe Erde, mittig
-  'earth-thumb': { scene: EARTH_CUTAWAY, size: [600, 440], width: 480, uniforms: { center: [300, 220], radius: [200], shells: [188, 109, 38, 0] } },
-  'heat-accretion': { scene: ACCRETION, size: [300, 200], width: 800 },
-  'heat-decay': { scene: DECAY, size: [300, 200], width: 800 },
-  'magma-lava': { scene: MAGMA_LAVA, size: [600, 420], width: 1600, responsive: true },
-  subduction: { scene: SUBDUCTION, size: [300, 220], width: 480 },
-  // Kapitel „Wie entsteht ein Vulkan?“ (--out public/images/knowledge/how-volcanoes-form)
-  rift: { scene: RIFT, size: [600, 420], width: 1600, responsive: true },
-  'subduction-section': { scene: SUBDUCTION_LARGE, size: [600, 420], width: 1600, responsive: true },
-  hotspot: { scene: HOTSPOT, size: [600, 420], width: 1600, responsive: true },
-  // Kapitel „Wie ein Vulkan ausbricht“ (--out public/images/knowledge/how-volcanoes-erupt)
-  'magma-and-gas': { scene: MAGMA_AND_GAS, size: [600, 420], width: 1600, responsive: true },
-  'eruption-types': { scene: ERUPTION_TYPES, size: [600, 420], width: 1600, responsive: true },
+  'earth-layers': { folder: 'inside-the-earth', scene: EARTH_CUTAWAY, size: [600, 440], width: 1600, responsive: true, uniforms: { center: [240, 220], radius: [200], shells: [188, 109, 38, 0] } },
+  // Kleine Bilder der Kapitelübersicht (danach auf den Namen des Kapitels umbenannt): dieselbe Erde, mittig, und Subduktion
+  'earth-thumb': { folder: 'thumbs', scene: EARTH_CUTAWAY, size: [600, 440], width: 480, uniforms: { center: [300, 220], radius: [200], shells: [188, 109, 38, 0] } },
+  'heat-accretion': { folder: 'inside-the-earth', scene: ACCRETION, size: [300, 200], width: 800 },
+  'heat-decay': { folder: 'inside-the-earth', scene: DECAY, size: [300, 200], width: 800 },
+  'magma-lava': { folder: 'inside-the-earth', scene: MAGMA_LAVA, size: [600, 420], width: 1600, responsive: true },
+  subduction: { folder: 'thumbs', scene: SUBDUCTION, size: [300, 220], width: 480 },
+  // Kapitel „Wie entsteht ein Vulkan?“
+  rift: { folder: 'how-volcanoes-form', scene: RIFT, size: [600, 420], width: 1600, responsive: true },
+  'subduction-section': { folder: 'how-volcanoes-form', scene: SUBDUCTION_LARGE, size: [600, 420], width: 1600, responsive: true },
+  hotspot: { folder: 'how-volcanoes-form', scene: HOTSPOT, size: [600, 420], width: 1600, responsive: true },
+  // Kapitel „Wie ein Vulkan ausbricht“
+  'magma-and-gas': { folder: 'how-volcanoes-erupt', scene: MAGMA_AND_GAS, size: [600, 420], width: 1600, responsive: true },
+  'eruption-types': { folder: 'how-volcanoes-erupt', scene: ERUPTION_TYPES, size: [600, 420], width: 1600, responsive: true },
   'eruption-size': {
+    folder: 'how-volcanoes-erupt',
     scene: ERUPTION_SIZE,
     size: VEI_SIZE,
     width: 1600,
     responsive: true,
     uniforms: Object.fromEntries(veiSpheres().map(({ vei, x, y, r }) => [`vei${vei}`, [x, y, r]])),
   },
+  // Kapitel 5 bis 7
+  ...CONSEQUENCE_SCENES,
 };

@@ -419,7 +419,9 @@ export const RUIZ_NEVADO_DEL: VolcanoDetailContent = {
         de: 'Ein Lahar ist ein Schlammstrom aus Wasser und vulkanischem Gestein. Auf vergletscherten Vulkanen liefert geschmolzenes Eis das Wasser. Lahare folgen den Tälern und können noch Orte treffen, die weit vom Vulkan entfernt sind.',
         en: 'A lahar is a mudflow of water and volcanic rock. On glacier-covered volcanoes, melted ice supplies the water. Lahars follow the valleys and can hit places far from the volcano.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'lahars',
     },
     {
       section: 'famous',
@@ -428,7 +430,9 @@ export const RUIZ_NEVADO_DEL: VolcanoDetailContent = {
         de: 'Eine Gefahrenkarte zeigt, wohin Glutlawinen, Asche und Schlammströme gelangen können. Sie schützt aber nur, wenn die Warnung die Menschen rechtzeitig erreicht und alle wissen, wohin sie fliehen sollen. Armero ist dafür das bekannteste Beispiel.',
         en: 'A hazard map shows where glowing avalanches, ash and mudflows can reach. But it only protects people if the warning reaches them in time and everyone knows where to flee. Armero is the best-known example of this.',
       },
-      topic: { de: 'Vulkanüberwachung', en: 'Volcano monitoring' },
+      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'safety',
     },
   ],
   sources: [

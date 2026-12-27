@@ -369,7 +369,9 @@ export const MAYON: VolcanoDetailContent = {
         de: 'Eine Glutlawine ist eine heiße Wolke aus Gas, Asche und Gestein, die mit großer Geschwindigkeit einen Hang hinabrast. Sie ist eine der tödlichsten Gefahren an Vulkanen.',
         en: 'A glowing avalanche is a hot cloud of gas, ash and rock that races down a slope at high speed. It is one of the deadliest hazards at volcanoes.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'pyroclastic-flows',
     },
   ],
   sources: [

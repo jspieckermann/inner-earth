@@ -398,7 +398,9 @@ export const MOUNT_ST_HELENS: VolcanoDetailContent = {
         de: 'Wächst Magma in einem Vulkan, kann eine Flanke instabil werden und abrutschen. Der Bergsturz kann dann einen Ausbruch auslösen – wie am Mount St. Helens. Solche Ablagerungen findet man an vielen Vulkanen der Erde.',
         en: 'When magma grows inside a volcano, a flank can become unstable and slide away. The landslide can then trigger an eruption – as at Mount St. Helens. Such deposits are found at many volcanoes around the world.',
       },
-      topic: { de: 'Vulkanische Gefahren', en: 'Volcanic hazards' },
+      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      articlePath: '/knowledge/hazards',
+      articleSection: 'reach',
     },
   ],
   sources: [

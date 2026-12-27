@@ -386,10 +386,12 @@ export const VESUVIUS: VolcanoDetailContent = {
       section: 'famous',
       title: { de: 'Glühende Lawinen', en: 'Glowing avalanches' },
       text: {
-        de: 'Fachleute nennen sie pyroklastische Ströme: Wolken aus heißem Gas, Asche und Gestein, die schneller als ein Auto die Hänge hinabrasen. Sie sind die tödlichste Gefahr explosiver Vulkane.',
-        en: 'Experts call them pyroclastic flows: clouds of hot gas, ash and rock that race down the slopes faster than a car. They are the deadliest hazard of explosive volcanoes.',
+        de: 'Fachleute nennen sie pyroklastische Ströme: Wolken aus heißem Gas, Asche und Gestein, die oft schneller als 80 Kilometer pro Stunde die Hänge hinabrasen. Sie sind die tödlichste Gefahr explosiver Vulkane.',
+        en: 'Experts call them pyroclastic flows: clouds of hot gas, ash and rock that often race down the slopes at more than 80 kilometres per hour. They are the deadliest hazard of explosive volcanoes.',
       },
-      topic: { de: 'Vulkanische Gefahren', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'pyroclastic-flows',
     },
   ],
   sources: [

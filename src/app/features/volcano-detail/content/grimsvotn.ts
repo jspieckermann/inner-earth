@@ -427,7 +427,9 @@ export const GRIMSVOTN: VolcanoDetailContent = {
         de: 'Bricht ein Vulkan unter einem Gletscher aus, schmilzt er viel Eis. Das Wasser kann plötzlich als Flut ins Tal stürzen. Trifft Magma auf Wasser, zerspringt es in feine Asche.',
         en: 'When a volcano erupts beneath a glacier, it melts a lot of ice. The water can suddenly rush into the valley as a flood. When magma meets water, it shatters into fine ash.',
       },
-      topic: { de: 'Gefahren durch Vulkane', en: 'Volcanic hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'lahars',
     },
   ],
   sources: [

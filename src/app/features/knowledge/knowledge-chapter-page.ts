@@ -6,9 +6,13 @@ import { LocalizePipe } from '../../core/i18n/localize.pipe';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PageNameService } from '../../core/page-name.service';
 import { TOP_VOLCANOES } from '../../core/volcanoes/famous-volcanoes';
+import { VolcanoType } from '../../core/volcanoes/volcano';
+import { TYPE_PLURAL_KEYS } from '../../core/volcanoes/volcano-format';
 import { DetailSources } from '../../shared/detail-sources';
+import { ExplainedText } from '../../shared/explained-text';
 import { HeaderImage } from '../../shared/header-image';
-import { findArticle } from './chapters';
+import { jumpTo } from '../../shared/jump-to';
+import { findChapter } from './chapters';
 import { EarthHeatGraphic } from './graphics/earth-heat-graphic';
 import { EarthLayersGraphic } from './graphics/earth-layers-graphic';
 import { LabeledGraphic } from './graphics/labeled-graphic';
@@ -26,6 +30,7 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
     LocalizePipe,
     TranslatePipe,
     HeaderImage,
+    ExplainedText,
     DetailSources,
     EarthLayersGraphic,
     EarthHeatGraphic,
@@ -49,7 +54,7 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
           <div class="flex max-w-3xl flex-col gap-1">
             <h1 class="m-0 font-display text-[clamp(1.875rem,4vw,2.5rem)] leading-tight font-bold">{{ a.title | loc }}</h1>
             @if (loaded(); as c) {
-              <p class="m-0 text-[17px] text-ink-muted">{{ c.lead | loc }}</p>
+              <p class="m-0 text-[17px] text-ink-muted"><app-explained-text [text]="[c.lead]" format="inline" /></p>
               <p class="m-0 text-[13px] text-ink-subtle">{{ readingTime() }}</p>
             }
           </div>
@@ -64,11 +69,9 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
             <h2 id="key-points-title" class="m-0 flex-[0_0_12.5rem] font-display text-xl leading-snug font-bold">
               {{ 'knowledge.keyPoints' | t }}
             </h2>
-            <ul class="m-0 flex min-w-0 flex-[1_1_35rem] list-disc flex-col gap-1 pl-5">
-              @for (point of c.keyPoints; track $index) {
-                <li>{{ point | loc }}</li>
-              }
-            </ul>
+            <div class="min-w-0 flex-[1_1_35rem]">
+              <app-explained-text [text]="c.keyPoints" format="list" />
+            </div>
           </section>
 
           @for (section of c.sections; track section.id) {
@@ -77,9 +80,8 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
                 {{ section.heading | loc }}
               </h2>
               <div class="flex min-w-0 flex-[1_1_35rem] flex-col gap-3.5">
-                @for (paragraph of section.intro; track $index) {
-                  <p class="m-0">{{ paragraph | loc }}</p>
-                }
+                @let within = { chapter: a.id, section: section.id };
+                <app-explained-text [text]="section.intro" [within]="within" />
                 @let graphic = section.graphic;
                 @switch (graphic) {
                   @case ('earth-layers') {
@@ -95,8 +97,11 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
                     <app-labeled-graphic [graphic]="graphic" />
                   }
                 }
-                @for (paragraph of section.after; track $index) {
-                  <p class="m-0">{{ paragraph | loc }}</p>
+                @if (section.after; as after) {
+                  <app-explained-text [text]="after" [within]="within" />
+                }
+                @if (section.mapType; as type) {
+                  <a routerLink="/map" [queryParams]="{ type }" class="inline-flex min-h-11 items-center self-start font-semibold">{{ showAllOnMap(type) }}</a>
                 }
                 <details class="group rounded-[0.625rem] border border-basalt-700 px-3.5" data-curious>
                   <summary class="flex min-h-11 cursor-pointer list-none items-center gap-3 font-semibold text-focus [&::-webkit-details-marker]:hidden">
@@ -106,9 +111,7 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
                     </svg>
                   </summary>
                   <div class="flex flex-col gap-2 pb-3 text-[15px] text-ink-muted">
-                    @for (paragraph of section.curious; track $index) {
-                      <p class="m-0">{{ paragraph | loc }}</p>
-                    }
+                    <app-explained-text [text]="section.curious" [within]="within" />
                   </div>
                 </details>
               </div>
@@ -125,7 +128,7 @@ import { MagmaLavaGraphic } from './graphics/magma-lava-graphic';
                   <a [routerLink]="['/volcano', example.volcano.id]" class="inline-flex min-h-11 items-center font-semibold">{{
                     example.volcano.name | loc
                   }}</a>
-                  <p class="m-0 text-[15px] text-ink-muted">{{ example.text | loc }}</p>
+                  <p class="m-0 text-[15px] text-ink-muted"><app-explained-text [text]="[example.text]" format="inline" /></p>
                 </li>
               }
             </ul>
@@ -147,10 +150,10 @@ export class KnowledgeChapterPage {
   /** Abschnitt aus der Adresse. */
   private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
 
-  /** Kennung aus der Adresse `/knowledge/:chapter`; die Route lässt nur fertige Kapitel durch. */
+  /** Kennung aus der Adresse `/knowledge/:chapter`; die Route lässt nur vorhandene Kapitel durch. */
   readonly chapter = input.required<string>();
 
-  protected readonly article = computed(() => findArticle(this.chapter()));
+  protected readonly article = computed(() => findChapter(this.chapter()));
 
   protected readonly content = resource({
     params: () => this.article()?.article,
@@ -161,7 +164,7 @@ export class KnowledgeChapterPage {
   protected readonly loaded = computed(() => (this.content.hasValue() ? this.content.value() : undefined));
 
   protected readonly readingTime = computed(() =>
-    this.i18n.t('knowledge.readingTime').replace('{minutes}', String(this.article()?.article?.minutes ?? '')),
+    this.i18n.t('knowledge.readingTime').replace('{minutes}', String(this.article()?.article.minutes ?? '')),
   );
 
   protected readonly examples = computed(() =>
@@ -180,14 +183,13 @@ export class KnowledgeChapterPage {
     // Erst wenn der Inhalt steht: Vorher gibt es den Abschnitt nicht, und die App setzt Fokus und Anfang der neuen Seite.
     effect(() => {
       const section = this.loaded()?.sections.find(({ id }) => id === this.fragment());
-      if (section) afterNextRender(() => this.showSection(section.id), { injector: this.injector });
+      if (section) afterNextRender(() => jumpTo(this.host.nativeElement, `${section.id}-title`), { injector: this.injector });
     });
     inject(DestroyRef).onDestroy(() => this.pageName.clear());
   }
 
-  private showSection(id: string): void {
-    const heading = this.host.nativeElement.querySelector<HTMLElement>(`#${id}-title`);
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: 'start' });
+  /** Name des Links, der die Weltkarte auf den Typ des Abschnitts einschränkt. */
+  protected showAllOnMap(type: VolcanoType): string {
+    return this.i18n.t('knowledge.showAllOnMap').replace('{type}', this.i18n.t(TYPE_PLURAL_KEYS[type]));
   }
 }

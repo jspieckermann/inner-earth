@@ -257,7 +257,9 @@ export const SOUFRIERE_HILLS: VolcanoDetailContent = {
         de: 'Ein Lavadom ist steil und innen oft noch heiß. Wird er zu groß, bricht er ab. Dann entsteht eine Glutlawine wie am 25. Juni 1997.',
         en: 'A lava dome is steep and often still hot inside. If it gets too big, it collapses. That creates a glowing avalanche like the one on 25 June 1997.',
       },
-      topic: { de: 'Gefahren', en: 'Hazards' },
+      topic: { de: 'Was ein Vulkan ausstößt', en: 'What volcanoes eject' },
+      articlePath: '/knowledge/what-volcanoes-eject',
+      articleSection: 'pyroclastic-flows',
     },
   ],
   sources: [

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { VOLCANOES_AND_US_GRAPHICS } from '../../src/app/features/knowledge/graphics/volcanoes-and-us-graphics.ts';
 import { mapHeight, overlay, project, projectLine } from './plate-map.mjs';
 
 describe('plate map projection', () => {
@@ -31,6 +32,16 @@ describe('plate map projection', () => {
     ]);
     // Punkt genau auf dem Rand
     for (const part of projectLine([[-31, 0], [-30, 0], [-29, 0]], 360)) for (const [x] of part) assert.ok(Number.isFinite(x));
+  });
+
+  it('matches the markers of the map with the stories', () => {
+    const { markers, viewBox } = VOLCANOES_AND_US_GRAPHICS['myths-map'];
+    const places = { Kīlauea: [-155.287, 19.421], Vulcano: [14.962, 38.404], Popocatépetl: [-98.622, 19.023], Fuji: [138.728, 35.361] };
+    assert.equal(viewBox[1], Math.round(mapHeight(viewBox[0])));
+    assert.deepEqual(markers.map(({ name }) => name.de.split(',')[0]), Object.keys(places));
+    Object.values(places).forEach((place, i) => {
+      project(place, viewBox[0]).forEach((value, axis) => assert.ok(Math.abs(value - markers[i].at[axis]) <= 0.5));
+    });
   });
 
   it('draws every boundary and volcano', () => {

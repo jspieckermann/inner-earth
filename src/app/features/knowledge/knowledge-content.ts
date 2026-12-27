@@ -1,8 +1,8 @@
-import type { Localized } from '../../core/volcanoes/volcano';
+import type { Localized, VolcanoType } from '../../core/volcanoes/volcano';
 import type { DetailImage, DetailSource } from '../../shared/editorial-content';
 import type { LabeledGraphicContent } from './graphics/labeled-graphic';
 
-/** Kennungen der Einträge der Kapitelübersicht; bei fertigen Kapiteln zugleich ihre Adresse `/knowledge/<id>`. */
+/** Kennungen der Kapitel, zugleich ihre Adresse `/knowledge/<id>`. */
 export type ChapterId =
   | 'inside-the-earth'
   | 'how-volcanoes-form'
@@ -10,8 +10,7 @@ export type ChapterId =
   | 'how-volcanoes-erupt'
   | 'what-volcanoes-eject'
   | 'hazards'
-  | 'volcanoes-and-us'
-  | 'glossary';
+  | 'volcanoes-and-us';
 
 /** Grafik eines Abschnitts: Kennung einer eigenen Komponente unter `graphics/` oder ein beschriftetes Bild als Daten. */
 export type ChapterGraphic = 'earth-layers' | 'earth-heat' | 'magma-lava' | LabeledGraphicContent;
@@ -25,6 +24,8 @@ export interface ChapterSection {
   readonly graphic: ChapterGraphic;
   /** Einfache Erklärung nach der Grafik. */
   readonly after?: readonly Localized[];
+  /** Vulkantyp der Karte, auf den der Link „Zeig mir alle …“ die Weltkarte einschränkt. */
+  readonly mapType?: VolcanoType;
   /** Vertiefung „Für Neugierige: genauer“. */
   readonly curious: readonly Localized[];
 }
