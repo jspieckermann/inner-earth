@@ -401,7 +401,7 @@ describe('WorldMap', () => {
     fake.load?.();
     await fixture.whenStable();
     const width = Number(glow()!.style.scale) * 1024;
-    expect(width / 1.055 / 2).toBeCloseTo(198, -1);
+    expect(width / 1.025 / 2).toBeCloseTo(198, -1);
 
     fake.view = { ...fake.view, zoom: 2 };
     fake.move?.();
@@ -411,6 +411,24 @@ describe('WorldMap', () => {
     fake.view = { ...fake.view, zoom: GLOBE_TO_FLAT_END_ZOOM };
     fake.move?.();
     await fixture.whenStable();
+    expect(glow()).toBeNull();
+  });
+
+  it('resizes the glow in the same frame as the globe, without waiting for the next change detection', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(736);
+    onTestFinished(() => height.mockRestore());
+    fake.view = { center: [12, 25], zoom: 2 };
+    const { el } = await render();
+    const glow = () => el.querySelector<HTMLElement>('app-globe-glow');
+    const before = Number(glow()!.style.scale);
+
+    // Bewusst ohne whenStable: Der Schein muss stimmen, bevor der Browser das Bild zeichnet.
+    fake.view = { ...fake.view, zoom: 1 };
+    fake.move?.();
+    expect(Number(glow()!.style.scale)).toBeLessThan(before * 0.7);
+
+    fake.view = { ...fake.view, zoom: GLOBE_TO_FLAT_END_ZOOM };
+    fake.move?.();
     expect(glow()).toBeNull();
   });
 

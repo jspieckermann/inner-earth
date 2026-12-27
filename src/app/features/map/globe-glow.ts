@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 
 /** Radius des Scheins im Verhältnis zur Kugel. */
-const GLOW_REACH = 1.055;
+const GLOW_REACH = 1.025;
 /** Feste Größe des gezeichneten Scheins in Pixeln, unabhängig von der Schriftgröße des Browsers. */
 const SIZE = 1024;
 
@@ -24,13 +24,13 @@ const SIZE = 1024;
     :host {
       /* Eigene Ebene: Beim Zoomen skaliert der Browser sie nur, statt die ganze Fläche in jedem Bild neu zu zeichnen */
       will-change: scale;
-      /* Der Kugelrand liegt bei 100 % / 1,055 ≈ 94,8 % */
+      /* Der Kugelrand liegt bei 100 % / 1,025 ≈ 97,6 % */
       background: radial-gradient(
         closest-side,
-        rgb(150 205 255 / 0.95) 94.8%,
-        rgb(110 175 255 / 0.5) 95.4%,
-        rgb(90 155 250 / 0.2) 96.4%,
-        rgb(80 140 240 / 0.06) 98%,
+        rgb(115 170 225 / 0.8) 97.6%,
+        rgb(85 145 220 / 0.4) 97.9%,
+        rgb(70 125 210 / 0.16) 98.4%,
+        rgb(60 115 200 / 0.05) 99.1%,
         transparent
       );
     }

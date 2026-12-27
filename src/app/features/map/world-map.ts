@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  ChangeDetectorRef,
   Component,
   computed,
   DestroyRef,
@@ -154,6 +155,7 @@ export class WorldMap {
   private readonly webglSupported = inject(WEBGL_SUPPORTED);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('container');
   private readonly preview = viewChild(VolcanoPreview);
@@ -347,10 +349,20 @@ export class WorldMap {
     this.globe.set(share > 0 ? { radius, share } : null);
   }
 
+  /**
+   * Zieht den Schein sofort nach: MapLibre zeichnet die Kugel noch im selben Bild. Angular würde die Seite erst zum
+   * nächsten Bild aktualisieren, und der Schein stünde beim Herauszoomen kurz zu groß um die Kugel.
+   */
+  private followGlobe(map: WorldMapInstance): void {
+    const before = this.globe();
+    this.updateGlobe(map);
+    if (this.globe() !== before) this.changeDetector.detectChanges();
+  }
+
   /** Während einer Bewegung neu gruppieren, sobald sich die ganzzahlige Zoomstufe ändert (einmal pro Frame). */
   private onMove(): void {
     const map = this.map();
-    if (map) this.updateGlobe(map);
+    if (map) this.followGlobe(map);
     if (!map || this.updateScheduled || clusterLevel(map.getView().zoom) === this.updatedLevel) return;
     this.updateScheduled = true;
     requestAnimationFrame(() => {

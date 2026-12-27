@@ -134,9 +134,9 @@ describe('realistic globe', () => {
     await fixture.whenStable();
     const glow = fixture.nativeElement as HTMLElement;
     expect(glow.getAttribute('aria-hidden')).toBe('true');
-    // Feste Größe in Pixeln, skaliert auf die Kugel und 5,5 % darüber hinaus
+    // Feste Größe in Pixeln, skaliert auf die Kugel und 2,5 % darüber hinaus
     expect(glow.style.height).toBe(glow.style.width);
-    expect(Number(glow.style.scale) * parseFloat(glow.style.width)).toBeCloseTo(422);
+    expect(Number(glow.style.scale) * parseFloat(glow.style.width)).toBeCloseTo(410);
     expect(glow.style.opacity).toBe('0.4');
 
     expect(globeShare(1.4)).toBe(1);
